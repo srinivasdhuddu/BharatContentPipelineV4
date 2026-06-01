@@ -1,0 +1,132 @@
+BNOS Commit 10 — Multilingual foundation (LanguageProfile + PhonemeRegistry + MultilingualCompiler)
+
+Branched off 4be412c (Commit 9c — closes Commit 9).
+
+WHY THIS COMMIT EXISTS:
+
+Master-doc §H ("Multilingual Compilation") promised that adding a new
+language would be a JSON-only PR — driven by a PhonemeRegistry +
+LanguageProfile registry living in SharedLibrary. Audit shows neither
+primitive existed; every multilingual code path so far has hard-coded
+"en-IN" / "hi-IN" / "te-IN" string literals. Commit 10 ships the
+foundation so the §H promise becomes structural, not aspirational.
+
+WHAT SHIPS (SharedLibrary-only, pure projection, zero I/O):
+
+- Narrative/Multilingual/LanguageProfile.cs — sealed record
+  (Code, DisplayName, Script, IsRtl, IsLatinScript, SilencePhoneme,
+  Phonemes). Locked schema; immutable.
+
+- Narrative/Multilingual/LanguageProfileLoader.cs — embedded-resource
+  JSON loader. Validates: non-empty code/displayName/script/silence;
+  non-empty phoneme list; no duplicate symbols; silence symbol must
+  appear in the inventory.
+
+- Narrative/Multilingual/ILanguageProfileRegistry.cs +
+  LanguageProfileRegistry.cs — case-insensitive lookup, Register() for
+  tests, WithEmbeddedDefaults() factory keyed on DefaultEmbeddedCodes
+  = ["en-IN","hi-IN","te-IN"].
+
+- Narrative/Audio/PhonemeRegistry.cs — §H Layer-8 façade over the
+  language registry. GetPhonemeSet, GetSilencePhoneme,
+  FindUnknownSymbols(code, symbols). WithEmbeddedDefaults()
+  convenience for callers without DI.
+
+- Narrative/Multilingual/ITranslator.cs + IdentityTranslator.cs —
+  pluggable translator surface. IdentityTranslator is pass-through
+  when src == tgt, deterministic-tag form "[{tgt}] {text}" otherwise.
+  Used as test stub and source-language pass-through. The real
+  network-backed translator lives in TranslationService.
+
+- Narrative/Multilingual/IMultilingualCompiler.cs +
+  LocalisedConductionRequest.cs + MultilingualCompiler.cs — the §H
+  "compile graph into N languages" surface. Algorithm:
+
+    1. Resolve target LanguageProfile.
+    2. Silent plan (ConversationGraph == null) → pass-through, just
+       tagged with the target language.
+    3. Otherwise translate every DialogueTurn.Text, regenerate
+       phonemes via IDeterministicPhonemeGenerator.Generate(text,
+       durationSec, languageCode), re-align via IPhonemeAligner.Align,
+       rebuild graph through ConversationGraph.Create (re-running
+       every Layer-7 invariant), stamp AlignmentsByTurnId.
+    4. Plan / Beats / StyleProfileName / ConversationEdges preserved
+       verbatim — language-invariant by spec.
+
+- Narrative/Multilingual/Profiles/LanguageProfile.{en-IN,hi-IN,
+  te-IN}.json — locked phoneme inventories. Embedded with
+  <WithCulture>false</WithCulture> to stop the .NET SDK from
+  interpreting BCP-47 suffixes as satellite-assembly cultures (see
+  TRAP below).
+
+TESTS (+52 xUnit; zero Playwright — Commit 10 is back-end only):
+
+- LanguageProfileLoaderTests (~9 cases) — embedded-load for each
+  initial language; rejects unknown / blank codes; rejects empty /
+  duplicate / blank phonemes; rejects silence-not-in-inventory;
+  deterministic.
+
+- LanguageProfileRegistryTests (~10 cases) — embedded-defaults loads
+  the locked 3; DefaultEmbeddedCodes lock guard; case-insensitive
+  lookup; KeyNotFound on miss; TryGet; Register add/replace;
+  null-rejection.
+
+- PhonemeRegistryTests (~7 cases) — non-empty per language;
+  deterministic; different languages have different sets;
+  FindUnknownSymbols correctness; null-ctor guard.
+
+- IdentityTranslatorTests (~9 cases) — pass-through on same code;
+  case-insensitive same-code; tag form on different codes;
+  empty-text invariance; deterministic; null/blank guards.
+
+- MultilingualCompilerTests (~12 cases) — same-language preserves
+  text; different language tags every turn; alignments stamped per
+  turn; silent plans pass through; deterministic; unknown-target
+  rejection; blank-code rejection; null-request guard; ctor null
+  guards; conversation edges preserved; plan/beats/style preserved.
+
+xUnit: 1643 → 1695 (+52). 0 regressions. 5 skipped unchanged.
+
+LOC REPORT:
+- Prod (Multilingual/ + PhonemeRegistry): ~380 LOC.
+- Tests: ~410 LOC.
+- JSON profiles: 3 × ~50 LOC.
+Within §K rule #5 cap of 700 prod LOC.
+
+§H PROMISE NOW STRUCTURAL:
+
+Adding a 4th language (e.g. ta-IN Tamil) is now mechanical:
+
+  1. Add SharedLibrary/Narrative/Multilingual/Profiles/
+     LanguageProfile.ta-IN.json with the locked schema.
+  2. Add one <EmbeddedResource Include="..."><WithCulture>false
+     </WithCulture></EmbeddedResource> line in SharedLibrary.csproj.
+  3. Add "ta-IN" to LanguageProfileRegistry.DefaultEmbeddedCodes.
+
+Zero new C# code paths. The §H "JSON-only PR" promise is now
+honoured by the codebase, not just the master-doc.
+
+LOCKS HONOURED:
+- §I-2 Determinism: same input → byte-stable output (loader,
+  registry, translator stub, compiler all verified by tests).
+- §I-3 VM never generates content: SharedLibrary primitives only;
+  the network-backed translator (TranslationService microservice)
+  is injected at the orchestrator layer.
+- §I-4 Single-writer / ADR-0010: zero intel.* writes.
+- ADR-0012: compiler is below the chokepoint; the conductor calls
+  it, never the reverse.
+- §K rule #5 LOC cap: 380 prod LOC, well within budget.
+
+TRAP CAPTURED FOR FUTURE COMMITS:
+
+Hyphenated BCP-47 codes in <EmbeddedResource Include="..."> paths
+look like culture suffixes to the .NET SDK. Without an explicit
+<WithCulture>false</WithCulture> child element, the SDK silently
+strips the suffix and collides all three resources onto the same
+manifest name (and only one survives in the assembly). This burned
+~30 minutes of debugging during Commit 10 authoring. Documented
+inline in SharedLibrary.csproj so it cannot bite the next reviewer.
+
+Next on §G ladder: Commit 11 — Cinematic Director (per §G Commit 11
+spec — depends on Commit 10's LanguageProfile to drive per-language
+voice direction).

@@ -1,0 +1,95 @@
+{
+  "name": "Hollywood",
+  "rules": [
+    {
+      "emotion": "*",
+      "beatKind": "Establishing",
+      "shotType": "Establishing",
+      "cameraMove": "PullOut",
+      "lensMm": 28,
+      "minDurationSeconds": 3,
+      "maxDurationSeconds": 8,
+      "notesTemplate": "Pull-back establishing; reveal location; emotion={emotion}"
+    },
+    {
+      "emotion": "desperation",
+      "beatKind": null,
+      "shotType": "CloseUp",
+      "cameraMove": "Handheld",
+      "lensMm": 50,
+      "minDurationSeconds": 2,
+      "maxDurationSeconds": 4,
+      "notesTemplate": "Aggressive handheld CU on {character}; cut fast"
+    },
+    {
+      "emotion": "fear",
+      "beatKind": null,
+      "shotType": "CloseUp",
+      "cameraMove": "Handheld",
+      "lensMm": 50,
+      "minDurationSeconds": 1,
+      "maxDurationSeconds": 3,
+      "notesTemplate": "Quick handheld on {character}; cut on reaction"
+    },
+    {
+      "emotion": "resolve",
+      "beatKind": null,
+      "shotType": "MediumShot",
+      "cameraMove": "PushIn",
+      "lensMm": 50,
+      "minDurationSeconds": 2,
+      "maxDurationSeconds": 5,
+      "notesTemplate": "Slow push on {character}; hero shot; score swell"
+    },
+    {
+      "emotion": "calm",
+      "beatKind": null,
+      "shotType": "MediumShot",
+      "cameraMove": "Static",
+      "lensMm": 50,
+      "minDurationSeconds": 2,
+      "maxDurationSeconds": 5,
+      "notesTemplate": "Static MS; conversational; emotion={emotion}"
+    },
+    {
+      "emotion": "*",
+      "beatKind": "Dialogue",
+      "shotType": "OverTheShoulder",
+      "cameraMove": "Static",
+      "lensMm": 50,
+      "minDurationSeconds": 2,
+      "maxDurationSeconds": 6,
+      "notesTemplate": "Coverage OTS onto {character}"
+    },
+    {
+      "emotion": "*",
+      "beatKind": "Action",
+      "shotType": "MediumShot",
+      "cameraMove": "Handheld",
+      "lensMm": 35,
+      "minDurationSeconds": 1,
+      "maxDurationSeconds": 4,
+      "notesTemplate": "Handheld action; emotion={emotion}"
+    },
+    {
+      "emotion": "*",
+      "beatKind": "Transition",
+      "shotType": "Insert",
+      "cameraMove": "Static",
+      "lensMm": 50,
+      "minDurationSeconds": 1,
+      "maxDurationSeconds": 2,
+      "notesTemplate": "Quick insert cutaway; emotion={emotion}"
+    }
+  ],
+  "fallback": {
+    "emotion": "*",
+    "beatKind": null,
+    "shotType": "MediumShot",
+    "cameraMove": "Static",
+    "lensMm": 50,
+    "minDurationSeconds": 2,
+    "maxDurationSeconds": 6,
+    "notesTemplate": "Default coverage MS on {character}; emotion={emotion}; kind={kind}"
+  }
+}

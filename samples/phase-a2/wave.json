@@ -1,0 +1,3807 @@
+{
+  "Schema": "cinema.rcos.runtime.action.clip.v1",
+  "JobId": "job_phase_a2_sample",
+  "ClipId": "wave-1",
+  "RigName": "bcp-biped-default-v1",
+  "Kind": "GestureWave",
+  "FramesPerSecond": 24,
+  "FrameCount": 24,
+  "Frames": [
+    {
+      "FrameIndex": 0,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 1,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 13420
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 12500
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 2,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 28490
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 21650
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 3,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 41250
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 25000
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 4,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 55000
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 21650
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 5,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 66220
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 12500
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 6,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 77770
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 7,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 86680
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": -12500
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 8,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 95260
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": -21650
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 9,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 101310
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": -25000
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 10,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 106260
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": -21650
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 11,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 108900
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": -12500
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 12,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 110000
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 13,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 110000
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 12500
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 14,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 110000
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 21650
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 15,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 110000
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 25000
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 16,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 110000
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 21650
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 17,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 110000
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 12500
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 18,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 110000
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 19,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 110000
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": -12500
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 20,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 110000
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": -21650
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 21,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 110000
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": -25000
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 22,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 110000
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": -21650
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    },
+    {
+      "FrameIndex": 23,
+      "BoneFrames": [
+        {
+          "BoneName": "root",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "pelvis",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "spine",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "chest",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "neck",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "head",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "forearm.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hand.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "shoulder.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "upperarm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 110000
+        },
+        {
+          "BoneName": "forearm.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": -12500
+        },
+        {
+          "BoneName": "hand.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.l",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "hip.r",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        },
+        {
+          "BoneName": "jaw",
+          "TranslationXMm": 0,
+          "TranslationYMm": 0,
+          "TranslationZMm": 0,
+          "RotationXMilliDeg": 0,
+          "RotationYMilliDeg": 0,
+          "RotationZMilliDeg": 0
+        }
+      ]
+    }
+  ],
+  "SeedHashBlake2b": "DCD46FBFC7A5067FD63BB61308BC9666A165F8EB1292ACFCF152AAD982B7C60E",
+  "ClipHashBlake2b": "9EB8D2C2115DEECECD58C0EB4B36A1532982461B4B37D04DF0C3E113DECCDE70",
+  "SignatureHex": "681",
+  "DurationMillis": 1000
+}

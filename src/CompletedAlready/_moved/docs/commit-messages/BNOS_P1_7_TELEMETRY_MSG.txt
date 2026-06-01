@@ -1,0 +1,102 @@
+P1.7 — OBS.1/OBS.2 telemetry sinks wired into prod composition
+
+Reason-trace Ns: cinema.prelaunch.telemetry
+Audit-before-draft (Rule 13) honest before-state:
+  • SharedLibrary/Diagnostics/TelemetryExtensions.AddBharatTelemetry
+    existed but had ZERO callers in src/. Dead code in 19 services + gateway.
+  • infra/observability/prometheus.yml contained an explicit
+    "Direct /metrics scrape ... deferred" comment block — no /metrics job.
+  • No /metrics route mapped in any Program.cs.
+  • Result: OBS.1 (metrics export) + OBS.2 (Prometheus scrape) marked
+    as primitives-only, not production-wired. P1.7 ships the wiring.
+
+CHANGES
+─────────────────────────────────────────────────────────────────────
+SharedLibrary
+  • SharedLibrary.csproj
+      + OpenTelemetry.Exporter.Prometheus.AspNetCore 1.10.0-beta.1
+  • Diagnostics/TelemetryExtensions.cs  (rewritten)
+      - Public consts:
+          Ns               = "cinema.prelaunch.telemetry"
+          OtlpEndpointKey  = "OTEL_EXPORTER_OTLP_ENDPOINT"
+      - New 4-arg signature:
+          AddBharatTelemetry(IServiceCollection, IConfiguration,
+                             IHostEnvironment, string serviceName)
+        Strict-prod / lenient-dev:
+          • non-Dev + no endpoint → throws InvalidOperationException
+            with reason "cinema.prelaunch.telemetry|prod|
+            OTEL_EXPORTER_OTLP_ENDPOINT-required"
+          • Dev + no endpoint → silent no-op (test-friendly)
+      - WithMetrics now always calls AddPrometheusExporter()
+        alongside conditional OTLP exporter.
+      - Logging via OpenTelemetry log provider (no Serilog refactor).
+      - Backward-compat: obsolete 3-arg overload delegates to 4-arg
+        with FixedHostEnvironment("Production") so legacy callers
+        still get prod-strict semantics.
+  • Diagnostics/MetricsEndpointExtensions.cs  (new)
+      - MetricsPath = "/metrics"
+      - MapBharatMetrics(IEndpointRouteBuilder) →
+          MapPrometheusScrapingEndpoint("/metrics").AllowAnonymous()
+
+Wiring sweep
+  • tools/wire-telemetry.ps1  (new, mechanical)
+      Idempotent injection of:
+        1. using SharedLibrary.Diagnostics;
+        2. builder.Services.AddBharatTelemetry(builder.Configuration,
+             builder.Environment, "<ServiceName>");
+        3. app.MapBharatMetrics();
+      Anchors: after AddBharatServiceAuth (services) /
+               after AddBharatGatewayAuth   (gateway)  /
+               after app.MapHealthChecks("/health").AllowAnonymous().
+      Sweep result: 19 services + 1 gateway wired.
+  • src/ApiGateway/Program.cs
+      Manual fix: added `using SharedLibrary.Diagnostics;` (sweep
+      anchor missed gateway because gateway lacks the ServiceAuth
+      using-anchor; gateway-specific structural difference noted).
+
+Infrastructure
+  • infra/observability/prometheus.yml
+      Replaced "deferred" comment with `bharat-services` scrape job:
+        metrics_path: /metrics
+        targets: 20 container endpoints on :8080 (every service
+                 + gateway), matching docker-compose container names.
+
+Tests
+  • tests/IntegrationTests/Diagnostics/TelemetryLintTests.cs  (new)
+      14 [Fact] cases, all green:
+        - 19 service Program.cs files each call AddBharatTelemetry
+        - 19 service Program.cs files each pass own name
+        - 19 service Program.cs files each call MapBharatMetrics
+        - ApiGateway calls AddBharatTelemetry + MapBharatMetrics
+        - Every Program.cs imports SharedLibrary.Diagnostics
+        - Ns / OtlpEndpointKey / MetricsPath constants pinned
+        - Strict-prod: missing OTLP endpoint → InvalidOperationException
+                       with full Ns reason-trace
+        - Lenient-dev: missing OTLP endpoint → no throw
+        - Null/empty/whitespace service name → ArgumentException
+        - prometheus.yml has bharat-services job + /metrics path
+        - prometheus.yml lists every required container target
+        - SharedLibrary.csproj references Prometheus exporter package
+  • tests/IntegrationTests/Security/AuthBehaviorTests.cs
+      Test fixture sets OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
+      alongside BHARAT_SERVICEAUTH__SIGNING_KEY before spinning up
+      the SceneIntelligenceService Production host. Without this, the
+      new strict-prod contract throws at startup. No exporter actually
+      connects during in-process test lifetime.
+
+GATES
+─────────────────────────────────────────────────────────────────────
+Slice  (IntegrationTests.Diagnostics.TelemetryLintTests, Vow-11 filter):
+   Passed: 14   Failed: 0   Skipped: 0
+Charter (full repo, Vow-11 filter):
+   Passed: 7837 Failed: 43  Skipped: 5
+   Δ vs P1.6.1 baseline (ec209a8 = 7823/43/5):
+     +14 passes (the new TelemetryLintTests)
+      0  new failures (Vow-8 gap check confirmed: same 43 set —
+                       RealInventory/Tracker/ADR/RQ9/Demo/Docs/Tier C
+                       ledger/etc.; pre-existing across P1.1..P1.6.1)
+      0  skips delta
+Build: clean (0 errors).
+
+ACK TRIGGER (verbatim, exact phrase):
+   brother lock p1.7 telemetry done

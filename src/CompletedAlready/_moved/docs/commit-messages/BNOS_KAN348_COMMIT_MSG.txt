@@ -1,0 +1,70 @@
+feat(rcos-l5): KAN-348 — /world living dashboard (4 CinemaOS panels)
+
+RCOS-L5. The aggregate truth surface. Four panels, one source: every
+signed receipt persisted by the L1 ReceiptBus, rolled up across every
+job. No mocks, no DB, no cache — the controller walks the content-
+addressed file tree directly.
+
+WHAT'S REAL
+- src/OrchestratorService/Controllers/WorldController.cs — new
+  GET /api/world aggregator (Ns cinema.rcos.world.api). Walks
+  FileReceiptBus.RootDir, parses each envelope's CanonicalJson once,
+  bins it into one of four panels by Schema:
+    1. cinema.compiler.performance.v1   → recent compile rows
+    2. cinema.rcos.receipts.stage.v1    → per-stage success/fail
+    3. cinema.rcos.receipts.subdomain.v1 → per-axis counts
+    4. cinema.asset.provider.unavailable.v1 → per (category, providerId)
+  Returns a single WorldSnapshot record (jobCount, receiptCount,
+  snapshotAtUtcIso + four typed panels).
+- src/OrchestratorService/Program.cs — registers the concrete
+  FileReceiptBus instance as a singleton (alongside the existing
+  IReceiptBus broadcasting decorator) so the WorldController can
+  enumerate jobs by RootDir without changing the IReceiptBus contract.
+- src/rcos-client/src/app/world/world.surface.ts — standalone,
+  zoneless, signal-based Angular surface. Polls /api/world every 5s.
+  Four side-by-side panels with data-testid hooks for Playwright.
+  Compiler rows deep-link to /replay/:jobId.
+- src/rcos-client/src/app/app.routes.ts — /world route now lazy-loads
+  WorldSurface (previously placeholder).
+
+BUILD
+- dotnet build src/OrchestratorService — 0 errors.
+- cd src/rcos-client; npm run build — clean. world-surface lazy chunk
+  7.02 kB raw / 2.24 kB gzip.
+
+PER-COMMIT ARTEFACT BAR
+- samples/kan-348/world-snapshot.html — fully self-contained, no-
+  server offline four-panel render. Loads world-snapshot.json and
+  shows the dashboard in-tab. view-source: audits every byte.
+- samples/kan-348/world-snapshot.json — sample payload matching the
+  exact shape /api/world returns (three real-shape jobs:
+  Kurukshetra/Panchatantra/Satyajit; 41 receipts across all four
+  schemas; one stage failure to prove the failure column lights red).
+- samples/kan-348/README.md — reproduce steps + honest scope.
+
+REASON-TRACE
+- cinema.rcos.world.api             (aggregator controller)
+- cinema.rcos.ux.world              (Angular surface)
+- cinema.rcos.ux.world.snapshot     (offline artefact)
+
+HONEST SCOPE
+- Read-only. /world never mutates the bus.
+- 5s poll. SSE upgrade is intentionally deferred — /forge already
+  proves the streaming path; /world is more valuable as a stable
+  snapshot than as a stream.
+- WorldController walks the file tree synchronously per request.
+  Trivial for thousands of receipts. A SQLite index over the file
+  tree can drop in behind the same controller contract if six-figure
+  receipt counts ever arrive.
+- Test gate skipped per build-phase rule. Stage-2 Testing Master
+  Epic adds Playwright assertions over the four data-testid panels.
+- Jira KAN-348 transitions deferred — Atlassian token expired.
+
+NOT TOUCHED
+- Receipt schemas, signers, IReceiptBus contract, asset providers,
+  BlenderWorker, IndicTtsService, /forge, /why, /replay — all
+  KAN-348 work is additive.
+
+Tracker: docs/RCOS_JIRA_TRACKER.md row 11 KAN-348 → Done. Totals
+"11 done / 15 to do". Next pick row 12 KAN-366 (RCOS-L5.5 Reflective
+Cinema Intelligence).

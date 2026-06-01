@@ -1,0 +1,38 @@
+docs(rcos): revise RCOS-v1 plan — new client from scratch, POC dropped after L10
+
+Brother's correction (verbatim, 2026-05-12):
+"existing client is just for POC that where real cinema os was planned and
+went through on it to have scheudle pipe line etc... But here i am asking
+that we will be required real new client (older client can be dropped once
+the product is finished) that proves my brother's true genius hand to build
+the UX for real cinema os to the users."
+
+Revision summary:
+- Honesty baseline: src/client/ is reclassified as POC-only, not the real UX.
+  It is byte-untouched throughout L0..L9, archived only after L10 acceptance.
+- New phase L0 added: build src/rcos-client/ from scratch (Angular 21
+  standalone, signals + zoneless, Vite, Tailwind 4, ngrx signals, Playwright
+  only). Five top-level surfaces: /forge, /replay/:id, /why, /world, /audit.
+  No POC component carry-over. Deterministic build hash gate.
+- L2 rewritten: new /hubs/receipts SignalR hub + /forge surface in the new
+  client (replaces "whisper-rail bridge in POC IDE").
+- L3 rewritten: /why surface in the new client with browser-side signature
+  verifier (E=17, N=3233) — verified badge computed locally, not trusted.
+- L4 rewritten: /replay/:id surface in the new client with byte-diff strip.
+- L5 rewritten: /world living surface in the new client — four CinemaOS-backed
+  panels, no carry-over from the POC dashboard.
+- L6 rewritten: pull-to-regenerate gesture on Forge surface (new client).
+- L9 updated: emotion slider lives in the new client only.
+- L10 updated: external validation runs against rcos-client only;
+  POC retirement step (move src/client/ -> archive/poc-client/) is done
+  in a separate follow-up commit ONLY after reviewer acceptance.
+- Trigger sequence updated: first trigger is now "brother proceed L0".
+- Final deploy handshake unchanged.
+
+Charter compliance preserved on every phase (locked plan first; trigger
+phrases only; no shortcut flags; determinism contract; sealed records;
+Playwright gate gated on RUN_RCOS_L<N>=1; truthful verdicts).
+
+No code in this commit. Plan only. Revision locked.
+
+Refs: docs/REAL_CINEMA_OS_NO_COMPROMISE_PLAN.md

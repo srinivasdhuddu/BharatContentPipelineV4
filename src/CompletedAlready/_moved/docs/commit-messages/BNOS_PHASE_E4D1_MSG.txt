@@ -1,0 +1,28 @@
+E4.D1 — Tier-D image request + receipt v1 [KAN-244][KAN-183]
+
+Files (src/SharedLibrary/Intelligence/Tiers/D/V1/Image/):
+- TierDImageRequest.cs        schema cinema.tier.d.real.image.request.v1.
+                              Fields: ShotId, PanelId, Prompt,
+                              NegativePrompt, Seed, ModelTag,
+                              WidthPx, HeightPx, StepCount,
+                              GuidanceMicro (long microunit).
+- TierDImageRequestSigner.cs  Ns cinema.tier.d.real.image.request.sign.
+- TierDImageReceipt.cs        schema cinema.tier.d.real.image.receipt.v1.
+                              Fields: RequestHash, ImageBytesHash,
+                              WidthPx, HeightPx, MimeType="image/png",
+                              ModelTag.
+- TierDImageReceiptSigner.cs  Ns cinema.tier.d.real.image.receipt.sign.
+                              Assemble refuses request-unsigned.
+
+Tests (tests/IntegrationTests/Tiers/D/):
+- TierDImageRequestReceiptTests.cs Trait("Phase","Real-D1") 10/10 in 65 ms.
+
+Coverage: sign/verify round-trip both layers; field divergence on
+seed/prompt/guidance/steps/modelTag; post-sign tamper breaks
+verify; receipt echoes request fields; receipt diverges on image
+bytes; assemble refuses unsigned request.
+
+Honest scope: schema + signer + refusal surface. Live ComfyUI
+SDXL deferred behind RUN_TIER_D_REAL_LIVE=1.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

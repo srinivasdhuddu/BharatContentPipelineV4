@@ -1,0 +1,32 @@
+E40 — Performance Language Engine (PLE) [KAN-326 under KAN-175]
+
+Per-nativity-lane signed grammar packets covering gesture rhythm,
+eye-contact norms, silence behaviour, devotional intensity, and
+cinematic timing per Master Plan v2 §11.4 and Jira KAN-326. PLE
+adapts the performance itself — not merely the dub track.
+
+Primitives delivered:
+  - PleGrammarPacket schema cinema.ple.grammar.v1:
+      NativityAxisTag,
+      GestureRhythm, EyeContactNorm, SilenceBehaviour,
+      DevotionalIntensity, CinematicTiming,
+      PacketHashBlake2b, SignatureHex
+  - PleGrammarSigner (Ns cinema.ple.grammar):
+      .Sample(lane)    — deterministic per-lane via Blake2b folding
+                         of "cinema.ple.grammar:<lane>:<axis>"
+      .Assemble(...)   — manual override path (production data)
+      .Sign / .Verify  — Blake2b + textbook RSA
+
+Refusals: nativity-axis-empty, *-non-finite, *-out-of-range.
+
+Tests Phase=Real-Ple-E40 = 10/10 in 55 ms. Verify, determinism
+per lane, distinct lane ⇒ distinct packet, 17-lane fan-out all
+distinct + signable (bharat-classical, bharat-folk, plus 15
+regional cinemas), axis-clamp on Assemble, NaN refusal, manual
+assemble verifies. Charter triple D=2753 E=17 N=3233.
+
+Note: Sample-derived scalars are the deterministic placeholder;
+the Assemble path is open for production lane-table values when
+the cultural-advisory board ships them. Honest-scope clause.
+
+Next per amended order: E42.

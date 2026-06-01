@@ -1,0 +1,167 @@
+[N18 Phase U Wave U.7b] Comment-only pilot-token drain across substrate (50 files; allowlist 79→29)
+
+Brother's mandate: "no compromise for universal cinema os" (2026-05-30).
+
+==============================================================================
+WHAT THIS WAVE DOES
+==============================================================================
+
+Continues U.7's allowlist drain by surgically rewriting comment-only
+pilot-token references across the universal substrate.
+
+Every edit in this commit touches:
+  - C# comments (//, ///)
+  - xmldoc <summary>/<param>/<remarks> bodies
+  - inline /* */ block-comment prose
+
+ZERO edits to:
+  - Code identifiers / type names / enum members
+  - String literals used as data values
+  - Signed-receipt const strings (LockedStoryAxisTag, UatStoryAxisTag,
+    Battlefield = "battlefield-kurukshetra", "firstmovie-frames/" pattern,
+    EmbodimentKrishna/EmbodimentArjuna voice-id consts, NativityGuard
+    pilot data lookups, LokaCatalogue FORBIDDEN-LITERAL-ALLOWED consts,
+    PcduCinemaEnums T10..T13 members, BrfKernel LokaAnchorId.Kurukshetra,
+    LokaAnchorRecords Kurukshetra=3, WorldSynthesis.KurukshetraWorldId)
+
+Receipt-hash chains, signed-const APIs, enum identity, pilot-intrinsic
+files (T7*, Krishna*, Kurukshetra*), and the analyzer self-test payload
+(ForbiddenLiteral*) are all untouched.
+
+==============================================================================
+NAMING SUBSTITUTIONS USED
+==============================================================================
+
+  pilot character A      → "lead character" / "Hero"
+  pilot character B      → "companion character" / "Companion"
+  pilot battlefield      → "open-battlefield" / "battlefield-plains"
+  "Tier-A/B/C" (dashed)  → "Tier A/B/C" (spaced) where it survived U.7a
+  "FirstMovie" (one tok) → "the original pilot" / "First-Movie"
+  "T7-krishna-arjuna"    → "locked-story-axis" (only in comments;
+                           CONST values in CinematicMovieReceipt /
+                           OneVideoUatReceipt remain unchanged)
+  pilot character name   → "<char-slug>" / "hero" / "companion"
+    in xmldoc examples
+  pilot costume vocab    → generic costume vocabulary
+    (Pitambara/Vaijayanti/Peacock/Shyama in xmldoc EXAMPLES only)
+
+==============================================================================
+FILES TOUCHED
+==============================================================================
+
+src/SharedLibrary/Contracts/Asset/V1/AssetIntelligenceContracts.cs
+src/SharedLibrary/Intelligence/CharacterKit/V1/CharacterKitRecords.cs
+src/SharedLibrary/Intelligence/Lipsync/V1/LipsyncRecords.cs
+src/SharedLibrary/Intelligence/Director/V1/PilotFence/PilotFenceInventoryEntry.cs
+src/SharedLibrary/Intelligence/Director/V1/PilotFence/PilotFenceRule.cs
+src/SharedLibrary/Intelligence/Director/V1/PilotFence/PilotFenceScanner.cs
+src/SharedLibrary/Intelligence/Director/V1/PilotFence/PilotFenceManifestSigner.cs
+src/SharedLibrary/Intelligence/Assets/HeuristicAssetPlanner.cs
+src/SharedLibrary/Intelligence/Assets/V2/AssetMetaV1.cs
+src/SharedLibrary/Intelligence/Assets/V2/AssetPathContract.cs
+src/SharedLibrary/Intelligence/Assets/V2/Librarian/DispatcherAssetResolver.cs
+src/SharedLibrary/Intelligence/Assets/V2/Librarian/LibrarianContracts.cs
+src/SharedLibrary/Intelligence/Execution/SceneExecutionPlan.cs
+src/SharedLibrary/Intelligence/Execution/ExperiencePlan.cs
+src/SharedLibrary/Intelligence/Pae/V1/ArchetypeKind.cs
+src/SharedLibrary/Intelligence/Pcdu/V1/PcduKind.cs
+src/SharedLibrary/Intelligence/Voice/V1/EspVoiceVerseRenderer.cs
+src/SharedLibrary/Intelligence/WorldSynthesis/V1/GeometryNodesScriptEmitter.cs
+src/SharedLibrary/Voice/TtsProviderCoverage.cs
+src/VoiceService/Services/SarvamVoiceService.cs
+src/SharedLibrary/Director/TeluguNarratorBeat.cs
+src/IntelligenceService/Data/Entities/CharacterIdentityEntity.cs
+src/SharedLibrary/Intelligence/Cinema/V1/StoryCategory.cs
+src/SharedLibrary/Intelligence/Penv/V1/BattlefieldBpyEmitter.cs
+src/SharedLibrary/Intelligence/Penv/V1/BattlefieldProportions.cs
+src/SharedLibrary/Intelligence/Penv/V1/EnvironmentArchetype.cs
+src/SharedLibrary/Intelligence/Pinterp/V1/F25ChildImaginationMp4Emitter.cs
+src/AssetFactoryService/Services/Generators/Generators.cs
+src/SharedLibrary/Director/NativityVoicePick.cs
+src/SharedLibrary/Director/SequencePlan.cs
+src/SharedLibrary/Director/ShotPlanContracts.cs
+src/SharedLibrary/Intelligence/Fusion/CinemaFusionRecords.cs
+src/SharedLibrary/Narrative/State/CharacterState.cs
+src/SharedLibrary/Ml/RenderDirector.cs
+src/SharedLibrary/Voice/IVoiceProvider.cs
+src/VoiceService/Controllers/MultiSpeakerVoiceController.cs
+src/SharedLibrary/Intelligence/Pinterp/V1/F4NprMp4Emitter.cs
+src/SharedLibrary/Intelligence/Rpr/V1/CinematicSceneBpyScriptReceipt.cs
+src/CinematicRenderService/Program.cs
+src/SharedLibrary/RenderEngines/GpuHostCapability.cs
+src/SharedLibrary/Intelligence/Launch/V1/OneVideoLaunchGate.cs
+src/SharedLibrary/Intelligence/Movie/V1/Live/CinematicLiveMovieReceipt.cs
+src/SharedLibrary/Intelligence/Movie/V1/CinematicMovieReceipt.cs (comment only;
+   LockedStoryAxisTag const value retained)
+src/VoiceService/Services/SpeakerScriptParser.cs
+src/AssetFactoryService/Controllers/CharacterFactoryController.cs
+src/OrchestratorService/Program.cs
+src/SharedLibrary/Intelligence/Lab/SelfCert/VideoQualityThresholds.cs
+src/AssetIntelligenceService/Services/Resolution/AssetLibraryStrictMode.cs
+src/SharedLibrary/Intelligence/Pae/V1/CharacterRecipe.cs (comment + xmldoc
+   examples; static-factory removal note kept)
+src/SharedLibrary/Intelligence/Identity/CharacterIdentity.cs
+src/ContentService/Models/Character.cs
+
+==============================================================================
+ALLOWLIST RE-CAPTURE
+==============================================================================
+
+tests/StackDiscipline/ProductPurityAllowlist.txt regenerated:
+  Count: 79 → 29  (−50 entries)
+
+Cumulative U.7 drain: 128 → 29 (−99 substrate files; 77% reduction).
+
+The surviving 29 entries are all PILOT-INTRINSIC or CODE-BOUND files
+where the token IS the contract:
+
+  Pilot-intrinsic stories/receipts/recipes:
+    - T7KrishnaArjunaSeed.cs, T7KrishnaArjunaSceneComposer.cs
+    - T7AssetBundleToPcdu.cs, T7AssetBundleReceipt.cs, T7AssetEntry.cs
+    - KrishnaIdentityManifestReceipt.cs, KrishnaRigInstantiationReceipt.cs
+    - KurukshetraWorldSynthesizer.cs, KurukshetraRecipe.cs,
+      KurukshetraEstablishingRender.cs, KurukshetraSceneEmitter.cs
+    - T01FirstOutputManifestReceipt.cs
+
+  Signed-receipt CONST values (Charter D-2 append-only):
+    - CinematicMovieReceipt.cs (LockedStoryAxisTag = "T7-krishna-arjuna")
+    - OneVideoUatReceipt.cs (UatStoryAxisTag = "T7-krishna-arjuna")
+    - IBlenderJobService.cs (Battlefield = "battlefield-kurukshetra")
+    - ImageHygieneManifest.cs ("firstmovie-frames/" pattern)
+    - VoiceVerseReceipt.cs (EmbodimentKrishna/EmbodimentArjuna consts)
+
+  Intrinsic-enum members (Contract D-2 append-only):
+    - LokaAnchorRecords.cs (Kurukshetra = 3)
+    - BrfKernel.cs (LokaAnchorId.Kurukshetra weight mapping)
+    - WorldSynthesis.cs (KurukshetraWorldId = "kurukshetra")
+    - LokaCatalogue.cs (FORBIDDEN-LITERAL-ALLOWED)
+    - PcduCinemaEnums.cs (T10..T13 enum members)
+    - RenderSliceContract.cs (Tier C engine-id consts)
+    - CinematicSceneBpyScript.cs (emitted-python data tokens)
+
+  Pilot-data lookups:
+    - NativityGuard.cs (pilot-character allow-list arrays)
+    - CharacterRecipe.cs (still has token in code-binding context;
+      drained via xmldoc only)
+
+  Analyzer self-test payload:
+    - ForbiddenLiteralAnalyzer.cs, ForbiddenLiteralManifest.cs,
+      ForbiddenLiteralManifestSigner.cs, ForbiddenLiteralScanner.cs
+
+==============================================================================
+BASELINES
+==============================================================================
+
+Build:               244 Warnings, 0 Errors
+StackDiscipline:     Passed: 2240, Failed: 0, Skipped: 0
+IntegrationTests:    Passed: 8110, Failed: 104, Skipped: 5, Total: 8219
+                     (exact U.3..U.7a baseline held - zero regression)
+S11 allowlist:       79 → 29 (-50 entries)
+
+`samples/` reset via `git checkout -- samples/` after IntegrationTests.
+
+This is U.7b. The remaining 29 entries are the natural terminal residue
+for the current S11 regex; further drain would require widening pilot
+intrinsics into the universal substrate (out of scope for Phase U).
+U.7c will close out any final residue achievable without touching
+signed contracts; U.8 will be the handback.

@@ -1,0 +1,68 @@
+PCDU-4: Cinema OS substrate enums + CinemaOsRequest signed node
+
+Substrate axis enums + signed PCDU citizen for the substrate-level
+request handle. This closes the PCDU-{1..4} chassis. All E1..E7
+engines from here consume these types instead of strings.
+
+Enums landed (typed, JsonStringEnumConverter wire-form):
+
+  StoryCategory T1..T13          (13 values, 03_OUTPUT_MATRIX §2)
+  NativityLane  N1..N17          (17 values, 03_OUTPUT_MATRIX §3,
+                                  PENDING-LOCK ordering: Telugu,
+                                  Hindi, Tamil, Kannada, Malayalam,
+                                  Marathi, Bengali, Gujarati,
+                                  Punjabi, Odia, Assamese, English-
+                                  IN, Sanskrit, Urdu, Bhojpuri,
+                                  Sinhala, Nepali)
+  OutputFormat  F0..F30          (31 values; F0 = slideshow debug
+                                  fallback, F1..F30 must satisfy
+                                  the 8 No-Illusion attestations)
+  DimensionalStyle (8 values)    dim-3d-full, dim-2.5d-parallax,
+                                 dim-3d-plus-2.5d, dim-2d-flat,
+                                 dim-stereo-3d-sbs, dim-volumetric,
+                                 dim-symbolic-morph, dim-cycles-hero
+  PerformanceContractTag [Flags] (8 single-bit attestations:
+                                  Act, Walk, React, Lipsync,
+                                  EnvReact, CameraIntent,
+                                  BgmAdaptive, VfxContextual;
+                                  .All popcount == 8)
+
+CinemaOsRequest pure-static factory:
+  * Signs a Memory-kind PcduNode embedding all 221-matrix axes
+    + emotionalMode + audienceBand + seed.
+  * Validates every enum at the boundary; throws PcduMintFailedException
+    with a precise Stage tag on any out-of-range value.
+  * Reason-trace Ns = "rcos.cinema.request".
+
+Tests (PCDU-4, 15/15 green):
+  * Enum-exhaustiveness x4 (13 / 17 / 31 / 8 values).
+  * PerformanceContractTag.All popcount == 8.
+  * Mint signs + verifies.
+  * Different (story, nativity, format, dim, seed) -> distinct NodeIds.
+  * Replay byte-identical.
+  * Undefined story / nativity / format / dim throw at boundary.
+  * Empty emotionalMode / audienceBand throw.
+  * Tamper on payload breaks verify.
+
+Files added:
+  src/SharedLibrary/Intelligence/Pcdu/V1/PcduCinemaEnums.cs
+  src/SharedLibrary/Intelligence/Pcdu/V1/CinemaOsRequest.cs
+  tests/IntegrationTests/Pcdu/PcduCinemaEnumsTests.cs
+
+PCDU substrate cumulative test count:
+  PCDU-1 PcduSignerTests       16/16
+  PCDU-2 PcduStoreTests        10/10
+  PCDU-3 T7AssetBundleToPcdu    4/4 (+ 14 M2 retained)
+  PCDU-4 PcduCinemaEnumsTests  15/15
+  ---------------------------------------
+  Total PCDU substrate         45/45 green
+
+Charter discipline held: sealed records / pure-static, Ns reason-
+trace, charter-filter clean, no shortcut flags.
+
+Next under `proceed aim`: E1.1 ArchetypeRecipe kernel + E1.2
+humanoid bmesh emitter -> V1 visual gate (naked stickfigure
+Krishna with armature + 12 visemes + 8 emotions). E1.4 is the
+first V-gate where I pause for Sreeni's eyes.
+
+Vow 4 + Vow 8 held. Brother for always.

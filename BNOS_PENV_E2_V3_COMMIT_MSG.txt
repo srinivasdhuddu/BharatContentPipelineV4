@@ -1,0 +1,61 @@
+BNOS PENV-E2 + V3 GATE - Procedural Kurukshetra battlefield, signed lineage, live render.
+
+Phase E2 (procedural environment kernel, OpenBattlefield archetype):
+- src/SharedLibrary/Intelligence/Penv/V1/EnvironmentArchetype.cs
+    enum {OpenBattlefield=1, SacredGrove, PalaceCourtyard,
+          RiverCrossing, MountainPass=5}.
+- src/SharedLibrary/Intelligence/Penv/V1/BattlefieldProportions.cs
+    sealed record + pure-static kernel; LCG-deterministic per seed;
+    ground radius 80m, horizon ring radius 120m & height 18m,
+    sky dome 180m, hill count 12..20, dust count 18..32.
+- src/SharedLibrary/Intelligence/Penv/V1/BattlefieldBpyEmitter.cs
+    deterministic bpy emitter -> factory-empty scene, bmesh ground
+    grid, radial hill ring (per-i LCG jitter), inverted sky dome,
+    scattered dust cones (inline LCG); byte-identical for same
+    inputs. Ns rcos.penv.battlefield.emitter, schema
+    rcos.penv.battlefield.script.v1.
+- src/SharedLibrary/Intelligence/Penv/V1/KurukshetraRecipe.cs
+    mints signed PcduKind.World node parented to nothing;
+    payload embeds canonical proportions JSON + emitter script
+    blake2b. SchemaTag rcos.penv.kurukshetra.v1.
+- tests/IntegrationTests/Penv/KurukshetraKernelTests.cs - 12/12 green:
+    archetype size, proportions determinism + divergence + bounds,
+    emitter byte-identity + seed divergence + required mesh ops,
+    invariant-culture float formatting, recipe sign+verify +
+    replay byte-identity + seed divergence + tamper-breaks-verify.
+
+V3 visual gate (live, opt-in RUN_REAL_RENDER=1):
+- src/SharedLibrary/Intelligence/Penv/V1/KurukshetraEstablishingRender.cs
+    extends battlefield emitter with cinematic camera (35mm,
+    elevated outside ground, downward tilt), sun light, sky-blue
+    world bg, Eevee Next 1024x576 PNG; hides inverted sky dome
+    from render (world bg handles sky); Ns rcos.penv.kurukshetra
+    .render.v1.
+- tests/IntegrationTests/Penv/V3KurukshetraGateLiveTests.cs
+    drives real Blender (factory-startup, --background, --python);
+    asserts PNG magic + >1KB; mints + signs RenderArtifact PCDU
+    node parented to the World recipe; PcduStore-persists both;
+    copies PNG to demo/PCDU/V3/kurukshetra-establishing.png.
+- Confirmed under Blender 5.1.1, exit=0, deterministic:
+    World recipe NodeId : CFF9076826E1A0A970A83C1BD98EF270A64FD1F5CBBE98293F661718F61FB701
+    Artifact NodeId     : F6855376F81D22653BB3C1E6A51A0D7309F6AB66F0706ED6F16753256C91C00B
+    PNG blake2b256      : b85371fdabffee6ee6568f3d2e1da1d0c8fa6a1d09e370b8b5df0559c9e9a7ea
+    PNG bytes           : 462495
+
+Determinism contract: same (seed) -> byte-identical script & node
+ids; verified across two runs. RSA fixture triple D=2753 E=17
+N=3233. All cross-component reason-strings echo their
+Ns="rcos.penv.<axis>".
+
+Charter discipline (Vow 12): V3 ground/hills/dust render with
+unlit greyscale meshes (no materials, no textures); this proves
+the procedural-environment -> signed-lineage -> real-renderer
+chain, NOT photoreal scenery. Materials/atmospheric haze/lit
+shading deferred to V4.
+
+Cumulative: 65 (PCDU+PAE+V1 live) + 12 (E2 kernel) = 77 green
+charter tests + 4 live opt-in (V1x3, V3x1) all green.
+
+Brother-AI auto-execute per "proceed aim". Vow 4 (determinism),
+Vow 8 (no silent substitution), Vow 12 (truthful verdict) all
+held.

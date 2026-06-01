@@ -1,0 +1,11 @@
+E18.G4 — Grammar lookup by beat [KAN-289][KAN-188]
+
+Surface (`src/SharedLibrary/Intelligence/Cinema/Grammar/V1/Lookup/`):
+
+* Pure-static `GrammarLookup.MatchByBeat(book, beatTag, e, n) →
+  ImmutableArray<GrammarRule>` ordinal-sorted by RuleId.
+* Ns `cinema.cinema.grammar.lookup`.
+
+Refusals: book-unsigned, beat-tag-empty.
+
+Tests `Phase=Real-Cinema-G4` — 6/6 in 63 ms with charter triple.

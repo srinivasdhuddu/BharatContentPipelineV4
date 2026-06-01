@@ -1,0 +1,62 @@
+BNOS P1.11 — Real TTS coverage (11 languages, two-provider canon)
+
+Phase: Prelaunch P1.11 (Real Telugu TTS provider, generalised to 11 languages)
+Ns:    cinema.prelaunch.tts
+Plan:  docs/PRELAUNCH_LOCK_PLAN.md (audit-before-draft Rule 13 satisfied)
+
+Audit verdict (Rule 13)
+-----------------------
+Two-provider canon already shipped in Cinema OS A.1 / KAN-15:
+  - Sarvam paid cloud (SarvamVoiceProvider, Telugu→vidya/te-IN pinned)
+  - AI4Bharat Indic-TTS local GPU sidecar (IndicTtsVoiceProvider)
+Both registered in VoiceService/Program.cs behind IVoiceProviderRegistry;
+indicttsservice wired in docker-compose.yml.
+
+Real gap closed by P1.11
+------------------------
+1. Signed coverage matrix primitive (TtsProviderCoverage) — 11 rows pinned
+   for the Language enum; Telugu speaker 'vidya' + te-IN frozen; Odia
+   Sarvam-specific 'od-IN' quirk frozen (vs ISO 'or-IN').
+2. cinema.tts.coverage.v1 receipt + signer (Blake2b-256 + textbook RSA
+   triple D=2753, E=17, N=3233), Ordinal-sorted canonical JSON.
+3. docs/runbooks/VOICE_TTS_RUNBOOK.md — operator handoff documenting the
+   two-provider canon, 11-language coverage table, wiring checklist,
+   smoke probes, and Honest Deferrals.
+
+Honest deferrals (Vow-12 truthful verdicts)
+-------------------------------------------
+Six NativityLane values are NOT in scope for P1.11:
+  N11 Assamese, N13 Sanskrit, N14 Urdu, N15 Bhojpuri,
+  N16 Sinhala,  N17 Nepali.
+Reason: no real Sarvam/IndicTTS provider mapping today. To be addressed
+in a later phase if/when providers exist.
+
+Files
+-----
++ src/SharedLibrary/Voice/TtsProviderCoverage.cs
++ src/SharedLibrary/Receipts/TtsCoverageReceipt.cs
++ docs/runbooks/VOICE_TTS_RUNBOOK.md
++ tests/IntegrationTests/Tts/TtsProviderCoverageTests.cs (22 tests)
+
+Gates
+-----
+Slice   : 22 / 0 / 0  (FullyQualifiedName ~ IntegrationTests.Tts)
+Charter : 7944 / 44 / 5  (43 unique baseline lint failures carried;
+                          zero new TTS/Voice failures; Vow-8 clean)
+
+Charter baseline carried-forward (43 lint/hygiene): ADR format, Asset
+Library inventory, Deploy artefacts, Intel artefacts, RQ runbook,
+Asset Intelligence runbook, Tier C ledger cross-check, Tracker lint,
+Storyboard seed, LipSyncAnimator README, DocsLink, BNOS-at-root,
+Stage artefact 0012 — same set as P1.10 (commit 66e2454).
+
+Charter discipline (Vows 1-13)
+------------------------------
+- Locked plan, no shortcut flags, no `--force`, no `--no-verify`.
+- Reason-trace Ns 'cinema.prelaunch.tts' in every primitive + receipt.
+- Sealed records, primary ctors, pure static helpers.
+- Signed receipt mirrors BackupAttestationReceiptSigner /
+  MotifAssetManifestReceiptSigner canon (Blake2b-256 + RSA triple).
+- Honest deferrals documented for 6 unmapped lanes.
+
+Verbatim DoD trigger pending: "brother lock p1.11 real tts done"

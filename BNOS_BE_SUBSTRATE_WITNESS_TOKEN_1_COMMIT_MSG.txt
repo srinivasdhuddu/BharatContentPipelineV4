@@ -1,0 +1,125 @@
+[BE-SUBSTRATE-WITNESS-TOKEN.1] BE-1..22 1:1 falsifiable on-disk content-witness gate. Per-row canonical token (primary type name) asserted to appear in pinned BE substrate file. Sister gate to AIM-CLAIM-WITNESS-TOKEN.1. Pure-additive: +5 SD facts.
+
+WAVE BE-SUBSTRATE-WITNESS-TOKEN.1 — direct continuation of the
+brother-correction substrate-truth audit chain, applying the
+witness-token falsifiability pattern (just shipped for AIM claims
+in wave 19, commit f12b4ed) to the 22 BharatEngine rows.
+
+## The gap this wave closes
+
+Pre-existing BE-row coverage (after ENUMERATION.3 milestone wave 18):
+  - BeSubstrateEnumerationLockGate G-BSE-1..5: each of 22 BE rows
+    pinned to a canonical kernel file, file exists, meets 50-line
+    floor, manifest row is PartiallyShipped.
+  - BeCoverageLockGate G-BEC-14: headline 0/22/0/0/0.
+
+What was still missing: a 1:1 CONTENT binding. The path-exists +
+line-floor checks would survive a silent rename / gut / placeholder
+swap as long as line count survived. The witness-token pattern
+just sealed for the 12 PCDU AIM claims (wave 19) applies identically
+to the 22 BE rows — same falsifiability gap, same closure.
+
+## What this wave does
+
+New SD gate: tests/StackDiscipline/BeSubstrateWitnessTokenLockGate.cs
+  Ns       = "be.substrate.witness.token.lock"
+  EnvFlag  = "RUN_BE_SUBSTRATE_WITNESS_TOKEN_LOCK"
+
+Pins a per-row canonical witness token (primary type-name the
+substrate file declares) and asserts the file contents contain
+that token. 22 tokens, 22 checks, 1:1 with the 22 BE-row
+enumeration entries.
+
+5 facts:
+  G-BSWT-1 (ungated): EnvFlag + Ns + ExpectedRowCount=22 +
+    Witnesses.Count=22 structural pins.
+  G-BSWT-2 (ungated): row ids cover 1..22 in order
+    (no gaps, no duplicates, contiguous).
+  G-BSWT-3 (ungated): witness row-id set exactly matches
+    BeSubstrateEnumerationLockGate.ExpectedSubstrate.Keys
+    (single source of truth — id-set drift between the two gates
+    fails BSWT-3 immediately).
+  G-BSWT-4: every (BE-row, witness-token) loads the file pinned
+    by BeSubstrateEnumerationLockGate.ExpectedSubstrate[beId]
+    and asserts the token appears in the contents. Falsifies on
+    rename / gut / placeholder / stub-replacement.
+  G-BSWT-5: witness tokens are distinct across the 22 rows
+    (1:1 binding: no two rows may share one token).
+
+## Witness token table (verified on disk pre-build)
+
+  BE-1   RarFilmBundleSigner                    in Render/V1/Rarg/RarFilmBundleSigner.cs
+  BE-2   BpfGate                                in Bpf/V1/Container/BpfGate.cs
+  BE-3   RasSamplePlanner                       in Ras/V1/Sampler/RasSamplePlanner.cs
+  BE-4   BuUpscaler                             in Bu/V1/Upscaler/BuUpscaler.cs
+  BE-5   BalSolver                              in Bal/V1/Lattice/BalSolver.cs
+  BE-6   KaranaVerbBaker                        in Kvl/V1/Library/KaranaVerbBaker.cs
+  BE-7   CasShaderEvaluator                     in Cas/V1/Shader/CasShaderEvaluator.cs
+  BE-8   TrgGate                                in Trg/V1/Graph/TrgGate.cs
+  BE-9   DeterministicWatchdog                  in Watchdog/V1/DeterministicWatchdog.cs
+  BE-10  RagaCatalogueSigner                    in Bse/V1/Raga/RagaCatalogueSigner.cs
+  BE-11  CinematicComprehensionDigestSigner     in Ccl/V1/Comprehension/CinematicComprehensionDigestSigner.cs
+  BE-12  EcpePropagator                         in Ecpe/V1/EcpePropagator.cs
+  BE-13  MseEvaluator                           in Mse/V1/MseEvaluator.cs
+  BE-14  CeeStepper                             in Cee/V1/CeeStepper.cs
+  BE-15  TsrCompiler                            in Tsr/V1/TsrCompiler.cs
+  BE-16  MemSedSedimenter                       in MemSed/V1/MemSedEngine.cs  [*]
+  BE-17  LivedStateEvolutionEngine              in Observer/V1/Evolution/LivedStateEvolutionEngine.cs
+  BE-18  BrfKernel                              in Brf/V1/BrfKernel.cs
+  BE-19  BrfProjector                           in Brf/V1/BrfProjector.cs
+  BE-20  BrfActivationKernel                    in Brf/V1/BrfActivationKernel.cs
+  BE-21  BeautyKernel                           in Brf/V1/BeautyKernel.cs
+  BE-22  BrfResonanceLinkSigner                 in Brf/V1/ResonanceKernel.cs  [*]
+
+[*] Initial draft used token == filename-stem ("MemSedEngine" /
+    "ResonanceKernel"). Pre-build PowerShell sweep (charter rule 13
+    audit-before-draft) caught both: the FILES exist but neither
+    string appears in their contents — the primary type-names are
+    actually "MemSedSedimenter" (closed-form sedimenter inside
+    MemSedEngine.cs, plus MemSedAccessor) and "BrfResonanceLinkSigner"
+    (plus GeodesicGenerator inside ResonanceKernel.cs). Tokens
+    corrected to the actual declared primary types BEFORE running
+    the build. Honest calibration over token-renaming.
+
+## Receipts
+
+  - PowerShell pre-build sweep: all 22 (file, token) pairs True
+    after the two mid-wave corrections noted above.
+  - dotnet build : 0 errors, 249 warnings.
+  - SD slice with all 17 lock flags active (added
+    RUN_BE_SUBSTRATE_WITNESS_TOKEN_LOCK to the canonical 16-flag
+    set just expanded by wave 19):
+      2450 pass / 0 fail (+5 facts: G-BSWT-1..5;
+      baseline 2445 -> 2450).
+  - This wave is pure-additive (Law 15): no edit to any pre-shipped
+    file, no signed manifest hash rolls. Pure new SD gate.
+
+## Canonical SD slice update
+
+The canonical all-locks-active SD slice command now carries 17 env
+flags (added RUN_BE_SUBSTRATE_WITNESS_TOKEN_LOCK).
+Session memory baseline rolls 2445/0 -> 2450/0.
+
+## Charter compliance
+
+  - Vow #4 brutal honesty: closes a parallel coverage gap to the
+    AIM claim witness-token gate just sealed. Same falsifiability
+    pattern; reused for the 22 BE rows.
+  - Vow #5: this commit message persists the wave-19 -> wave-20
+    pattern reuse so future audits see the chain.
+  - Rule 13 audit-before-draft: pre-build sweep caught two
+    incorrect tokens (filename-stem != actual type-name). Both
+    corrected before the build ran. Charter compliance proven.
+  - Lock-first / no --force / no --no-verify / no pilot literal /
+    no vow-5 file touched / no signed JSON modified.
+
+## Substrate-truth audit chain status (after this wave)
+
+For both PCDU AIM claims AND BharatEngine rows, the on-disk
+falsifiability surface now consists of FOUR independent gates:
+  1. Path exists on disk
+  2. File meets non-trivial line floor
+  3. Path is distinct (no path serves two claims/rows)
+  4. Canonical type-name token appears in file contents
+A silent rename / gut / placeholder / stub swap falsifies at
+least one of (1)..(4) for both the AIM and BE surfaces.

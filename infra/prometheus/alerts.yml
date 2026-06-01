@@ -1,0 +1,48 @@
+# OBS.6 — Prometheus alert rules
+# Severity-tagged; AlertManager wiring is deferred to DEPLOY.x.
+groups:
+  - name: bharat.reliability
+    interval: 30s
+    rules:
+      - alert: CircuitBreakerOpen
+        expr: max_over_time(bharat_resilience_circuit_state{state="open"}[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Circuit breaker open >5 min on {{ $labels.service }} → {{ $labels.dependency }}"
+          description: "RELI.7 circuit-breaker has stayed in 'open' state for over 5 minutes."
+
+      - alert: DeadLetterQueueNonEmpty
+        expr: bharat_queue_depth{queue=~".*\\.dlq"} > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "DLQ {{ $labels.queue }} has {{ $value }} message(s)"
+          description: "Dead-letter queue should normally be empty; investigate poisoned messages."
+
+  - name: bharat.performance
+    interval: 30s
+    rules:
+      - alert: RenderStageLatencyRegression
+        expr: |
+          histogram_quantile(0.95, sum by (le, stage) (rate(bharat_job_stage_duration_bucket{stage=~"render.*"}[5m])))
+            > 2 * histogram_quantile(0.95, sum by (le, stage) (rate(bharat_job_stage_duration_bucket{stage=~"render.*"}[1h] offset 1d)))
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Render stage {{ $labels.stage }} p95 > 2× yesterday's baseline"
+
+  - name: bharat.cost
+    interval: 1m
+    rules:
+      - alert: JobCostBudgetExceeded
+        expr: sum by (job_id) (bharat_asset_gen_cost_usd_sum) > 5
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Job {{ $labels.job_id }} has cost > $5 in asset generation"
+          description: "Investigate runaway external-API spend; consider canceling the job."

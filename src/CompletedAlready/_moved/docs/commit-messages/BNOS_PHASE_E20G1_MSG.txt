@@ -1,0 +1,12 @@
+E20.G1 — Canon rule primitive [KAN-299][KAN-191]
+
+Ns `cinema.gate.canon.rule`. `CanonRule` schema
+`cinema.gate.canon.rule.v1`. Predicate ∈ {must-be, must-not-be}.
+Severity ∈ {hard, soft}. Pure-static `CanonRuleSigner` with Assemble,
+CanonicalJson, Sign, Verify, Reason. Charter triple.
+
+5 refusals: rule-id-empty, subject-empty, predicate-invalid,
+object-empty, severity-invalid.
+
+Tests `Phase=Real-CanonGate-G1` — 10/10 in 56 ms charter triple.
+Charter §3 §5 §6 §7 §9 §12 honoured.

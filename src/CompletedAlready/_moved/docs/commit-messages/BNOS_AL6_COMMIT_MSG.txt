@@ -1,0 +1,98 @@
+[ASSET-LIBRARY AL6] Find-or-Generate seam · sha-idempotent registrar
+
+Closes the loop between AL4 search and the asset factory:
+
+  Search → if Hit / DegradedHit / HardBlocked   → return as-is
+         → if GenerationRequired                → IAssetFactory.Submit
+                                                → AssetRegistrar.Register
+                                                → re-search → MUST be Hit
+
+New surface (src/SharedLibrary/Intelligence/Assets/V2/FindOrGenerate/):
+
+  • FindOrGenerateContracts.cs
+      - IAssetFactory             — Submit(GenerationSpec) → Produced | Refused
+      - IAssetRegistry            — TryGetBySha / Add / All  (sha-keyed)
+      - IAssetBlobStore           — Exists / Write          (content-addressed)
+      - AssetFactoryProduce       — sealed record (bytes, name, cues)
+      - AssetFactoryResult        — sealed 2-verdict union (Produced | Refused)
+      - RegistrationResult        — sealed 2-verdict union (Created | Existing)
+
+  • AssetRegistrar.cs   (Ns="asset.registrar")
+      - Pure-static.  ComputeSha256Hex(span) → 64-char lowercase hex.
+      - Register(produce, spec, registry, blobs):
+          1. SHA-256 the bytes.
+          2. registry.TryGetBySha(sha) → if non-null, return Existing
+             (idempotent re-submit, NO blob rewrite, NO duplicate row).
+          3. Else: build canonical RelativePath via BuildCanonicalPath
+             (mirrors AL1: "{kind}/{nat-with-_}/{name}/v{rev}/{name}.bin"),
+             write blob, insert registry row, return Created.
+      - Reason-trace asset.registrar echoed in every Reason.
+
+  • FindOrGenerate.cs   (Ns="asset.findorgen")
+      - Pure-static composer.
+      - Sealed 4-verdict union: Found | Generated | Blocked | FactoryRefused.
+      - Honest verdicts:
+          · Refused factory  → Outcome.FactoryRefused (no silent retry).
+          · HardBlocked      → Outcome.Blocked (factory never invoked).
+          · Hit on 1st pass  → Outcome.Found (factory never invoked).
+          · GenerationReq.   → Generated only if re-search succeeds; if
+                               re-search fails after a successful register,
+                               surfaces Outcome.FactoryRefused with
+                               "registrar/source plumbing bug" reason —
+                               never silenced.
+
+Gate (tests/IntegrationTests/AssetLibrary/AssetLibraryV6FindOrGenerateTests.cs):
+
+  Passed!  - Failed: 0, Passed: 17, Skipped: 0, Total: 17 — Duration 257 ms.
+
+  Coverage:
+    Registrar         — Ns echo, sha-hex shape, canonical path layout,
+                        empty-bytes throw, null-arg throws, first→Created,
+                        same-bytes→Existing (idempotent), different-bytes→
+                        two rows, blob lands at both CAS and canonical path.
+    Find-or-Generate  — Hit-first never invokes factory · end-to-end
+                        empty-registry → GenerationRequired → fake factory
+                        → registrar Created → re-search Hit · Reason echoes
+                        Ns · idempotent re-Run with same spec hits search
+                        first time only · Refused factory surfaces
+                        FactoryRefused, registry stays empty · HardBlocked
+                        short-circuits, factory never invoked · null-arg
+                        throws on every parameter · cultural cues from
+                        factory output are persisted on the registered
+                        candidate.
+
+Honest call-outs (charter rule #12):
+
+  • IAssetRegistry / IAssetBlobStore are PURE INTERFACES at this phase.
+    No EF DbContext touch and no real ai.AssetRegistry migration —
+    operator-WIP migrations elsewhere in the tree must not be perturbed.
+    Tests bind a ConcurrentDictionary registry + a temp-FS blob store
+    (mirrors bytes to BOTH a CAS path and the AL1 canonical path).
+    Production wiring (EF row in ai.AssetRegistry, real filesystem under
+    ${BHARAT_ASSETS}, HTTP IAssetFactory pointing at AssetFactoryService)
+    is a downstream phase concern.  Surface is identical — only the
+    bindings change.
+
+  • Sha-keyed idempotency is end-to-end PROVED in-mem;
+    the same guarantee in production depends on the EF unique constraint
+    on Sha256 in ai.AssetRegistry.  That constraint is a follow-up
+    schema phase (not AL6).
+
+  • IAssetFactory.Submit is sync in this seam.  The real
+    AssetFactoryService is async + long-running (GPT-Image 30-60 s/scene
+    per existing notes); production binding will wrap an awaited HTTP
+    call.  The seam shape stays unchanged.
+
+Charter rules upheld:
+  · Trigger-phrase advancement only (received "brother proceed asset library phase AL6").
+  · No --force, no --no-verify.
+  · Sealed records primary-ctor only · no body validators.
+  · Pure-static stateless primitives.
+  · Reason-trace Ns echoed in every Reason (asset.registrar / asset.findorgen).
+  · Honest verdicts — every refusal path surfaces a typed Outcome,
+    never a silent fallback.
+
+Plan row flipped:
+  | AL6 | 🟢 gate-sealed (development) | ⏳ | ⏳ | KAN-90 |
+
+Next trigger: "brother proceed asset library phase AL7".

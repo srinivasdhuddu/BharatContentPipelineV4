@@ -1,0 +1,32 @@
+E3.C5 — Tier-C shot assembler [KAN-242][KAN-177]
+
+Files (src/SharedLibrary/Intelligence/Tiers/C/V1/Shot/):
+- TierCShotReceipt.cs        schema cinema.tier.c.real.shot.receipt.v1.
+                              Chains SceneRequestHash + RigReceiptHash +
+                              FramesMerkleHash + FrameCount +
+                              VoiceReceiptHash +
+                              MusicCompositionReceiptHash.
+- TierCShotReceiptSigner.cs   Ns cinema.tier.c.real.shot.sign.
+                              Frames merkle = Blake2b(
+                                "tier-c-frames:" + count + "|" +
+                                concat(frame receipt hashes)).
+                              Refusals: scene-request-unsigned,
+                              rig-unsigned, scene-rig-mismatch,
+                              frames-default, frames-empty,
+                              frames-count-mismatch, frame-unsigned,
+                              frame-scene-mismatch,
+                              frame-index-non-sequential,
+                              voice-unsigned, music-unsigned.
+
+Tests (tests/IntegrationTests/Tiers/C/):
+- TierCShotReceiptTests.cs Trait("Phase","Real-C5") 12/12 in 293 ms.
+
+Coverage: full chain verify+echo, refuse every unsigned upstream
+(scene/rig/frame/voice/music), refuse scene-rig-mismatch /
+frame-scene-mismatch / frame-index-non-sequential, refuse
+default/empty/mismatched-count frames, divergence by shot id,
+post-sign tampering of upstream hash breaks verify.
+
+Honest scope: signed-receipt composition only.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

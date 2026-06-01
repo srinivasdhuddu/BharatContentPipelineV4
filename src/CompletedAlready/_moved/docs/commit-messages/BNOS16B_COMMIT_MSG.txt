@@ -1,0 +1,43 @@
+BNOS C16b — Causal Entity Layer / UNPE-lite (CameraOrchestrator + WorldInfluenceSource + intel.CausalEdges) (closes critic gap G4 — second half)
+
+The active half of the C16 causal layer. Two pure SharedLibrary modules graft the C16a substrate onto the rendering pipeline: WorldInfluenceSource reads the locked entity.sources tag from each NarrativeNode payload and runs the propagator one beat at a time; CameraOrchestrator picks the focus entity per beat — explicit human focus when set, otherwise argmax(InfluenceMagnitude) with deterministic tie-break (Type ascending, then Id Ordinal). The propagator's edge trace is persisted through a new HTTP surface over intel.CausalEdges (BNOS07), single-writer per ADR-0010.
+
+Files (6 prod cs + 1 sql + DbContext/Program/csproj edits, 3 test):
+
+  src/SharedLibrary/Narrative/Causal/CameraOrchestrator.cs
+    - Resolve(entities, states, explicitHumanFocusId) -> CameraFocus(EntityId, Type, InfluenceMagnitude, Reason)
+    - CameraFocusReason: [ExplicitHuman=0, MaxInfluence=1]
+    - Tie-break: OrderByDescending(InfluenceMagnitude) → ThenBy((int)Type) → ThenBy(Id, Ordinal)
+    - Explicit non-Human ids are ignored (fall to argmax); only Human focus honoured verbatim.
+
+  src/SharedLibrary/Narrative/Causal/WorldInfluenceSource.cs
+    - SourcesOf(node) parses NodePayload.Tags["entity.sources"] (CSV) → trimmed/deduped/Ordinal-sorted id list.
+    - AdvanceBeat(entities, states, node, registry, maxDepth=3) runs CausalPropagator.
+
+  src/IntelligenceService/Data/Entities/CausalEdgeEntity.cs
+  src/IntelligenceService/Data/Migrations/BNOS07_CausalEdges.sql      (idempotent CREATE + 3 indices)
+  src/IntelligenceService/Services/ICausalEdgeRepository.cs
+  src/IntelligenceService/Services/CausalEdgeRepository.cs            (Stamp + Validate; ordered Depth → Source → Target)
+  src/IntelligenceService/Controllers/CausalEdgesController.cs        (api/intel/causal-edges: POST, POST /batch, GET by-plan, GET by-job)
+  src/IntelligenceService/Data/IntelDbContext.cs                      (modified — DbSet<CausalEdgeEntity> + 3 indices)
+  src/IntelligenceService/Program.cs                                  (modified — DI registration)
+  src/IntelligenceService/IntelligenceService.csproj                  (modified — BNOS07 PreserveNewest)
+
+  tests/IntegrationTests/Narrative/Causal/CameraOrchestratorTests.cs
+  tests/IntegrationTests/Narrative/Causal/WorldInfluenceSourceTests.cs
+  tests/IntegrationTests/IntelligenceService/CausalEdgeRepositoryTests.cs
+
+Locks honoured:
+  - §I-2 deterministic: no clock, no random, no IO; tag parser sorts Ordinal; focus tie-break is total.
+  - §I-3 inert: emits focus / state / edges; never authors content; never mutates the graph.
+  - §I-4 / ADR-0010: intel.CausalEdges written ONLY through CausalEdgesController.
+  - ADR-0012: pure utilities BELOW ICinematicConductor.
+  - §K rule #5: 295 / 700 prod LOC for C16b.
+
+Cumulative C16 totals:
+  - C16a + C16b prod LOC: 372 + 295 = 667 / 700.
+  - C16a + C16b net new tests: +33 + +22 = +55 (locked floor +28).
+  - xUnit suite at HEAD: 1883 / 0 / 5.
+  - Branch: feature/bnos-16-causal-entity (off 3ae743b — Commit 15).
+
+Critic-response gap closure (complete): G4 closed end-to-end.

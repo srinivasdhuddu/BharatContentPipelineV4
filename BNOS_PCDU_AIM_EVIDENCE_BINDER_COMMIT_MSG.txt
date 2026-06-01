@@ -1,0 +1,102 @@
+BNOS_PCDU_AIM_EVIDENCE_BINDER_COMMIT_MSG.txt
+Wave AIM-EV-BINDER.1 — PCDU AIM-claim evidence binder substrate
+
+Closes overdue N31.5 debt: Stream 10 PCDU AIM ledger lacked a per-CLAIM
+1:1 evidence binder. The generic 12-slot AimLedgerBundle (Tier 2.3) ships
+the receipt schema but doesn't pin which substrate file and which
+StackDiscipline lock-gate falsify each of the twelve AIM claims from
+BharatCinemaOSAIM/19_PCDU_AIM_LEDGER.md. This wave adds the binder.
+
+# What ships
+
+1. src/SharedLibrary/Intelligence/Pcdu/V1/AimClaimEvidenceBinding.cs
+   sealed record (ClaimId, ClaimTitle, SubstrateRelativePath,
+   FalsifyingGateTestName, Status, BindingHashBlake2b, SignatureHex).
+   Schema = "rcos.pcdu.aim.evidence.binding.v1".
+   Three honesty-enum statuses: shipped / substrate-only / stage-2.
+
+2. src/SharedLibrary/Intelligence/Pcdu/V1/AimClaimEvidenceManifest.cs
+   sealed record (Schema, Bindings, SubstrateShippedCount,
+   SubstratePendingCount, Stage2DeferredCount, ManifestHashBlake2b,
+   SignatureHex). Schema = "rcos.pcdu.aim.evidence.manifest.v1".
+   ExpectedBindingCount = 12.
+
+3. src/SharedLibrary/Intelligence/Pcdu/V1/AimClaimEvidenceBindingSigner.cs
+   pure-static signer mirroring AimLedgerSigner shape verbatim:
+   canonical JSON -> Blake2b-256 -> textbook RSA modular sign.
+   Reason-trace Ns family:
+     "rcos.pcdu.aim.evidence.binding"
+     "rcos.pcdu.aim.evidence.manifest"
+   Honesty enforcement: shipped requires (path AND gate);
+   substrate-only requires (path AND empty gate); stage-2 requires
+   (empty path AND empty gate). Order pin: ClaimId 1..12 strict
+   ascending, no gaps/dupes. Per-binding + master-manifest signing
+   so any tamper breaks verification end-to-end.
+
+4. src/SharedLibrary/Intelligence/Pcdu/V1/CanonicalAimClaimEvidenceManifest.cs
+   pure-static factory minting the canonical 12-binding manifest:
+
+     CLAIM-01  PCDU DAG                  -> PcduStore.cs                    + AimLedgerLockGate                   shipped
+     CLAIM-02  Procedural humanoid       -> AssetFactorySigner.cs           + AssetFactoryLockGate                shipped
+     CLAIM-03  Phoneme-driven lipsync    -> LipsyncEngines.cs               + MultilingualLipsyncContractLockGate shipped
+     CLAIM-04  Foot-IK + walk cycle      -> WalkCycleKernel.cs              + (no SD gate yet)                    substrate-only
+     CLAIM-05  Worlds via Geometry-Nodes -> AssetManifestProvenance.cs      + AssetManifestProvenanceLockGate     shipped
+     CLAIM-06  EEVEE on consumer GPU     -> RenderTierPermission.cs         + PhaseDRealBlenderE2ELockGate        shipped
+     CLAIM-07  Camera intelligence DCA   -> DcaAttentionSigner.cs           + Tier65E37DcaLockGate                shipped
+     CLAIM-08  Policy-aware engagement   -> EngagementKernel.cs             + PhaseEAudienceTwinLockGate          shipped
+     CLAIM-09  IP-sovereign BGM          -> BseInstrumentBankSigner.cs      + BseInstrumentRenderLockGate         shipped
+     CLAIM-10  Reflective Critic         -> ReflectiveCritic.cs             + TwinAbCounterfactualLockGate        shipped
+     CLAIM-11  Universal IdentityHash    -> CharacterKitRecords.cs          + CharacterKitAssemblyLockGate        shipped
+     CLAIM-12  20-minute real duration   -> Poc30sCompletionSigner.cs       + Poc30sCompletionLockGate            shipped
+
+   11/12 shipped at substrate tier, 1/12 substrate-only (honest:
+   CLAIM-04 ankle-Z variance / root-motion gate not yet in
+   StackDiscipline). Meets the 10/12 AimLedgerBundle.DeployGateThreshold
+   floor at the substrate tier.
+
+5. tests/StackDiscipline/AimClaimEvidenceBindingLockGate.cs
+   14 facts gated on RUN_PCDU_AIM_EVIDENCE_LOCK=1 (2 ungated pins +
+   12 env-gated). Falsifies: schema-tags, status-enum spellings,
+   reason-trace Ns family, binding round-trip, honesty-enum rejection
+   of malformed bindings, claim-id bounds, canonical-manifest round-trip,
+   on-disk existence of every bound substrate path, on-disk existence
+   of every shipped binding's gate test-class file, tamper detection,
+   count consistency, order-violation rejection, and the 10/12 shipped
+   floor.
+
+# Charter compliance
+
+- Law 15 (additive only): no existing AimLedgerBundle / AimLedgerSigner /
+  AimClaimReceipt signed values mutated.
+- Rule 13 (no hardcoded pilot literals): CanonicalAimClaimEvidenceManifest
+  references only universal substrate file paths and SD gate class names;
+  zero pilot literals. CLAIM-11 ("Universal IdentityHash") describes the
+  cross-nativity invariant in universal terms (no character literal).
+- Brutal honesty: CLAIM-04 declared substrate-only (not shipped) because
+  no SD gate exists today for ankle-Z variance / root-motion monotonicity.
+  Counts: 11 shipped + 1 substrate-only + 0 stage-2 = 12.
+- Sealed record + pure-static signer + Blake2b-256 + canonical JSON +
+  textbook RSA + Ns reason-trace family.
+- RUN_PCDU_AIM_EVIDENCE_LOCK=1 env-gated.
+
+# Verification
+
+- dotnet build BharatContentPipelineV3.slnx -c Debug   0 errors
+- python scripts/dust_census.py                         TOTAL=12 FILES=1
+- StackDiscipline (full filter):                        2345/2345 PASS
+  (baseline 2331 + 14 new facts)
+- AimClaimEvidenceBindingLockGate (env=1):              14/14 PASS
+
+# Brother trace
+
+Brother quote (verbatim) driving this turn:
+  "So can you now confirm and continue the remaing work for the
+   C:\Projects\BharatContentPipelineV3\BharatCinemaOSAIM"
+
+Substrate-only continuation honouring standing mandate:
+  "no compromise for universal cinema os and no hardcoded"
+
+Wave selected as smallest-leverage gap closing overdue N31.5 debt;
+Stream 3/4/5/6/9 runtime work (real biped rig, real ARKit blendshapes,
+JUCE waveguide audio, etc.) requires explicit brother Stage-2 trigger
+and remains deferred.

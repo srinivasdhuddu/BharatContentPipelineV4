@@ -1,0 +1,169 @@
+P2.6 — Cinema Phase 2: Krishna rig live (per-scene rig instantiation; contract-only, signed receipt)
+
+Reason-trace Ns: cinema.phase2.krishna-rig
+Schema:         cinema.krishna-rig.manifest.v1
+Triggers:       brother proceed p2.6 krishna rig live  (authorize, fired)
+                brother lock p2.6 krishna rig live    (ACK, awaiting)
+Parent plan:    /memories/repo/PHASE_2_SUBPLAN.md (P2.6 row)
+Charter baseline: 8362 / 43 / 5  (P2.5 = 8282 / 43 / 5; slice = 80 new tests)
+
+═══════════════════════════════════════════════════════════════════════
+WHAT P2.6 PINS
+═══════════════════════════════════════════════════════════════════════
+
+Per-(storyId, shotIndex) scene rig instantiation contract for all
+13 Bharat Five-Tier canon stories. For every shot pinned by P2.3
+StoryboardShotMatrix, P2.6 pins:
+
+  • ActorId         ∈ {arjuna, child, guest, host, krishna, narrator}
+  • PoseTag         ∈ {blessing, gesturing, idle, listening, speaking}
+  • RigName         = "bcp-biped-default-v1" (DefaultBipedRig)
+  • BoneCount       = 17 (DefaultBipedRig.Build().Bones.Length)
+  • AnchorAtWorldOrigin = true
+
+Total shots covered = 67 across T01..T13.
+
+═══════════════════════════════════════════════════════════════════════
+SHIPPED
+═══════════════════════════════════════════════════════════════════════
+
+src/SharedLibrary/KrishnaRig/StorySceneRigBindingMatrix.cs
+  - Pure-static sealed primitive. Ns "cinema.phase2.krishna-rig".
+  - 13 palette rows sorted Ordinal. Per-shot length matches P2.3
+    ShotCount exactly (theory-tested).
+  - 6 actor constants. 5 pose-tag constants.
+  - RigName anchored to DefaultBipedRig.RigName (compile-time const).
+  - BoneCount = 17 (matches DefaultBipedRig.Build().Bones.Length).
+  - For(storyId) + Bind(storyId, shotIndex) both throw Ns-prefix on
+    contract violation.
+  - Exports CanonicalStoryIds + CanonicalActorIds + CanonicalPoseTags.
+
+src/SharedLibrary/Receipts/KrishnaRigInstantiationReceipt.cs
+  - Sealed record + pure-static signer mirroring
+    MotifBindingManifestReceiptSigner exactly.
+  - Schema tag "cinema.krishna-rig.manifest.v1".
+  - Canonical JSON (Ordinal, CamelCase, Strict NumberHandling) →
+    Blake2b-256 → textbook RSA sign+verify.
+  - Fields: Schema, StoryId, Tier, RigName, BoneCount, ShotCount,
+    PerShotActorIdsCanonicalCsv, PerShotPoseTagsCanonicalCsv,
+    DistinctActorIdsCanonicalCsv, DistinctPoseTagsCanonicalCsv,
+    GeneratedAtUtcIso, OperatorId, ContentHashBlake2b, SignatureHex.
+
+docs/runbooks/KRISHNA_RIG_RUNBOOK.md
+  - §1 13-row palette table (StoryId/Tier/per-shot actor/pose).
+  - §2 Operator workflow (Bind → load armature → apply identity →
+    resolve pose → emit curves → Sign).
+  - §3 Smoke probes (slice + T07 Krishna/blessing probe + T05
+    host/guest alternation probe + cast-subset lint).
+  - §4 Upstream P2.3 / P1.13 / DefaultBipedRig; downstream P2.7 / P2.8.
+  - §5 Honest Deferrals (7).
+  - §6 Trigger ritual.
+
+tests/IntegrationTests/KrishnaRig/StorySceneRigBindingMatrixTests.cs
+  - 80 passing cases:
+    * Matrix shape (rows, actor vocab, pose vocab, RigName, BoneCount,
+      sort Ordinal).
+    * Per-story (Tier, ShotCount, actor.Length == pose.Length) —
+      13 theories.
+    * P2.3 alignment (shotCount + cast-subset) — 26 theories.
+    * Every per-shot actor ∈ CanonicalActorIds.
+    * Every per-shot pose ∈ CanonicalPoseTags.
+    * Bind() success (Reason carries Ns + biped anchors) +
+      T07 dialogue arc theory (5 cases) +
+      T05 host/guest alternation theory (10 cases) +
+      Bind() out-of-range throws Ns-prefix + Bind() all T04 shots.
+    * T07 distinct actors ∈ P1.13 ReferenceFaceRoster (identity-cover).
+    * Unknown StoryId throws Ns-prefix KeyNotFound.
+    * Signed receipt: sign/verify roundtrip + 4 tamper paths
+      (PerShotActorIds, PerShotPoseTags, BoneCount, RigName) +
+      null verify false + empty sig false + Sign(null) throws +
+      canonical JSON deterministic + schema tag pinned + signer Ns
+      pinned.
+    * Runbook lint: file exists + Ns + schema + all 13 storyIds +
+      all 6 actors + all 5 poses + triggers + Honest Deferrals +
+      P2.7 + P2.8 + "bcp-biped-default-v1" + "17 bones".
+
+═══════════════════════════════════════════════════════════════════════
+HONEST DEFERRALS (Vow-12)
+═══════════════════════════════════════════════════════════════════════
+
+P2.6 ships CONTRACT ONLY. Explicitly NOT in scope:
+
+  1. No Blender invocation. .blend files NOT loaded. No bpy
+     execution. Resolution happens at P2.7 real render dispatch.
+  2. No bone curves. RiggedArmatureBpyScript (epic I1) is the
+     runtime per-beat curve surface — outside P2.6. PoseTag is
+     symbolic string, not animation data.
+  3. No facial morphs / blendshapes / lipsync. Lipsync wiring =
+     P2.7+ via LipSyncAnimator service.
+  4. Single biped rig (bcp-biped-default-v1, 17 bones) for all 6
+     actors. Per-character rigs (Krishna's peacock-feather hat as
+     separate mesh; child proportions) = future refinement.
+  5. One actor per shot. Multi-character framing in same shot
+     (e.g. T07 Krishna + Arjuna both visible during dialogue) is
+     flattened to speaker; multi-character compositing = Phase 5+.
+  6. World-origin anchor for every shot. Scene-graph placement +
+     per-shot blocking (left/right, distance to camera) = future.
+  7. Identity-actor coverage gap. P1.13 KrishnaIdentityRig ships
+     identity for krishna + arjuna + narrator only. T05 host+guest
+     + T08/T13 child use the biped rig WITHOUT a P1.13 identity
+     pin. Identity for these 3 actors = Phase 4 or later.
+     Pinned-but-revisable.
+
+═══════════════════════════════════════════════════════════════════════
+GATES
+═══════════════════════════════════════════════════════════════════════
+
+Slice (filter ~KrishnaRig.StorySceneRigBindingMatrixTests):
+  PASSED: 80  FAILED: 0  SKIPPED: 0  TOTAL: 80  Duration: 91 ms
+
+Charter (Vow-11 filter !~Live & !~E2E & !~LiveService):
+  PASSED: 8362  FAILED: 43  SKIPPED: 5  TOTAL: 8410
+  Delta vs P2.5 (8282/43/5): +80 passed, ±0 failed, ±0 skipped.
+  Pure-additive; no existing test touched.
+
+Vow-8 SET dedup: 41 unique failure names — IDENTICAL to P2.5 baseline
+(prior_unique=41 == now_unique=41; ADDED={}, REMOVED={}). Zero
+regressions, zero env-skip drift.
+
+═══════════════════════════════════════════════════════════════════════
+WIRING
+═══════════════════════════════════════════════════════════════════════
+
+Upstream:
+  - P2.3 StoryboardShotMatrix (per-story shot count + ActorCast).
+  - P1.13 KrishnaIdentityRig (image-side identity for krishna +
+    arjuna + narrator).
+  - DefaultBipedRig (17-bone pure-static armature).
+
+Downstream:
+  - P2.7 real render dispatch — consumes binding to load armature,
+    apply P1.13 identity, resolve PoseTag to pose-library entry,
+    emit bone curves per beat via RiggedArmatureBpyScript.
+  - P2.8 composer wire-in — composer prod publish path consumes
+    signed KrishnaRigInstantiationReceipt per output.
+
+═══════════════════════════════════════════════════════════════════════
+CHARTER COMPLIANCE
+═══════════════════════════════════════════════════════════════════════
+
+Vow-2 (sealed records, primary ctors)                    ✓
+Vow-3 (pure-static kernel primitives)                    ✓
+Vow-4 (Ns const + reason-trace on every primitive)       ✓
+Vow-5 (canonical JSON + Blake2b + textbook RSA)          ✓
+Vow-6 (no --force, no --no-verify)                       ✓
+Vow-7 (Ns-prefixed throws on contract violations)        ✓
+Vow-8 (failure SET dedup; env-skip ≠ fix)                ✓ (43 unchanged, SET identical)
+Vow-9 (audit-before-draft; P1.13/P2.3 surface mapped)    ✓
+Vow-11 (charter filter Live/E2E/LiveService excluded)    ✓
+Vow-12 (honest deferrals documented in runbook + commit) ✓
+Rule 13 (greenfield audit before primitive draft)        ✓
+
+═══════════════════════════════════════════════════════════════════════
+PENDING ACK
+═══════════════════════════════════════════════════════════════════════
+
+Awaiting: brother lock p2.6 krishna rig live
+
+Next phase trigger (after ACK): brother proceed p2.7 real render live
+(T02 baseline closes at P2.7)

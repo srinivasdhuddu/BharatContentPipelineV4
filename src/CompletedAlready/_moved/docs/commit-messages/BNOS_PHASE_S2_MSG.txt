@@ -1,0 +1,27 @@
+cinema-os: phase S2 sealed - VideoQualityProbe + 5 axes + frozen-gradient catch [KAN-208]
+
+Pure-static, ffmpeg-free perception probe for the five video axes
+declared in S1 (motionEnergy / frozenFrame / scenePacing / exposure
+/ facePresence). Probe consumes a sealed VideoFrameStats record so
+unit tests run deterministically without ffmpeg; live frame
+extraction lands in S6 behind RUN_SELFCERT_FACE=1.
+
+Charter §5 reason-trace (Ns=cinema.dev.selfcert.video echoed in
+every verdict). §6 sealed records primary-ctor only. §7 pure-
+static. §12 honest scope: facePresence defaults Skipped until E19
+Casting Director writes the real morphology bindings.
+
+The motionEnergy FAIL path emits the sentinel detail tag
+"frozen-gradient-rejected". The corresponding S2 test asserts the
+D6 t02_devotional procedural-gradient placeholder stats trip this
+exact axis with this exact sentinel — closing the bug class behind
+the operator-zero screenshot.
+
+Charter filter suite at seal: 5603 passed / 13 failed (same 13
+pre-existing carry-overs from S1 — Tier-A T01, Tier-C T09,
+Dockerfile lint, FirstMovie, render registry) / 5 skipped.
++16 new tests from S2, zero new failures.
+
+Jira parent epic: KAN-179 (E0.5 Self-Cert Spine).
+Phase story: KAN-208.
+Master plan: docs/REAL_CINEMA_OS_MASTER_PLAN_V2.md §4 row E0.5/S2.

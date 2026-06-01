@@ -1,0 +1,83 @@
+Epic CTVE-6: CtveDemoGate — I4 binding; D13 retired
+
+PRIMITIVES (3 source files, 1 test file)
+- src/SharedLibrary/Intelligence/Ctve/V1/CtveGuardFailedException.cs
+- src/SharedLibrary/Intelligence/Ctve/V1/CtveDemoAuthorisationReceipt.cs
+- src/SharedLibrary/Intelligence/Ctve/V1/CtveDemoGate.cs
+- tests/IntegrationTests/Ctve/CtveDemoGateTests.cs (12 tests)
+
+CtveDemoGate.Authorise(beatId, phash, motion, lipsync, env, score, d, eExp, n)
+is the pure-static deterministic I4 binding for the CTVE layer.
+
+FIVE-STEP VALIDATION (fail-closed)
+  (1) Beat-id non-empty + AssertBeat on all 5 receipts.
+  (2) Verify signature on every one of the 5 signed receipts via
+      each guard's own Verify(...).
+  (3) Cross-binding hash check — score receipt's four upstream guard
+      hashes ({PHash|Motion|Lipsync|Environment}GuardHashBlake2b)
+      must equal the actual guard.GuardHashBlake2b values
+      (case-insensitive). Blocks the splice attack (signed score
+      from run A combined with guards from run B).
+  (4) Every guard.Pass==true AND score.Pass==true.
+  (5) Build CtveDemoAuthorisationReceipt (SchemaTag
+      cinema.ctve.gate.v1) with Reason
+      cinema.ctve.gate|authorised|aggregate=X|floor=F and Sign+return.
+
+Any failure throws CtveGuardFailedException(FailingGuard, GuardReason)
+with Message = cinema.ctve.gate|guard-failed|guard=<g>|reason=<r>.
+Ns = cinema.ctve.gate.
+
+RECEIPT FIELDS (CtveDemoAuthorisationReceipt, sealed record)
+  Schema, BeatId, PHashGuardHashBlake2b, MotionGuardHashBlake2b,
+  LipsyncGuardHashBlake2b, EnvironmentGuardHashBlake2b,
+  ScoreHashBlake2b, Aggregate, IntegrityFloor, Reason,
+  AuthorisationHashBlake2b, SignatureHex.
+Canonical-JSON / Blake2b-256 / textbook RSA D/E/N signing kernel
+identical to every other Cinema-OS signer.
+
+12 TESTS (CtveDemoGateTests — no Live/E2E/LiveService substring)
+  - Healthy_pipeline_authorises_and_signature_verifies
+  - Replay_is_byte_identical
+  - Tamper_breaks_verification_of_authorisation_receipt
+  - Frozen_frames_must_trip_gate_and_write_no_authorisation
+      (CTVE DoD: an I4 dry-run with fake frames MUST throw and
+       write NO authorisation)
+  - Tampered_{phash,motion,lipsync,environment,score}_signature_trips_gate
+  - Spliced_score_with_foreign_guard_hash_trips_gate
+  - Beat_mismatch_trips_gate
+  - Empty_beat_id_trips_gate
+
+CHARTER DELTA
+  7491 -> 7503 (+12), 67 / 5 stable, zero regression.
+
+============================================================
+D13 RETIREMENT — "No runtime cinematic truth verification"
+============================================================
+Chain summary CTVE-1..6:
+  CTVE-1 PlaceholderPHashGuard  -> placeholder-collision
+  CTVE-2 MotionLivenessGuard    -> frozen / looped frames
+  CTVE-3 LipsyncTruthGuard      -> phoneme-mouth temporal correlation
+  CTVE-4 EnvironmentReactivityGuard -> flat-under-shift
+  CTVE-5 CinematicIntegrityScorer   -> 8-axis signed bundle
+  CTVE-6 CtveDemoGate           -> I4 binding contract (this epic)
+
+Together the six epics shut the substitution path D13 named: no
+future render path can silently substitute static frames, looped
+slides, dead environments, or fake lipsync without the gate
+throwing. The 12 CtveDemoGate tests prove fail-closure on every
+documented attack surface (signature tamper, splice, beat
+mismatch, guard fail, scorer fail, frozen-frames dry-run).
+
+VOW 8 SCOPE HONESTY
+CTVE-6 ships the GATE CONTRACT — the primitive I4 EEVEE-Next
+runner MUST call before invoking ffmpeg mp4 assembly. The actual
+runner call-site wiring belongs to Epic I4 under debt D10, not
+this epic. CTVE-6 makes the binding AVAILABLE and proves it is
+fail-closed; the inverse — calling the gate without an mp4 sink
+— is also valid (dry-run authorisation).
+
+SCOREBOARD
+  9 retired / 4 open  ->  10 retired / 3 open  (D10, D11, D12).
+
+NEXT PASTE-PHRASE
+  brother proceed epic I4 thirty second demo

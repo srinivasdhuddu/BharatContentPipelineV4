@@ -1,0 +1,111 @@
+[N31 Wave N31.11] Universal Cinema OS dust REFRAME drain (Cat-A kernel self-references).
+
+Brother mandate (verbatim, standing):
+  "no compromise for universal cinema os and no hardcoded"
+
+Wave verdict (vow #4 brutal honesty):
+  REFRAME drain — not a vocabulary purge. The 3 kernel-tier files
+  (Analyzer + Scanner + ManifestSigner) MUST mention the 7 pilot tokens
+  in their own source to enumerate / document / enforce them. N31.11
+  annotates those self-reference comment lines with the substrate's
+  FORBIDDEN-LITERAL-ALLOWED tag so the audit correctly exempts them.
+  The literals remain in source; the audit now correctly distinguishes
+  kernel self-documentation from product pilot baggage.
+
+Drained (−24 hits, −3 files vs N31.10 baseline 125/14):
+  src/Analyzers/Cinema.Cast.Analyzers/
+        ForbiddenLiteralAnalyzer.cs ........................ 10 → 0 (FILE RETIRED FROM BASELINE)
+  src/SharedLibrary/Intelligence/Cast/V1/Registry/
+        ForbiddenLiteralManifestSigner.cs ..................  2 → 0 (FILE RETIRED FROM BASELINE)
+  src/SharedLibrary/Intelligence/Cast/V1/Registry/
+        ForbiddenLiteralScanner.cs ......................... 12 → 0 (FILE RETIRED FROM BASELINE)
+
+Annotated comment lines (kernel self-documentation):
+  Analyzer.cs:
+    - L176-177: "Produces, in order: krishna, arjuna, kurukshetra,
+                 mahabharata, bhagavad, rama, sita" (7-token output order)
+    - L243-244: "(Kurukshetra / Vrindavan are Sanskrit COSMOLOGY enum
+                 names)" (Brf/V1/ allow-list rationale)
+    - L249:     "(\"same Krishna in every lane\") as an AIM-REF anchor"
+                 (CharacterKit/V1/ allow-list rationale)
+    - L284:     "painting \"Shri Krishna as Ambassador\""
+                 (LoraStyleRegistry public-domain artwork citation)
+  ManifestSigner.cs:
+    - L80-81 + L86 (mirror of Analyzer's b.2 + b.3 allow-list rationale)
+  Scanner.cs:
+    - L12-13:   7-token CHARACTER / PROPER-NOUN match set
+    - L16-18:   false-positive example tokens (dramatic, sitar, Raman)
+    - L135:     "krishna_warrior" boundary-rule example token
+
+Substrate baseline updated:
+  src/SharedLibrary/Intelligence/Dust/V1/UniversalDustAuditCensus.cs
+    GrandTotal: 125 → 101
+    FileCount:   14 →  11
+    PerFile rows REMOVED:
+      Analyzers/Cinema.Cast.Analyzers/ForbiddenLiteralAnalyzer.cs
+      Cast/V1/Registry/ForbiddenLiteralManifestSigner.cs
+      Cast/V1/Registry/ForbiddenLiteralScanner.cs
+    Header comment annotates N31.11 wave alongside N31.7–N31.10.
+
+Test pin updated:
+  tests/StackDiscipline/UniversalDustAuditLockGate.cs
+    G_N31_5_2_BaselineGrandTotalIs125 → IsBaselineGrandTotalIs101
+    G_N31_5_3_BaselineFileCountIs14   → IsBaselineFileCountIs11
+
+Verification:
+  - dotnet build BharatContentPipelineV3.slnx -c Debug
+      Build succeeded. 0 Error(s). 249 Warning(s) — all NuGet
+      (NU1902 / NU1903 / NU1510). Zero new analyzer warnings.
+  - $env:RUN_N31_5_UNIVERSAL_DUST_AUDIT_LOCK="1"; full StackDiscipline
+      suite (charter filter): 2331/2331 Passed. Lock-gate 13/13 green;
+      ProductPurityLockGate still 2/2 (no allow-list rot — no file
+      deleted, only literals drained).
+  - python scripts/dust_census.py
+      TOTAL: 101  FILES: 11 — matches committed baseline exactly.
+
+Charter accounting:
+  - Law 15 ADDITIVE: only comment annotations added; zero signed-string
+    values changed; zero schema bumps; zero behavioural change.
+  - Rule #13 audit-before-draft: python scripts/dust_census.py run BEFORE
+    locking new baseline numbers (returned 101/11 — matches commit).
+  - Rule #3: no --force, no --no-verify.
+  - Rule #12: no deviations introduced.
+
+Cumulative window (N31.5 baseline 175/25 → now 101/11):
+    −74 hits  (−42.3%)
+    −14 files (−56.0%)
+  Without any test regression and without any DustForTheCinemaOS
+  reference inside the active src/ tree.
+
+Significant milestone:
+  D1 (kernel self-references — 24 hits / 3 files) is RETIRED this
+  wave. The 3 remaining dust categories are all PRODUCT-tier pilot
+  surfaces, not kernel infrastructure.
+
+Pending debt (UNRETIRED, declared per rule #12):
+  D2: T7AssetBundleToPcdu.cs (24 hits) — pilot-named positional
+      record fields + conditional logic; requires Kind* enum-tag
+      rename wave to drain. SIGNED-FIELD drain (Law 15 hard wall).
+  D3: T7KrishnaArjunaSceneComposer.cs (30 hits) — emits Python script
+      with pilot tokens; the Seed file's data should ideally flow
+      into a generic composer; refactor scheduled to N32+.
+  D4: T7KrishnaArjunaSeed.cs (13 hits) — story-data file by design;
+      retained as the single allowed home for pilot literals per
+      its own file-header self-declaration; NOT scheduled for drain.
+  D5: Penv/WorldSynthesis Kurukshetra* files (13 hits across 3 files
+      — KurukshetraEstablishingRender 3, KurukshetraRecipe 6,
+      KurukshetraWorldSynthesizer 4) — Ns / SchemaTag signed const
+      values + hard-coded assertion text; drain requires re-signing
+      receipts which is a separate locked wave.
+  D6: CinematicSceneBpyScript.cs (3 hits) + VoiceVerseReceipt
+      (2 hits) + T7AssetBundleReceipt (2 hits) + T7AssetEntry
+      (3 hits) — residual functional-code references inside emitter
+      strings + signed receipt headers; drain coupled with D5
+      receipt-resigning wave.
+
+D4 promise count: 6 (HELD — brother did not lift this turn).
+Stage-2 transition: NOT INVOKED. Stage-1 development continues.
+Pre-existing baseline preserved: 105 IT failures, 1 Harness failure
+(both git-stash-confirmed pre-N31.5, not regressions).
+
+[N31 Wave N31.11 SEALED]

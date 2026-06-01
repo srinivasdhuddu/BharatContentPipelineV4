@@ -1,0 +1,68 @@
+E10.M-FIX + Master Plan v2 Amendment — Axis directionality + No-Illusion Contract + 18 new epics [KAN-193]
+
+Brother's correction from `src/ResearchOnMisUnderstanding.docx`:
+
+(1) AXIS-FIX HARD.
+The 221-matrix axes were inverted in wording. Locked truth:
+  Story Category = 13 (T1..T13 production story forms)
+  Nativity / Language Lane = 17 (cultural-linguistic runtime lanes)
+  13 stories x 17 nativity lanes = 221.
+Five-tier A..E is a *separate* rendering-tier axis; not the 221 axis.
+
+Code rename + count swap applied:
+  MatrixCell.TierAxisTag    -> NativityAxisTag
+  MatrixSeedBundle.TierAxes -> NativityAxes
+  RequiredStoryCount    17 -> 13
+  RequiredTierCount     13 -> 17 (renamed RequiredNativityCount)
+Refusal codes renamed:
+  tier-axis-empty        -> nativity-axis-empty
+  tier-axes-default      -> nativity-axes-default
+  tier-axes-empty        -> nativity-axes-empty
+  tier-axis-duplicate    -> nativity-axis-duplicate
+  story-count-not-17     -> story-count-not-13
+  tier-count-not-13      -> nativity-count-not-17
+
+Tests reseal Phase=Real-Matrix-M1|M2|M3 = 25/25 in 52 ms,
+charter triple unchanged.
+
+(2) Master Plan v2 amended (docs/REAL_CINEMA_OS_MASTER_PLAN_V2.md
+section 11):
+  - 11.1 axis fix locked
+  - 11.2 No-Illusion Cinematic Performance Contract (INVIOLABLE) -
+    every output except intentional slideshow MUST carry
+    PerformanceContractTag=RealPerformance with declared
+    character.motion / lipsync / environment.motion / bgm / vfx kinds.
+  - 11.3 new client UX is canonical; old src/client frozen.
+  - 11.4 18 new innovation epics appended (E33..E50):
+      E33 No-Illusion Contract
+      E34 ENS Emotional Nervous System
+      E35 CMS Cinematic Muscle System
+      E36 MEI Mythic Environment Intelligence
+      E37 DCA Dynamic Cinematic Attention
+      E38 ESP Emotional Sound Physics
+      E39 CMR Cinematic Memory Residue
+      E40 PLE Performance Language Engine
+      E41 ERM Emotional Render Modes
+      E42 SML Symbolic Motion Language
+      E43 NES Narrative Energy Simulation
+      E44 RPR Real Performance Runtime + Lipsync
+      E45 RVI Runtime VFX Intelligence
+      E46 ETS Emotional Time System
+      E47 UPC Unified Performance Compiler (the heart)
+      E48 Operator Intent + new-client UX contract
+      E49 CPEI/ERSE Cinematic Possibility Exploration
+      E50 ACS + Discovery + Cinematic Physics Beyond Realism
+  - 11.5 execution order updated: 32 epics retain chain;
+    new 18 slot after E10 and re-converge before E27.
+  - 11.6 truthful scope: no fake-render shortcut; live backends
+    behind RUN_*_LIVE=1 per pattern.
+
+Charter clauses honoured: sealed records primary-ctor, pure-static,
+Ns reason-trace, Blake2b+textbook-RSA with charter triple D=2753 E=17
+N=3233, no new --force / --no-verify.
+
+E10.M1 + E10.M2 are RE-SEALED in-place with corrected axis names
+(commits 3591793 + 07fdef9 superseded by this commit's source state;
+their KAN seals stay Done — naming-only correction).
+
+Next: E10.M4 runner + M5 aggregate + M6 reseal, then E33.

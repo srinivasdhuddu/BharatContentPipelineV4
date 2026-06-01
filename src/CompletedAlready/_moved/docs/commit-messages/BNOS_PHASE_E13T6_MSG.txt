@@ -1,0 +1,38 @@
+E13.T6 — Thermodynamics reseal + epic close [KAN-261][KAN-190]
+
+Real-cinema-os master plan v2, epic E13 (Narrative Thermodynamics)
+final sub-phase. Closes KAN-190.
+
+End-to-end finite-volume simulation reseal mirroring TierC/TierE H6
+pattern.
+
+Test asset
+`tests/IntegrationTests/Thermo/T6ThermoResealTests.cs`
+Trait `Phase=Real-Thermo-T6`. Helper `Run(Snapshots, Fluxes,
+StepReceipts, AllBeats, Timeline)`. `Build(runId, dt, threshold,
+initCells, edges, steps=4)` builds a 4-node × 4-edge cycle (rasa
+stations: shanta/veera/karuna/raudra), runs the solver N ticks,
+extracts beats per step at threshold, then assembles a signed
+multi-step `BeatTimelineReceipt`.
+
+9 tests:
+
+* Full bundle verifies — every snapshot, flux, step receipt,
+  beat, and timeline receipt under charter triple.
+* Step receipts chain snapshot hashes (from→to + flux pinning).
+* Determinism — same inputs ⇒ same timeline receipt hash.
+* Divergence on different conductance, initial pressures, dt.
+* Threshold cutoff suppresses all beats at high threshold.
+* Tamper-detection on mid-run snapshot.
+* Timeline `BeatCount` matches `AllBeats.Length`.
+
+T6 — 9/9 in 74 ms with charter filter.
+Aggregate Real-Thermo-T1..T6 — **69/69 in 137 ms** with charter
+filter (D=2753 E=17 N=3233).
+
+Charter §3 §5 §6 §7 §9 §12 honoured. Honest scope: fixture-only;
+solver is integer-domain FVM at micro-units; no GPU/Blender/
+external dependency in the thermo layer.
+
+KAN-190 epic CLOSED. Next epic: E14 — Continuous World Simulator
+(KAN-194).

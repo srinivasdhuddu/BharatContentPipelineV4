@@ -1,0 +1,81 @@
+feat(bcos-d9): CharacterBakeLocker + CharacterBakeRouter (I-6 made real, RecipeSigner fixture)
+
+Per PHASE_PLAN_DIRECTOR_D6_D12.md.
+Closes the I-6 paper-lock: once a character's face+rig+LoRA passes brother
+review, the bake is frozen and signed forever. Every future shot pulls
+the locked seed via deterministic router. No drift across 30 min.
+
+What lands
+----------
+src/SharedLibrary/Director/
+  CharacterBakeLocker.cs   (new)
+    sealed record CharacterBakeLock(
+        CharacterId, FaceSeed, LoraWeightsHash, RigBlendHash,
+        LockedAtUtc, ContentHashHex, SignatureHex)
+    sealed record CharacterBakeLockRequest(...)
+    sealed record CharacterRouteEntry(CharacterId, Resolved, Lock?, Reason)
+    sealed record CharacterRouteOutcome(Ok, Entries, Refusal?)
+    interface ICharacterBakeStore { TryGet(characterId) -> lock | null }
+
+    static class CharacterBakeLocker (pure-static):
+      FixtureD = 2753, FixtureE = 17, FixtureN = 3233    (charter triple)
+      CanonicalBytes(...)                                 strict pipe order
+      Lock(req, d, n)                                     deterministic
+      LockWithFixture(req)
+      Verify(lock, e, n)
+      VerifyWithFixture(lock)
+
+    static class CharacterBakeRouter (pure-static):
+      Route(characters, store, shotId) -> CharacterRouteOutcome
+        resolves each id against store
+        verifies signature via fixture triple
+        first refusal recorded but ALL entries reported
+
+    sealed class InMemoryCharacterBakeStore : ICharacterBakeStore
+
+Reason namespace: "VL.cog.dir.asset.character"
+Reason verdicts:
+  resolved              : "resolved:<id>:<contentHash>:<shot>"
+  refuse missing-lock   : "refuse:missing-lock:<id>:<shot>"
+  refuse signature      : "refuse:signature-tamper:<id>:<shot>"
+  refuse empty id       : "refuse:empty-character-id:<shot>"
+
+Signing primitive (same as RecipeSigner)
+----------------------------------------
+- Blake2b-256 over CanonicalBytes (UTF-8, strict pipe-delimited order,
+  invariant culture, ISO-8601 "O" timestamp)
+- Textbook RSA: sig = msg^d mod n; verify recovers msg = sig^e mod n
+- Fixture triple (D=2753, E=17, N=3233) is the charter test fixture key
+
+tests/IntegrationTests/Director/
+  CharacterBakeLockerTests.cs   (new) 15 facts (1 theory expands to 5):
+    1.  Lock is deterministic, hash is 64-hex lowercase
+    2.  Lock with fixture verifies with fixture
+    3-7. Tampered field (id, seed, lora, rig, time) → Verify=false
+    8.  Empty hash or signature → Verify=false
+    9.  CanonicalBytes are stable across runs
+   10.  Router resolves all locks when present
+   11.  Router missing-lock refuses loudly
+   12.  Router tampered-lock refuses loudly
+   13.  Router empty-id refuses loudly
+   14.  Router partial failure records ALL entries + first refusal
+   15.  Null args throw
+
+Charter compliance
+------------------
+- sealed records, primary-ctor only, no body validators
+- pure-static locker + router
+- Ns "VL.cog.dir.asset.character" echoed in every Reason
+- InvariantCulture in every formatter; lowercase hex
+- ISO-8601 "O" timestamp on canonical form
+- no IO; LockedAtUtc is explicit (no DateTime.UtcNow in production)
+- no --force, no --no-verify, no deletes (Law 15)
+- cross-product determinism with D8 atlas verified by construction
+  (both are pure-static with explicit inputs)
+
+Test gate
+---------
+Director suite: 145 Passed / 0 Failed / 0 Skipped
+D8 baseline 130 -> Net +15 D9 facts.
+
+Next: D10 JourneyRuntimeHost — the conductor that stitches D1..D9.

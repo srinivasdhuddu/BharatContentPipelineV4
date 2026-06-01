@@ -1,0 +1,55 @@
+E6.A2 — Asset Library hash-keyed reuse closer (KAN-214, parent KAN-181)
+
+Locks the contract that the asset library reuses by CONTENT (SHA-256
+of bytes) — never by path, never by name. Two assets with identical
+bytes always resolve to the same registry row; two assets with
+different bytes never silently collide on the same key.
+
+Ns: cinema.assets.real.dedup · Flag: RUN_ASSET_LIBRARY_REAL=1
+
+Files
+- src/SharedLibrary/Intelligence/Assets/V2/Dedup/AssetContentHash.cs
+  Pure-static SHA-256 hex helper (file + byte overloads). Same
+  shape as Self-Cert Mp4ContentHash so the asset library and
+  receipt layer agree on the digest end-to-end.
+  Ns = cinema.assets.real.dedup.hash.
+- src/SharedLibrary/Intelligence/Assets/V2/Dedup/AssetDedupKey.cs
+  Pure-static key builder. Canonical key = `{kind3D}|{SHA_HEX_UPPER}`.
+  Ns = cinema.assets.real.dedup.key.
+- src/SharedLibrary/Intelligence/Assets/V2/Dedup/AssetDedupVerdict.cs
+  Sealed record (Verdict, Key, Reason) with constants
+  Reuse / NewAsset / Collision.
+- src/SharedLibrary/Intelligence/Assets/V2/Dedup/AssetDedupAuditor.cs
+  Pure-static. Audit(existingSnapshot, incomingKind, incomingSha) →
+  AssetDedupVerdict. NewAsset when key absent; Reuse when key present
+  with matching sha; Collision when same key carries a different sha
+  (registry-corruption signal — impossible by construction).
+  Ns = cinema.assets.real.dedup.audit.
+
+Tests (Trait Real-A2): 16/16 passed (117 ms)
+- AssetContentHash: empty-bytes known SHA, determinism + uppercase-64,
+  one-bit flip differs, null bytes/path throw.
+- AssetDedupKey: format kind|SHA_UPPER; different kind → different key;
+  bad sha length / empty sha throw.
+- AssetDedupAuditor: empty registry → NewAsset; same bytes → Reuse with
+  matches count in Reason; different bytes same kind → NewAsset (no
+  collision); corrupted snapshot (same key, different sha) → Collision;
+  deterministic; default ImmutableArray / null sha throw.
+
+Charter rules honoured
+- §5 reason-trace: every verdict Reason and every exception carries
+  the component Ns plus key/sha context.
+- §6 sealed records: AssetDedupVerdict.
+- §7 pure-static stateless classes for all four new components.
+- §12 honest scope: no registry mutation — pure functions over an
+  immutable snapshot. Wiring into GlobalLibrarian.ResolveBatch is
+  deferred to A3/A5 (signed ledger + production cutover).
+
+DoD
+- Same bytes → same key. ✔
+- Different bytes → different key. ✔
+- Same key, different sha → Collision (never silently accepted). ✔
+- All four exception paths covered. ✔
+- Charter filter: zero new failures from A2.
+
+[KAN-175] [KAN-181] [KAN-214]

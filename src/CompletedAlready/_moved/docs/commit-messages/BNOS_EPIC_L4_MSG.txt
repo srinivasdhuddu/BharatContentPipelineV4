@@ -1,0 +1,136 @@
+epic(L4): identity continuity witness — per-beat snapshot + cross-beat witness retires D-IDC
+
+Locked-plan epic L4 per docs/CINEMA_OS_LAUNCH_PLAN (charter Vow 8: no
+silent substitution). Trigger: "brother proceed epic L4 identity
+continuity" (verbatim).
+
+Problem
+-------
+CharacterIdentityRegistry produced 12 deterministic characters with a
+signed IdentityHash, but the pipeline had no per-beat signed snapshot
+and no cross-beat witness primitive. Two beats of the same character
+in the same (Story, Nativity, Form) cell could silently diverge on
+voice DNA / appearance vector / story-axis / nativity-axis and nothing
+caught it. L-WIT would have had to hand-author continuity proofs.
+
+Solution
+--------
+New pure-static kernel `SharedLibrary.Intelligence.Continuity.V1`
+(namespace deliberately NOT `Identity.V1` — see naming-hazard note
+below). Four files:
+
+1) src/SharedLibrary/Intelligence/Continuity/V1/IdentityContinuityReceipt.cs
+   Sealed record, SchemaTag "cinema.identity.continuity.v1". Per-beat
+   snapshot: Schema, BeatId, CharacterId, StoryAxisTag, NativityAxisTag,
+   Archetype, Outfit, IdentityHash, VoiceDnaHashBlake2b,
+   AppearanceVectorHashBlake2b, ContinuityHashBlake2b, SignatureHex.
+
+2) src/SharedLibrary/Intelligence/Continuity/V1/IdentityContinuityWitnessReceipt.cs
+   Sealed record, SchemaTag "cinema.identity.continuity.witness.v1".
+   Cross-beat verdict: Schema, CharacterId, Story/Nativity tags,
+   BeatIdA, BeatIdB, SourceReceiptAHashBlake2b,
+   SourceReceiptBHashBlake2b, Pass, FailedAxis, Reason,
+   WitnessHashBlake2b, SignatureHex. FailedAxis constants: none /
+   character-id / story-axis-tag / nativity-axis-tag / identity-hash /
+   voice-dna / appearance-vector.
+
+3) src/SharedLibrary/Intelligence/Continuity/V1/IdentityContinuityWitness.cs
+   Pure-static kernel (Ns = "cinema.identity.continuity"):
+     VoiceDNA   = Blake2b("cinema.identity.voice|"+id+"|"+nativity)
+     Appearance = Blake2b(utf8(F0;F1;..;F7 in "R" format, ';'-joined))
+   Snapshot(beatId, storyAxisTag, nativityAxisTag, CharacterIdentity)
+   -> IdentityContinuityReceipt (caller signs via SignReceipt).
+   Witness(a, b, d, eExp, n):
+     - verifies both receipts signed (textbook RSA D=2753 E=17 N=3233
+       for charter fixtures)
+     - throws "beat-ids-equal" if a.BeatId == b.BeatId
+     - walks axes in order character-id -> story-axis-tag ->
+       nativity-axis-tag -> identity-hash -> voice-dna ->
+       appearance-vector
+     - emits a signed witness receipt with explicit FailedAxis +
+       human reason ("none" when all axes match).
+   No silent fallback ever.
+
+4) tests/IntegrationTests/IdentityL4/IdentityContinuityWitnessTests.cs
+   Namespace IntegrationTests.IdentityL4, class
+   IdentityContinuityWitnessTests (charter-safe — no Live/E2E/
+   LiveService substrings). 17 tests:
+     - Snapshot_happy_path
+     - Snapshot_replay_byte_identical_across_beats_same_character
+     - Snapshot_empty_beat_id_throws
+     - Snapshot_empty_story_tag_throws
+     - Witness_pass_for_same_character_across_two_beats
+     - Witness_replay_is_byte_identical
+     - Witness_tamper_breaks_verification
+     - Witness_rejects_different_character_with_character_id_axis
+     - Witness_rejects_different_story_with_story_axis_tag_axis
+     - Witness_rejects_different_nativity_with_nativity_axis_tag_axis
+     - Witness_rejects_voice_dna_mismatch_when_only_voice_hash_differs
+     - Witness_rejects_appearance_vector_mismatch_when_only_appearance_differs
+     - Witness_rejects_unsigned_receipt_a
+     - Witness_rejects_unsigned_receipt_b
+     - Witness_rejects_tampered_receipt_a_signature
+     - Witness_rejects_equal_beat_ids
+     - Identity_continuity_end_to_end_two_beat_T7_N1_witness_signed
+
+Throws list (all echo Ns prefix "cinema.identity.continuity|"):
+  beat-id-empty, story-axis-tag-empty, nativity-axis-tag-empty,
+  identity-hash-empty, appearance-features-empty,
+  beat-ids-equal, receipt-a-unsigned, receipt-b-unsigned,
+  receipt-a-signature-invalid, receipt-b-signature-invalid.
+
+Charter delta
+-------------
+Before L4: 7589 / 43 / 5 (post-L3, commit 55cdf07).
+After  L4: 7606 / 43 / 5  -> +17 passed, ZERO new regressions.
+
+Substitution-debt scoreboard
+----------------------------
+13 -> 14 retired. D-IDC RETIRED under Epic L4 (this commit).
+Open debts unchanged.
+
+Naming-hazard recorded in ledger
+--------------------------------
+First L4 build attempt placed the kernel at
+`SharedLibrary.Intelligence.Identity.V1` and failed full compile with
+9 CS1061 + 1 CS1503 (even though Roslyn IDE `get_errors` reported
+clean — IDE deferred resolution). Root cause: the enclosing
+`SharedLibrary.Intelligence.Identity` namespace already contains a
+DIFFERENT `CharacterIdentity` record (Guid Id, FaceEmbedding,
+BodyProportions, CostumeProfile, StyleHash — INTEL.1). Per the C#
+spec, enclosing-namespace types beat compilation-unit `using` aliases
+(including `global::` aliases). Fix: moved the kernel to namespace +
+folder `SharedLibrary.Intelligence.Continuity.V1`. Lesson logged in
+`/memories/repo/cinema-os-substitution-debt.md`.
+
+Charter compliance
+------------------
+- Vow 1 (locked plan first): docs/CINEMA_OS_LAUNCH_PLAN §L4.
+- Vow 2 (trigger phrase): "brother proceed epic L4 identity continuity"
+  matched verbatim.
+- Vow 3 (no --force, no --no-verify): git push will use default flags.
+- Vow 4 (determinism contract): VoiceDNA and AppearanceVector derived
+  deterministically from CharacterIdentity + nativity axis + features;
+  no RNG anywhere.
+- Vow 5 (reason-trace): kernel Ns = "cinema.identity.continuity";
+  every throw and every witness reason field echoes Ns prefix.
+- Vow 6 (sealed records, primary-ctors only): both receipts are
+  sealed records with positional primary constructors, no body
+  validators.
+- Vow 7 (pure stateless static kernels): IdentityContinuityWitness
+  is `public static class`.
+- Vow 8 (truthful verdicts): D-IDC retirement uses the existing
+  registry + a deterministic VoiceDNA/Appearance derivation. NOT a
+  learned identity encoder (no CLIP / ArcFace / speaker embeddings).
+  The L4 contract (signed per-beat receipt + signed cross-beat
+  witness with explicit FailedAxis) is what downstream L-WIT and
+  the One-Video Gate require; post-launch hardening swaps real
+  embeddings BEHIND the same signed receipt shapes — no kernel or
+  consumer change required.
+- Vow 11 (charter filter):
+    --filter "FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService"
+  yields 7606 passed / 43 failed / 5 skipped. The 43 pre-existing
+  failures are unchanged from the L3 ship-receipt.
+
+Next paste-phrase (verbatim, never paraphrased):
+  brother proceed epic L5 telugu grammar

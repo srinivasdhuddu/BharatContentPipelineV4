@@ -1,0 +1,59 @@
+BNOS ENGAGEMENT-E4.1: six pure-static seed-deterministic engagement scoring primitives.
+
+WHAT
+====
+Adds the cinema-OS *engagement scoring layer* -- six pure-static
+kernels over a BeatTensor timeline, each emitting a scalar in
+[0,1]. Used by E4.2 policy packs (kids / devotional / adult) to
+score candidate beat sequences and by E7 telemetry to compare
+predicted-vs-actual post-render.
+
+Namespace: rcos.engagement.<axis>
+
+PRIMITIVES
+==========
+1. AnticipationCurve  -- rising intensity arc rewarded.
+2. RewardDensity      -- fraction of high-intensity (>=0.6) beats.
+3. CuriosityGradient  -- intent-transition rate (entropy of beat
+                          intent sequence).
+4. MotionSatisfaction -- weighted intent: Fight 1.0, Walk 0.7,
+                          Witness 0.1 -- intensity weighted.
+5. CognitiveLoad      -- penalty for rapid intent + intensity swings.
+6. RhythmLock         -- low-variance of phase deltas => high lock.
+
+Each kernel takes (IReadOnlyList<BeatTensor>, long seed) and
+applies a tiny [<=0.05] deterministic LCG jitter so different
+seeds yield different scores (required by E7 sibling-render
+branching). Same identical LCG as walk-cycle / camera kernels.
+
+CHARTER FACTS
+=============
+* Sealed records + primary ctors only.
+* Pure-static kernel methods (no instance state).
+* Invariant-culture "R" round-trip serialisation.
+* No platform RNG. No timestamps.
+* Reason-trace namespace echoed in EngagementScore.Ns = "rcos.engagement".
+
+CLAIM #8 PROOF
+==============
+Test `RewardDensity_T8_greater_than_T7` proves the canonical
+locked-plan claim:
+   RewardDensity(T8) > RewardDensity(T7)
+where T8 = T7 + extra Fight-intensity beat at phase 0.95.
+
+FILES
+=====
+  src/SharedLibrary/Intelligence/Engagement/V1/EngagementKernel.cs
+  tests/IntegrationTests/Engagement/EngagementKernelTests.cs   (11/11)
+
+LIVE GREEN COUNT (cumulative)
+=============================
+  RCOS suites: 63/63 charter green
+  (PAE-V1 + PENV-E2 + PPERF-E3 + PINTERP-E5 + ENGAGEMENT-E4.1)
+
+NEXT
+====
+E4.2 policy packs (kids/devotional/adult) consume EngagementScore
+and emit BeatTensor timelines. E6.2 F25 Child-Imagination
+interpreter. E7.1 telemetry intake. Then Roadmap V4 gate
+(F1+F4+F18+F25 from same PCDU set).

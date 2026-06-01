@@ -1,0 +1,25 @@
+E14.W6 — World sim reseal [KAN-267][KAN-194]
+
+Closes KAN-194 epic (Continuous World Simulator).
+
+End-to-end aggregate test under
+`tests/IntegrationTests/WorldSim/W6WorldResealTests.cs` Trait
+`Phase=Real-World-W6`:
+
+* 4-entity world, default 6-tick deterministic run with rotating
+  events targeting e0..e3 in round-robin.
+* Bundle = Snapshots[0..N] + TickReceipts[1..N] + EventsPerTick +
+  signed Timeline.
+
+10 tests: full-bundle-verify, snapshot/tick chain alignment,
+determinism (two builds same hashes), divergence on initial mood,
+divergence on initial weather, tamper-detect mid snapshot,
+memory accumulation correctness, timeline-merkle-binds-every-tick,
+ages advance exactly +1_000_000 per tick, empty-events run closes
+cleanly. **10/10 in 106 ms.**
+
+Aggregate `Real-World-W1..W6` — **69/69 in 139 ms** with charter
+triple D=2753 E=17 N=3233.
+
+Charter §3 §5 §6 §7 §8 §9 §12 honoured. Honest scope: simulator
+fixture-only; live worldsim deferred behind `RUN_WORLD_SIM=1`.

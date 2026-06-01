@@ -1,0 +1,54 @@
+{
+  "Schema": "cinema.erse.bundle.v1",
+  "JobId": "job_kan_352_scene_001",
+  "BeatIndex": 3,
+  "Proposals": [
+    {
+      "Schema": "cinema.erse.proposal.v1",
+      "BeatIndex": 3,
+      "Axis": "Pacing",
+      "VariantTag": "lingering",
+      "SeedHashBlake2b": "2822F4755953880508611BB6D5B2EEBC7A6D012206ADD054E826FDB1267DFA32",
+      "ScoreThousandths": 401,
+      "NeverGatesDeterminism": true,
+      "ProposalHashBlake2b": "4FE9E40E0CBA37FB9A572FC0A53BE35DBDE1372223E03BE96642212CF1CEB6EF",
+      "SignatureHex": "6A"
+    },
+    {
+      "Schema": "cinema.erse.proposal.v1",
+      "BeatIndex": 3,
+      "Axis": "Framing",
+      "VariantTag": "low-tracking",
+      "SeedHashBlake2b": "2822F4755953880508611BB6D5B2EEBC7A6D012206ADD054E826FDB1267DFA32",
+      "ScoreThousandths": 543,
+      "NeverGatesDeterminism": true,
+      "ProposalHashBlake2b": "952537ED4C03783DE8EB91E62DA0260AF764D6F9B13A197128FF2C949BBE830D",
+      "SignatureHex": "497"
+    },
+    {
+      "Schema": "cinema.erse.proposal.v1",
+      "BeatIndex": 3,
+      "Axis": "Silence",
+      "VariantTag": "wind-only",
+      "SeedHashBlake2b": "2822F4755953880508611BB6D5B2EEBC7A6D012206ADD054E826FDB1267DFA32",
+      "ScoreThousandths": 770,
+      "NeverGatesDeterminism": true,
+      "ProposalHashBlake2b": "A4A1142B14D12EDC88906851B69FD86E3050F6092201117D72F9AB2BFD0496D1",
+      "SignatureHex": "4DD"
+    },
+    {
+      "Schema": "cinema.erse.proposal.v1",
+      "BeatIndex": 3,
+      "Axis": "Scoring",
+      "VariantTag": "tanpura-drone",
+      "SeedHashBlake2b": "2822F4755953880508611BB6D5B2EEBC7A6D012206ADD054E826FDB1267DFA32",
+      "ScoreThousandths": 310,
+      "NeverGatesDeterminism": true,
+      "ProposalHashBlake2b": "782ED1F2FEB44048860AC5CEA479B78F5AEAD971A50F411756C9846E4E16826F",
+      "SignatureHex": "0CE"
+    }
+  ],
+  "ProposalsMerkleHashBlake2b": "0162A17B16180A1DE0BA7539C4EB6E875C11325E8708537AE60561FA9473A960",
+  "BundleHashBlake2b": "350CD874B8FB86B79415DD1182C6C7043F387C19CD80EA89D6E7CFEDBB7F675A",
+  "SignatureHex": "08D9"
+}

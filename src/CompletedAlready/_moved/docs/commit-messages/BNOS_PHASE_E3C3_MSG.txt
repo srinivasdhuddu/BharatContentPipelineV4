@@ -1,0 +1,23 @@
+E3.C3 — Tier-C fixture frame producer [KAN-240][KAN-177]
+
+Files (src/SharedLibrary/Intelligence/Tiers/C/V1/Scene/):
+- TierCFrameProduction.cs   sealed record (SignedReceipt, FrameBytes)
+- ITierCFrameProducer.cs    Produce(signedRequest, frameIndex, d,e,n)
+- FixtureTierCFrameProducer.cs Ns cinema.tier.c.real.frame.producer.
+                            Refuses request-unsigned / frame-index-out-of-range.
+                            Emits Blake2b-256 digest of
+                            "fixture-tier-c-frame:"+hash+":"+i and
+                            signs the receipt.
+
+Tests (tests/IntegrationTests/Tiers/C/):
+- FixtureTierCFrameProducerTests.cs Trait("Phase","Real-C3") 8/8 in 50 ms.
+
+Coverage: refuse unsigned, refuse out-of-range index (low+high),
+deterministic for same input, divergence by frame index, divergence
+by scene seed, bookkeeping echo, receipt verifies, producer→cache
+round-trip.
+
+Honest scope: fixture only. Live Blender EEVEE rendering deferred
+behind RUN_TIER_C_REAL_LIVE=1 — operator-boundary work.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

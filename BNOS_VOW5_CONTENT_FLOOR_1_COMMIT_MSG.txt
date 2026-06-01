@@ -1,0 +1,96 @@
+[VOW5-CONTENT-FLOOR.1] Pure-additive lock: every vow-5 mandatory file must exist, meet a line-floor, and contain real (non-whitespace) content
+
+WAVE VOW5-CONTENT-FLOOR.1 — autonomous ownership-mode wave under
+brother's standing grant ("ill be not available for couple of hours
+and continue the work with ownership and dont wait for me pls").
+Honours mandate "no compromise for universal cinema os and no
+hardcoded".
+
+Why this wave: MemoryCoverageSigner.Mint hashes each vow-5 mandatory
+file's content into MemoryCoverageReceipt, so any future content
+change is detectable when re-verifying against a prior receipt.
+But NOTHING today asserts the CURRENT content is non-trivial. A
+file silently trimmed to a single line (e.g. by an accidental editor
+commit, an automation glitch, or an AI session emptying the file)
+would:
+  - still hash deterministically,
+  - still sign cleanly,
+  - still satisfy MemoryCoverageSigner.Mint,
+  - still pass the existing MemoryCoverageLockGate,
+while having silently destroyed brother's vow-5 memory contract.
+
+This gate closes that hole at the content surface.
+
+Falsifying gate: tests/StackDiscipline/Vow5ContentFloorLockGate.cs
+  - 5 facts. EnvFlag=RUN_VOW5_CONTENT_FLOOR_LOCK
+  - Ns=vow5.content.floor.lock
+  - G-V5CF-1 (ungated)  : structural pins (env-flag, ns, line-floor=30,
+                          mandatory-count=7).
+  - G-V5CF-2 (ungated)  : MemoryCoverageSigner.RequiredManifest's
+                          Mandatory-true count matches the locked
+                          constant (MemoryCoverageReceipt.LockedMandatoryCount).
+  - G-V5CF-3 (gated)    : every mandatory file resolves to an
+                          existing file under the repo root.
+  - G-V5CF-4 (gated)    : every mandatory file has >= MinVow5LineFloor
+                          (= 30) lines (catches trim-to-stub).
+  - G-V5CF-5 (gated)    : every mandatory file has >= 10 NON-BLANK
+                          lines (catches a file padded with blank
+                          lines to look "tall" but actually empty).
+
+Line-floor calibration (honest audit basis):
+  EXECUTION_TRACKER_2026_05_28.md       190
+  MASTER_LOCKED_PLAN_2026_05_23.md      141
+  README.md                             241
+  TASK_BROTHER_MEMORY_VOW5.md            45  <- observed minimum
+  SUBSTRATE_COVERAGE_AUDIT_2026_05_28.md 176
+  CurrentlyWorking.md                   394
+  BharatCinemaOSAIM/AIM.md              130
+  Floor pinned to 30 (cushion below observed min of 45) so honest
+  editorial trims don't trigger the gate but a silent stub does.
+
+Substitution-debt honesty (vow #4): This gate does NOT assert
+freshness (mtime within N days). Reason: git checkout resets mtime,
+which would make this gate CI-flaky. A semantically-honest freshness
+gate would need `git log -1 --format=%ct <file>`, which is a future
+wave (would shell out to git and parse a Unix timestamp; deferred
+because the immediate hole was content-trim, not mtime-staleness).
+
+Pure additive: no signed substrate touched, no vow-5 file touched,
+no field renamed.
+
+Receipts:
+  - dotnet build : 0 errors, 249 warnings (unchanged)
+  - SD slice with all locks active (RUN_VOW5_CONTENT_FLOOR_LOCK,
+    RUN_BE_COVERAGE_OWNING_TASK_PATH_LOCK, RUN_AIM_SUBSTRATE_PATH_LOCK,
+    RUN_AIM_CLAIM_DOC_ALIGN_LOCK, RUN_AIM_GATE_PRESENCE_LOCK,
+    RUN_ROADMAP_TRIGGER_LOCK, RUN_MASTER_SUBSTRATE_LEDGER_LOCK,
+    RUN_BE_COVERAGE_SUBSTRATE_LOCK, RUN_BE_COVERAGE_LOCK,
+    RUN_PCDU_AIM_EVIDENCE_LOCK, RUN_WALK_CYCLE_KERNEL_LOCK,
+    RUN_INNOVATION_LOCK):
+      2420 (post BE-COVERAGE-OWNING-TASK-EXISTS.1 baseline) + 5 (this wave)
+      = 2425 pass / 0 fail
+  - python scripts/dust_census.py : TOTAL 12 / FILES 1 (unchanged)
+  - vow-5 mandatory-files receipt : unaffected (no vow-5 file modified).
+
+Charter compliance:
+  - Law 15 additive-only: single new test file, no other change.
+  - Rule 13 zero hardcoded pilot literals: only references vow-5
+    spec paths; no krishna/arjuna/kurukshetra.
+  - Vow #4 brutal honesty: line-floor (30) calibrated against actual
+    audit data, not arbitrary. Freshness deferred and the deferral
+    reason disclosed verbatim above rather than hidden.
+  - No --force / --no-verify used.
+
+Combined vow-5 falsification posture after this wave:
+  (a) MemoryCoverageSigner   : every mandatory file hashed + signed
+                                (existing receipt detects any change)
+  (b) MemoryCoverageLockGate : structural pins on receipt schema
+                                (existing)
+  (c) Vow5ContentFloorLockGate : current content is non-trivial,
+                                  meets line-floor + non-blank floor
+                                  (this wave)
+
+Next wave candidates: vow-5 freshness via git-log (future), AIM-status
+honesty-pair (no "shipped" claim's gate-class consists entirely of
+env-gated facts), or BE-row owner-service existence check (mirror
+of substrate-path gate but for ownerService identifiers).

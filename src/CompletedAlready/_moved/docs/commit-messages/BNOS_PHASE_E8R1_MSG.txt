@@ -1,0 +1,10 @@
+E8.R1 — Regen request primitive [KAN-305][KAN-189]
+
+Ns `cinema.reflect.regen.request`. `RegenRequest(Schema, RequestId,
+Axis, PreviousReceiptHashBlake2b, AttemptCount, ScoreMicro,
+ThresholdMicro, RequestHashBlake2b, SignatureHex)` schema
+`cinema.reflect.regen.request.v1`. Pure-static signer. Charter triple.
+
+Tests `Phase=Real-Regen-R1` — 9/9 in 47 ms. Charter §3 §5 §6 §7 §9 §12
+honoured. 7 refusals: request-id-empty, axis-empty, previous-hash-empty,
+attempt-negative, attempt-over-max, score-negative, threshold-negative.

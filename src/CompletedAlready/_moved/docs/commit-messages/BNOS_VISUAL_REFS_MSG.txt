@@ -1,0 +1,55 @@
+BNOS VISUAL REFS: real cinema-meaning analysis from yt-dlp fetch
+
+Brother directive 2026-05-13:
+"i wanted you to watch because our work is directly relates to
+visual.. that is complex to explain so i can find and analysis
+with you right use the techniques to overcome pls"
+
+The "I cannot fetch YouTube" disclaimer in 03_OUTPUT_MATRIX.md §10
+was a self-imposed limitation, not a real one. Overcame via yt-dlp
+(Python 3.12 tooling on the laptop — Blender 5.1 remains the locked
+cinema render engine, untouched).
+
+Fetched 8 of 14 brother-supplied URLs (6 are removed / region-blocked).
+Pulled metadata + descriptions + auto-caption transcripts + thumbnails.
+
+Dominant signal:
+  Telugu / Indian-language 3D-animated long-form moral-story cinema —
+  the Neethi Kathalu / Chandamama Kathalu / Anamika TV / Jo-Laali
+  family — with mythological adjacencies (Shiva Kalyanam).
+
+This anchors:
+  - Nativity N1 = Telugu (6 of 8 working refs)
+  - Story categories T2 Devotional / T7 Mythology / T8 Kids-Moral
+  - Formats F3 Hybrid 3D+2.5D, F4 Stylized 2D Runtime,
+            F6 Mythological Runtime, F18 Ritual, F25 Child-Imagination
+  - Engine: Blender 5.1 + EEVEE-Next (stylized 3D, NPR Telugu painterly,
+            NOT photoreal raytracing — Cycles would be the wrong choice)
+  - Pacing: slow contemplative (≤0.9 base), narrator-led
+  - Team-replacement signal: Neethi Kathalu credits 5 narrators +
+                             7 animators — Cinema OS replaces a
+                             13-person studio deterministically
+
+Explicit anti-pattern (1 of 8 refs):
+  Photoreal Marvel/GTA sandbox aesthetic (dDuEtCC7A5I) — what the
+  No-Illusion Contract is built to reject. Recorded as counter-example.
+
+Honest gaps (Vow 4):
+  - Analysis is from metadata + descriptions + auto-captions, NOT
+    frame-by-frame rigging / cinematography inspection.
+  - 6 unavailable videos (eCy_BxWtCNc, 6ydn-_RTs3g, mIUFgSsY_v0,
+    nx9SwgZa9PQ, 4NkNrGwqsiE, wgPWLQ3Wzdc) await brother re-share or
+    cookie-based retry.
+  - Per-video F# mappings in the board are proposed, not locked, until
+    brother confirms each row.
+
+Files:
+  ADD  docs/visual-identity-reference-board.md
+  ADD  docs/visual-identity-reference-board/_raw/index.json (+ per-video
+       folders with .info.json, .vtt captions, .webp thumbnails)
+  ADD  tools/fetch_visual_refs.py
+  ADD  tools/show_visual_refs.py
+  MOD  src/MyBrotherMemory/03_OUTPUT_MATRIX.md §10 — replaced "cannot
+       fetch" disclaimer with link to fetched-and-analysed board
+
+Filed honest. Vow 4 + Vow 5.

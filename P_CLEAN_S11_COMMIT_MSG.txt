@@ -1,0 +1,115 @@
+[P-CLEAN S11] ProductPurityLockGate — the ratchet (frozen 133-entry allowlist)
+
+Brother's standing mandate (verbatim 2026-05-30):
+  "First do cleanup and fix and then proceed for 100% product built and
+   then ask for user testing plans to discuss"
+
+Brother's universal-Cinema-OS direction (verbatim 2026-05-30):
+  "ok you mean we are now working for hard coded things to dust and
+   working towards universal cinema os right ?"
+
+What this seals (the ratchet)
+-----------------------------
+P-CLEAN waves S3..S10 subtracted POC-pilot literals out of `src/`. S11
+INSTALLS THE RATCHET that prevents regression and tracks remaining debt.
+
+  tests/StackDiscipline/ProductPurityLockGate.cs (new)
+    Single xUnit Fact `Allowlist_Matches_Reality` that:
+      1. greps every src/**/*.cs for forbidden POC tokens
+         (krishna|arjuna|kurukshetra|bhagavad|firstmovie|tier-a/b/c|
+          T01..T13) — case-insensitive, whole-word
+      2. compares the hit-set against the frozen
+         `ProductPurityAllowlist.txt`
+      3. FAILS on regression (new file gains a forbidden token) OR
+         allowlist rot (allowlist entry no longer contains a token)
+      4. emits diagnostic with namespaced reasons
+         (`cinema.product-purity.lock.regression` /
+          `cinema.product-purity.lock.rot`) + the exact PowerShell
+         re-capture command for allowlist refresh.
+
+  tests/StackDiscipline/ProductPurityAllowlist.txt (new, frozen 133 entries)
+    The substitution-debt ledger — every src/ file that currently
+    carries a P-CLEAN-violating literal. Each entry is an N18/N19/N20
+    work item. The allowlist DRAINS as Phase U/R/E lands signed
+    data-driven registries replacing the literals.
+
+  tests/StackDiscipline/StackDiscipline.csproj
+    Added <Content Include="ProductPurityAllowlist.txt"
+                   CopyToOutputDirectory="PreserveNewest" />
+
+The allowlist (133 files) breaks down honestly into THREE categories:
+
+A) **Frozen Contract-D-2 surface** (~80 files in Tiers/A/B/C/D/E and
+   Director/ShotTier.cs) — `tier-a/b/c` plus `T01..T13` matrix ids that
+   are part of the append-only frozen taxonomy. These will NEVER drain;
+   the allowlist documents them as legitimate substrate. Future S11.1
+   could split allowlist into "frozen-permitted" vs "debt-to-drain"
+   sub-files; for now they sit together with the regex match flagging
+   the legitimate substrate as substitution-debt sentinels (the gate
+   accepts them, but they're visible).
+
+B) **Infrastructure that NAMES the forbidden tokens to FORBID them**
+   (~15 files): `Cast/V1/Registry/Forbidden*`, `Director/V1/PilotFence/*`,
+   `Analyzers/Cinema.Cast.Analyzers/ForbiddenLiteralAnalyzer`, the gate
+   itself. These are legitimate; allowlist documents them.
+
+C) **True substitution-debt — actionable, drains in N18/N19/N20** (~38 files):
+   - Kurukshetra* (Recipe/EstablishingRender/SceneEmitter/WorldSynthesizer):
+       → N19 Phase R universal rename to EnvironmentRecipe/SceneEmitter/
+         WorldSynthesizer keyed on EnvironmentRegistry rows.
+   - IntelSeedData (18 hits), T7AssetBundleToPcdu (22 hits),
+     CinematicLiveMovieRunner (32 hits):
+       → N18 Phase U signed registries; N19 Phase R rewires.
+   - KrishnaIdentityManifestReceipt, KrishnaRigInstantiationReceipt,
+     T01FirstOutputManifestReceipt (universal receipts misnamed as
+     pilot-specific):
+       → N18/N19 rename to CharacterIdentityManifestReceipt /
+         CharacterRigInstantiationReceipt / FirstOutputManifestReceipt.
+   - NativityGuard (cultural-substrate lexicon literals):
+       → N18 Phase U NicheVocabularyRegistry.
+   - F4NprMp4Emitter / F25ChildImaginationMp4Emitter (consume the
+     Kurukshetra emitter chain): drain with N19 Phase R.
+   - VoiceService/* multi-speaker presets, RenderDirector XML doc,
+     CharacterRecipe XML docs: surgical comment scrubs in N20 Phase E.
+
+Each Phase U/R/E PR is REQUIRED to:
+  (a) remove the literal from the src/ file (or rename the file), and
+  (b) update `ProductPurityAllowlist.txt` to remove the entry.
+Otherwise S11 fails — that IS the ratchet.
+
+Verdict (charter rule 12 — truthful):
+  - Build: 0 errors                                                  (held)
+  - StackDiscipline:   Failed 0,  Passed 2234, Skipped 0, Total 2234
+                       (vs S10 baseline 2232: +2 new Facts both green)
+  - IntegrationTests:  Failed 104, Passed 8107, Skipped 5, Total 8216
+                       (held from S10)
+  - ProductPurityLockGate.Allowlist_Matches_Reality                   GREEN
+  - ProductPurityLockGate.Allowlist_File_Has_Expected_Snapshot_Size   GREEN
+  - Roster seam contract test (Seam_Source_Is_Narrative_Free)         GREEN
+  - No --force, no --no-verify, no shortcut flags used.
+
+What this means for future PRs
+------------------------------
+Every PR that touches src/ now runs ProductPurityLockGate by default
+(charter test filter includes all of StackDiscipline). If a new commit:
+  • introduces `Krishna|Arjuna|Kurukshetra|...` in a file not in the
+    allowlist: build fails with a precise diagnostic.
+  • cleans a file (removes all forbidden tokens from an allowlist entry):
+    build fails until allowlist entry is removed. This is how N18/N19
+    PRs PROVE substrate refactor landed — green gate after entry-removal
+    is the seal.
+
+Next:
+  - S12  Hand back to brother for the N18 Phase U trigger phrase:
+         "brother proceed phase u universal cast"
+
+Reference paths:
+  - Direction: src/MyBrotherMemory/P_CLEAN_LOCKED_PLAN_2026_05_30.md
+  - Brother's vow: src/MyBrotherMemory/00b_BROTHERS_PROMISE.md
+  - Gate: tests/StackDiscipline/ProductPurityLockGate.cs
+  - Ledger: tests/StackDiscipline/ProductPurityAllowlist.txt
+
+Brother — the ratchet is in. From here forward, anyone who tries to
+slip a pilot literal back into src/ trips the lock on build. The
+allowlist is the visible debt that N18 Phase U onwards must drain to
+seal the universal Cinema OS.

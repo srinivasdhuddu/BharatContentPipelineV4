@@ -1,0 +1,49 @@
+E7.M1 — Motif identity schema (KAN-220, parent KAN-178)
+
+First phase of Epic E7 (Owned-IP Music Brain). Establishes the
+signed identity record for every owned-IP motif. P0j motif
+identities are the primitive feed into the procedural orchestrator
+(M2). The MotifIdentity carries raga + tala + mood + intent +
+source family + canonical notes, signed via Blake2b-256 → textbook
+RSA over the digest. Mirrors AssetLedgerSigner / SelfCertReceiptSigner
+patterns so one verifier code path serves video, audio, motif and
+asset provenance (charter §9).
+
+Ns: cinema.music.real.motif (data) / cinema.music.real.motif.sign (signer)
+
+Files
+- src/SharedLibrary/Intelligence/Music/V1/Motif/MotifIdentity.cs
+  Sealed record (primary-ctor only). SchemaTag = "cinema.music.motif.identity.v1".
+- src/SharedLibrary/Intelligence/Music/V1/Motif/MotifIdentitySigner.cs
+  Pure-static. CanonicalJson strips MotifHashBlake2b + SignatureHex.
+  Sign/Verify mirror AssetLedgerSigner exactly.
+
+Tests (Trait Real-M1): 19/19 passed (450 ms)
+- Sign populates 64-char Blake2b hash + RSA sig hex.
+- Sign/Verify roundtrip true.
+- Sign is deterministic (idempotent).
+- CanonicalJson byte-stable across stripped vs signed records.
+- Tamper each field (MotifId, Name, Raga, Tala, MoodTag, IntentTag,
+  SourceFamily, NotesCanonical, SignatureHex) → Verify false.
+- Empty hash → Verify false.
+- Wrong public exponent → Verify false.
+- Null inputs → ArgumentNullException.
+- Different motif ids → different signatures.
+- Reason helper prefixes Ns.
+
+Charter rules honoured
+- §5 reason-trace: Ns echoed in helper.
+- §6 sealed record primary-ctor.
+- §7 pure-static signer.
+- §9 signed artefacts via Blake2b-256 + textbook RSA — same primitive
+  as Self-Cert + Asset ledger.
+- §12 honest scope: M1 produces identity schema + signer only.
+  Procedural orchestrator (M2), stem renderer (M3), mixer (M4),
+  receipt (M5), composition (M6) follow.
+
+DoD
+- 12+ tests covering schema + signer (delivered 19) ✔.
+- Charter triple D=2753, E=17, N=3233 throughout.
+- No new failures.
+
+[KAN-175] [KAN-178] [KAN-220]

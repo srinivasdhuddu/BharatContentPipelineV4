@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    PERF.2 — BenchmarkDotNet micro-benchmarks for the four hot-path code locations:
+      RenderIRCompiler          (CinematicRenderService / SharedLibrary timeline IR)
+      LandmarkMorphInterpolator (CinematicRenderService 2.5D facial morphs)
+      PhonemeMicroMotionParser  (VoiceService phoneme → mouth IR)
+      ClipCosineSearch          (AssetIntelligenceService / SharedLibrary CLIP-keyed reuse)
+
+    Run: dotnet run -c Release --project tests/Benchmarks/Benchmarks.csproj
+    Intentionally NOT in BharatContentPipelineV3.slnx so that the regular
+    `dotnet build` / `dotnet test` pipeline stays fast — benchmarks are opt-in.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>BharatBenchmarks</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.14.0" />
+  </ItemGroup>
+
+</Project>

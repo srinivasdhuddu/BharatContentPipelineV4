@@ -1,0 +1,95 @@
+[ASSET-LIBRARY ALS2-7] Strict-mode primitive · synthetic gate · Tier-C bridge prep
+
+Phase ALS2-7 of docs/ASSET_LIBRARY_STAGE2_LOCK_PLAN.md.  Charter rules
+upheld: locked-plan-first (plan addendum 0fbf341 sealed BEFORE this
+code), trigger-phrases-only (operator phrase
+"brother proceed asset library stage 2 phase ALS2-7" was spoken),
+sealed records / pure-static primitive, reason-trace Ns echoed,
+no --force / no --no-verify, honest verdicts.
+
+What landed
+-----------
+1. src/AssetIntelligenceService/Services/Resolution/AssetLibraryStrictMode.cs
+   - Pure-static primitive, Ns="asset.strict.mode", reads env
+     ASSET_LIBRARY_STRICT (1 / true / yes case-insensitive → true)
+     once via Lazy<bool>.
+   - RefuseIfStrict(handStagedPath, callerReason): no-op when off,
+     throws AssetLibraryStrictModeRefusal when on.
+   - RefuseIfStrictExplicit(strict, ...): test seam that takes the
+     strict flag explicitly so integration tests prove both
+     branches without polluting process env state.
+   - EvaluateForTesting(envValue): seam to assert the env grammar.
+   - sealed record exception class AssetLibraryStrictModeRefusal
+     carrying HandStagedPath + CallerReason.
+
+2. tests/IntegrationTests/AssetLibrary/Stage2/StrictModeRefusalTests.cs
+   (3 facts, 13 assertions inc. Theory rows):
+     a. Disabled_RefuseIfStrictExplicit_Is_A_Silent_NoOp
+     b. Enabled_RefuseIfStrictExplicit_Throws_With_Reason_Trace
+        — exception carries Ns + path + caller verbatim
+     c. EvaluateForTesting_Parses_Env_Grammar_Honestly
+        (Theory: 1, true, True, YES, yes → true; 0, false, "", " ",
+         null, "on" → false)
+
+3. tests/IntegrationTests/AssetLibrary/Stage2/ProvenanceCallSiteCoverageTests.cs
+   - New fact: HandStaged_AssetCandidate_Construction_Pairs_With_StrictMode_Refusal
+   - Forward-guard: every `new AssetCandidate(` site under
+     src/AssetIntelligenceService/ outside the allow-list
+     (AssetLibraryV2RegistrySeeder.cs, EfV2Stores.cs) MUST be
+     paired ±5 lines with AssetLibraryStrictMode.RefuseIfStrict[Explicit](.
+     Today the allow-list covers all current sites; the gate locks
+     future hand-staged candidate construction into the strict-mode
+     contract.
+
+4. docs/ASSET_LIBRARY_STAGE2_LOCK_PLAN.md
+   - ALS2-7 row flipped from `⏳ pending phase trigger` to
+     `🟢 gate-sealed (development) — synthetic only; dispatcher
+     wiring deferred to post-Tier-C C5..C7`.
+
+Honest call-outs (NOT inflated)
+-------------------------------
+- ALS2-7 ships the **primitive + synthetic gate** only.  It does
+  NOT prove that the production T07/T08/T09 reels refuse
+  hand-staged paths under strict mode.
+- Reason: the librarian (V2 GlobalLibrarian) does not have a
+  silent fall-through branch — Blocked / FactoryRefused outcomes
+  already propagate honestly into ResolutionTrace, and
+  DispatcherAssetResolver.Resolve already throws
+  AssetResolutionRefusedException when AllOk=false.  Hand-staged
+  paths today live ONLY in dispatcher code outside the librarian
+  (FirstMovieCinematic3DDispatcher.* + FiveTier T07/T08/T09 tests),
+  which are operator-WIP per the ALS2-7 plan and were NOT edited.
+- The dispatcher wiring phase is owed AFTER Tier-C C5..C7 seal
+  real Krishna–Arjuna mp4s (TIER_C_REAL_LOCK_PLAN.md).  Until
+  that wiring lands, parent ASSET_LIBRARY_LOCK_PLAN.md Stage-2
+  column stays at 🟢 gate-sealed (development), NOT
+  🟢 epic-verified.
+- Stage-2→Stage-3 trigger
+  "brother testing epic is completed for asset library"
+  remains gated on that follow-up.
+
+Gates
+-----
+- AL filter (`FullyQualifiedName~AssetLibrary&FullyQualifiedName!~Live`
+  `&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService`):
+  Passed: 480 / Failed: 0 / Skipped: 0 / 865 ms
+  (baseline ALS2-6 was 467 → +13 new facts; gate floor was ≥ 470).
+- Whole-suite filter (`FullyQualifiedName!~Live&!~E2E&!~LiveService`):
+  Passed: 5138 / Failed: 14 / Skipped: 5 / 13 s
+  (baseline ALS2-6 was 5124/14/5; +14 new passing, ZERO new
+  failures.  Same 14 operator-WIP reds as ALS2-6: 4 FirstMovie,
+  5 FiveTier T07/T09 reels, 5 repo-lint).
+
+Do-not-touch list (preserved verbatim)
+--------------------------------------
+- FiveTier/*, ParallaxComposer/*, VoiceService/*, EPIC_FIVE_TIERS.md,
+  samples/tier-*, FirstMovieParallaxDispatcher.cs, FirstMovieRenderer.cs,
+  FirstMovieVoiceController.cs, FirstMovieCinematic3DDispatcher.cs,
+  FirstMovieReferenceFacesTests.cs.  None of these were modified.
+
+Files
+-----
+NEW src/AssetIntelligenceService/Services/Resolution/AssetLibraryStrictMode.cs
+NEW tests/IntegrationTests/AssetLibrary/Stage2/StrictModeRefusalTests.cs
+EDIT tests/IntegrationTests/AssetLibrary/Stage2/ProvenanceCallSiteCoverageTests.cs
+EDIT docs/ASSET_LIBRARY_STAGE2_LOCK_PLAN.md

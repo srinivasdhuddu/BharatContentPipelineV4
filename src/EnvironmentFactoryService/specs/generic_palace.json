@@ -1,0 +1,21 @@
+{
+  "id": "generic_palace",
+  "displayName": "Generic Palace Hall",
+  "description": "Reusable palace interior — columns, throne, drapes. Drop-in for any king's court.",
+  "scale": "intimate",
+  "sky":   { "fallback_rgb": [0.9, 0.78, 0.55], "strength": 1.0 },
+  "sun":   { "loc": [3, -4, 6], "rotation_deg": [55, 0, 25], "energy": 3.0, "color": [1.0, 0.92, 0.75] },
+  "ground":{ "kind": "plane", "size": 30, "color": [0.78, 0.7, 0.55], "roughness": 0.5 },
+  "geometry_hints": [
+    { "name": "ColumnL", "kind": "cylinder", "count": 4, "loc": [-5, -4, 2.5], "spacing": [0, 3, 0], "size": [1.0, 1.0, 5.0], "color": [0.78, 0.65, 0.45] },
+    { "name": "ColumnR", "kind": "cylinder", "count": 4, "loc": [ 5, -4, 2.5], "spacing": [0, 3, 0], "size": [1.0, 1.0, 5.0], "color": [0.78, 0.65, 0.45] },
+    { "name": "Dais",    "kind": "cube",     "count": 1, "loc": [0, 5, 0.4], "size": [4, 3, 0.8], "color": [0.85, 0.7, 0.4] }
+  ],
+  "camera":{ "loc": [0, -7, 1.7], "rotation_deg": [88, 0, 0], "focal_mm": 40 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/large_corridor_2k.exr"
+  ],
+  "mattePrompts": [
+    "generic Indian palace hall, columns, throne, marigold garlands, soft sunlight, painterly classical art"
+  ]
+}

@@ -1,0 +1,83 @@
+[MASTER-SUBSTRATE.1] Receipt-of-receipts: one signed ledger pinning all four major substrate manifests + archive sweep
+
+WAVE MASTER-SUBSTRATE.1 — autonomous ownership-mode wave under brother's
+standing grant ("yes proceed and i hope you got organized track and
+to completed from mybrothermemory folder through and without any
+context losts proceed brother ill be not available for couple of hours
+continue with ownership pls"). Honours mandate "no compromise for
+universal cinema os and no hardcoded".
+
+Falsifying gate: tests/StackDiscipline/MasterSubstrateLedgerLockGate.cs
+  - 14 facts, EnvFlag=RUN_MASTER_SUBSTRATE_LEDGER_LOCK
+  - Ns=master.substrate.ledger.lock
+  - Includes child-tamper-cascade fact (G-MSL-9): mutating any pinned
+    child master-hash breaks master verify.
+
+New substrate (additive, Law 15 honoured, no hardcoded pilot literal):
+  - src/SharedLibrary/Intelligence/MasterSubstrate/V1/MasterSubstrateEntry.cs
+      sealed record (Schema, OrderIndex, ChildManifestName, ChildSchemaTag,
+      ChildMasterHashBlake2b, ChildSignatureHex, EntryHashBlake2b,
+      SignatureHex). SchemaTag = "rcos.master.substrate.entry.v1".
+  - src/SharedLibrary/Intelligence/MasterSubstrate/V1/MasterSubstrateLedger.cs
+      sealed record (Schema, Entries, EntryCount, MasterHashBlake2b,
+      SignatureHex). SchemaTag = "rcos.master.substrate.ledger.v1".
+      ExpectedEntryCount = 4 pinned constant.
+  - src/SharedLibrary/Intelligence/MasterSubstrate/V1/MasterSubstrateLedgerSigner.cs
+      pure-static signer. Same NES pattern (canonical JSON ->
+      Blake2b-256 -> textbook RSA modular sign) as every Cinema-OS
+      signer. NsEntry, NsLedger reason-trace families. MintLedger
+      pins entry-count == 4, OrderIndex 1..N strict ascending, distinct
+      ChildSchemaTags, and verifies every child entry signature before
+      sealing the master.
+  - src/SharedLibrary/Intelligence/MasterSubstrate/V1/CanonicalMasterSubstrateLedger.cs
+      pure-static factory MintFromManifests(aimLedger, aimEvidence,
+      beCoverage, memoryCoverage, d, e, n). Pins exactly four child
+      manifests in fixed order:
+        slot 1: AimLedgerBundle               -> rcos.pcdu.aim.ledger.v1
+        slot 2: AimClaimEvidenceManifest      -> rcos.pcdu.aim.evidence.manifest.v1
+        slot 3: BeCoverageManifest            -> rcos.stack.be-coverage.manifest.v1
+        slot 4: MemoryCoverageReceipt         -> cinema.brother.memory.receipt.v1
+      ExpectedChildSchemaTags + ExpectedChildManifestNames are exposed
+      for cross-checking under any future 5th-slot addition (1-line
+      ExpectedEntryCount bump + 1 MintEntry call, byte-identical for
+      slots 1..4).
+
+Archive sweep:
+  - src/MyBrotherMemory/TASK_BE_COVERAGE_SUFFICIENCY.md ->
+    src/CompletedAlready/TasksUntillNow/TASK_BE_COVERAGE_SUFFICIENCY.md
+    (substrate-shipped via BE-COVERAGE.1; BE-4 owning-task path is
+    src/MyBrotherMemory/TASK_BHARAT_UPSCALER.md and stays put).
+  - BeCoverageGate G-BEC-3 walker (CompletedAlready/TasksUntillNow/
+    fallback) already lands the moved file. All 21 BeCoverage facts
+    remain green.
+
+Receipts:
+  - dotnet build : 0 errors, 249 warnings (unchanged)
+  - SD slice with all locks active (RUN_MASTER_SUBSTRATE_LEDGER_LOCK,
+    RUN_BE_COVERAGE_SUBSTRATE_LOCK, RUN_BE_COVERAGE_LOCK,
+    RUN_PCDU_AIM_EVIDENCE_LOCK, RUN_WALK_CYCLE_KERNEL_LOCK,
+    RUN_INNOVATION_LOCK):
+      2372 (baseline) + 14 (MASTER-SUBSTRATE.1) = 2386 pass / 0 fail
+  - python scripts/dust_census.py : TOTAL 12 / FILES 1 (unchanged)
+  - vow-5 mandatory-files receipt : unaffected (no vow-5 file modified)
+
+Charter compliance:
+  - Law 15 additive-only: every change new file or net-new fact; zero
+    deletions to signed substrate.
+  - Rule 13 zero hardcoded pilot literals (no krishna/arjuna/kurukshetra
+    string introduced anywhere).
+  - Vow #4 brutal honesty: receipt-of-receipts substrate is *not* end-to-end
+    visual-cinema progress; it is signed-substrate scaffolding that makes
+    future tamper detection on the master substrate single-point.
+    Substitution debt vs visual cinema explicitly logged.
+  - No --force / --no-verify used.
+
+Receipt-of-receipts intent: any future operator can now run
+  $env:RUN_MASTER_SUBSTRATE_LEDGER_LOCK="1"
+  dotnet test ... --filter "FullyQualifiedName~MasterSubstrateLedgerLockGate"
+and detect tamper of *any* of the four major signed substrate manifests
+from one master signature alone.
+
+Next wave: TBD on operator return. Likely candidates: (a) add 5th slot
+to master ledger (e.g. RoadmapEpicReceipt), (b) ship E47 UPC binding-heart
+substrate, (c) flip more PCDU claims from locked->passing via real evidence.

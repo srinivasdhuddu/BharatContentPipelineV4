@@ -1,0 +1,161 @@
+[ASSET-LIBRARY AL9] Drift Detector + Provenance Chain · auto-grow + git-for-assets
+
+Intelligences #4 + #5 of the asset-library lock plan.  Pure-static,
+in-memory, deterministic — closes the "library never grows itself"
+gap (drift detector) and the "no audit trail for synthesised assets"
+gap (provenance chain).
+
+NEW SURFACE — (a) Cultural Drift Detector
+  src/SharedLibrary/Intelligence/Assets/V2/Drift/
+
+  • DriftContracts.cs
+      - ProposalStatus                    — Pending / Approved / Rejected.
+      - AssetGenerationProposal           — sealed record (proposalId,
+                                            spec, evidenceAssetIds[],
+                                            mismatchCount, reason).
+      - IAssetGenerationProposalStore     — Add (Pending) / All / Pending /
+                                            StatusOf / Approve / Reject.
+                                            Production = EF over
+                                            ai.AssetGenerationProposals;
+                                            tests = in-mem dict.
+
+  • CulturalDriftDetector.cs   (Ns="asset.drift.detector", DefaultThreshold=12)
+      - Detect(events, registry, threshold):
+          ignore same-nativity events (healthy)
+          skip orphan-AssetId events    (honest, never silent)
+          group cross-nativity by (AssetId, eventNativity)
+          re-bucket by (Kind, Name, eventNativity)
+          emit one proposal per triple ≥ threshold
+          deterministic order: (Kind asc, Bcp47 ord, Name ord)
+          deterministic ProposalId = sha256(Ns|Kind|nat|name|sortedEvidence)→fold
+      - Persist(store, proposals) → newly-added count (dedupe by ProposalId).
+
+  Lifecycle: Detect → Persist → operator UI Approve/Reject.  Approved
+  proposals enqueue the factory downstream (AL10 wiring); the detector
+  itself NEVER auto-enqueues — proposal is operator-gated by design.
+
+NEW SURFACE — (b) Provenance Chain
+  src/SharedLibrary/Intelligence/Assets/V2/Provenance/
+
+  • ProvenanceContracts.cs
+      - ProvenanceClaim         — sealed record (parentAssetIds[],
+                                  prompt, modelId, weightsHash, seed,
+                                  clipNeighbourIds[]).
+      - ProvenanceRecord        — sealed record (assetId, claim,
+                                  recordedAtUtc, reason).
+      - IAssetProvenanceStore   — Record / TryGet / GetDescendants /
+                                  All.  Production = EF over
+                                  ai.AssetProvenance; tests = in-mem dict.
+
+  • ProvenanceRecorder.cs   (Ns="asset.provenance")
+      - Record(assetId, claim, store, recordedAtUtc):
+          validates non-default arrays
+          normalises null strings → empty
+          requires DateTimeKind.Utc
+          throws on duplicate AssetId (provenance is IMMUTABLE)
+          emits sealed ProvenanceRecord
+      - GetDescendants is cycle-safe (visited-set guard) and merges
+        diamond ancestries to single occurrence.
+
+GATE  (tests/IntegrationTests/AssetLibrary/AssetLibraryV9DriftAndProvenanceTests.cs):
+
+  Passed!  - Failed: 0, Passed: 25, Skipped: 0, Total: 25 — Duration 156 ms.
+
+  Drift coverage:
+    • Ns echo.
+    • Empty inputs → empty.
+    • Below-threshold (11/12 cross-nativity) → silent.
+    • Same-nativity (50 hi-IN events on hi-IN asset) → ignored.
+    • Orphan AssetId events → skipped, honestly (no silent merge).
+    • Threshold-crossed (12) → exactly 1 proposal with correct
+      Kind/Bcp47/Name/RequiredCues/MismatchCount/Evidence/Reason.
+    • Idempotent re-detect → identical ProposalId.
+    • Multiple proposals deterministically ordered (Kind asc / Bcp47
+      ord / Name ord).
+    • threshold < 1 throws; null args throw.
+    • Persist dedupes duplicate proposals.
+    • Approve idempotent; Reject-after-Approve throws (no silent
+      transition).
+
+  Drift end-to-end (30-event synthetic stream):
+    • Registry: hi-IN Krishna Rig (single asset).
+    • Events:
+        12 ta-IN uses of Krishna   → drift fires
+        11 te-IN uses of Krishna   → below threshold, silent
+         5 hi-IN uses of Krishna   → same-nativity, healthy
+         2 orphan-id ta-IN events  → skipped (no silent merge)
+    • Detect(threshold=12) → exactly 1 proposal: ta-IN Krishna Rig,
+      MismatchCount=12.
+    • Detect(threshold=11) → exactly 2 proposals: {ta-IN, te-IN}.
+    • Persist + Approve transition Pending → Approved.
+
+  Provenance coverage:
+    • Ns echo.
+    • Round-trip preserves Claim and stamps reason with Ns + seed.
+    • Null strings normalise to empty.
+    • Duplicate AssetId throws (immutable).
+    • Default arrays throw; non-UTC throws; null args throw.
+    • GetDescendants(unknown) → empty.
+    • Linear chain A→B→C→D yields {B,C,D}.
+    • Diamond A→B, A→C, B→D, C→D yields {B,C,D} (each node once).
+
+Honest call-outs (charter rule #12):
+
+  • Drift detector is OPERATOR-GATED, not auto-enqueueing.  Approved
+    proposals must be picked up by the AL10 dispatcher rewiring (or a
+    LabService extension) and pushed to IAssetPredictiveQueue / factory.
+    AL9 deliberately stops at the proposal/Approve seam — auto-enqueue
+    here would violate "no silent fallback".
+
+  • IAssetGenerationProposalStore + IAssetProvenanceStore are PURE
+    INTERFACES.  No EF DbContext touch and no real
+    ai.AssetGenerationProposals / ai.AssetProvenance migrations —
+    operator-WIP migrations elsewhere are NOT perturbed.  Production
+    bindings are downstream (AL10 + Stage-2 epic wiring); surface
+    unchanged.
+
+  • AssetRegistrar is NOT MODIFIED in AL9.  The plan section's prose
+    "AssetRegistrar records ProvenanceJson on every generation" is
+    realised via the parallel ProvenanceRecorder primitive that
+    callers (factory dispatchers in AL10) invoke directly after
+    AssetRegistrar.Register.  This keeps AL6 sealed and avoids
+    coupling provenance lifetime to the registrar's idempotency
+    rail.  Trade-off: a caller that forgets to call ProvenanceRecorder
+    leaves an asset unprovenanced.  AL10 will own that wiring +
+    its own gate test.
+
+  • Drift detector treats EVERY mismatch event as weight-1, regardless
+    of the AL7 ObservedQuality field.  Quality-weighted drift is a
+    deliberate non-goal at AL9 (would couple drift to fitness in a
+    way the lock plan does not specify).  Threshold tuning lives at
+    the call-site.
+
+  • ProposalId is a deterministic hash of (Ns, Kind, eventNativity,
+    Name, sorted-evidence).  Re-running Detect on a stable event log
+    yields the same Guid → Persist is naturally idempotent.  If the
+    evidence set grows (a 13th cross-nativity asset under the same
+    triple), the ProposalId WILL change — that is correct, the new
+    proposal supersedes.
+
+  • GetDescendants is cycle-safe via visited-set; the recorder also
+    refuses duplicate-AssetId, so cycles cannot form in the first
+    place (would require re-recording an existing asset).
+
+Charter rules upheld:
+  · Trigger-phrase advancement only (received "brother proceed asset library phase AL9").
+  · No --force, no --no-verify.
+  · Sealed records primary-ctor only · no body validators.
+  · Pure-static stateless primitives.
+  · Reason-trace Ns echoed in every Reason on three axes
+    (asset.drift.detector / asset.drift.store / asset.provenance).
+  · Determinism contract: no clock, no PRNG; deterministic
+    ProposalId hash → re-scan idempotent; fixed UTC fixture
+    2026-05-04T12:00:00Z honoured throughout.
+  · Honest verdicts — orphan events skipped not silently merged;
+    Approved-then-Reject throws not coerced; duplicate provenance
+    throws not overwritten; non-UTC throws not normalised.
+
+Plan row flipped:
+  | AL9 | 🟢 gate-sealed (development) | ⏳ | ⏳ | KAN-94 |
+
+Next trigger: "brother proceed asset library phase AL10".

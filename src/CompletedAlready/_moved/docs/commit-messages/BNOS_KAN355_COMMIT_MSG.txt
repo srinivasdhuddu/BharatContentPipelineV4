@@ -1,0 +1,101 @@
+KAN-355 RCOS-L8.5 — EEVEE Next realtime cinematic render path
+
+Per-commit artefact: signed RealtimeRenderPathBundle (schema
+cinema.rcos.renderpath.realtime.v1) — Blender 4.5 EEVEE-Next on
+Vulkan, AgX view-transform, Rec.709 display, per-hero key/fill/rim
+light bank with 4.5 physical stops + light-linking, Raycast NPR
+contour lookdev. Gated by Budget.MeetsRealtime
+(warmCacheFrameMillis ≤ targetFrameMillis).
+
+New kernel (SharedLibrary.Intelligence.RenderPath.V1):
+
+* RealtimeRenderPath.cs — typed schemas: RenderEngineBackend
+  (EeveeNextVulkan/EeveeNextOpenGl/CyclesGpuOptiX), ViewTransform
+  (AgX/Aces/Filmic), DisplayDevice (SRGB/Rec709/P3D65),
+  HeroLightRole (Key/Fill/Rim/Hdri), LightLink, MaterialLookDev,
+  FrameBudget (with MeetsRealtime), ColorPipeline,
+  RealtimeRenderPathBundle (DefaultEnginePin="blender-4.5").
+
+* RenderPathBundleSigner.cs — PascalCase canonical, Blake2b-256,
+  textbook RSA charter triple. Sign refuses: schema mismatch,
+  !RealtimeAccepted, !Budget.MeetsRealtime, empty lights, missing
+  Key/Fill/Rim role, empty script hash, empty engine pin. Verify
+  mirrors. Ns: cinema.rcos.renderpath.
+
+* EeveeRenderScriptEmitter.cs — deterministic Blender 4.5 Python
+  bytes: sets gpu_backend="VULKAN", selects BLENDER_EEVEE_NEXT,
+  applies view_transform + look + exposure + gamma + display_device,
+  emits HERO_LIGHTS list with role/temp/exposure/normalize/heroCollection/
+  shadowLinked, LOOKDEV dict, BUDGET dict, warm_eevee_cache helper
+  (throwaway 16×16 render). Hash via Blake2b-256.
+  Ns: cinema.rcos.renderpath.script.
+
+* RealtimeRenderPathPlanner.cs — pure static.
+    - Tier budgets:
+        Intimate 60 fps / 16 ms target / 10 s cold / 14 ms warm
+        Epic     30 fps / 33 ms target / 12 s cold / 28 ms warm
+        Cosmic   24 fps / 41 ms target / 16 s cold / 38 ms warm
+    - Hero light bank: Key 4800K +1.5 EV (shadow-linked), Fill
+      tier-dependent (5600/6500/7500 K) -0.5 EV, Rim 3200K +0.75 EV
+      (shadow-linked), HDRI world ambient.
+    - AgX default with AgX-Base Contrast look. NPR Raycast contour
+      auto-enabled when lookdev=="npr-mythology".
+    - FixedUtcIso "2026-05-12T12:00:00Z".
+
+Controller (OrchestratorService.Controllers.RenderPathController):
+
+* POST /api/render-path/plan
+    body: {jobId, worldId, shotId, scaleTier, heroCollectionTag,
+           [backend, viewTransform, displayDevice, lookdev]}
+    returns: {ns, bundle, verifiedAfterSign}.
+
+Integration gate (tests/IntegrationTests/RenderPath/
+EeveeRealtimeRenderPathTests.cs, [Trait("Phase","RenderPath-L8.5")],
+12/12 passing):
+
+  * Plan_Produces_Signed_Realtime_Bundle_For_Each_Tier ×3.
+  * Plan_Is_Byte_Deterministic_On_Replay.
+  * Tampered_Backend_Breaks_Verify.
+  * Tampered_Light_Temperature_Breaks_Verify.
+  * Tampered_RealtimeAccepted_Flag_Breaks_Verify.
+  * Tampered_Script_Hash_Breaks_Verify.
+  * Signer_Refuses_Bundle_Missing_Hero_Key_Light.
+  * Signer_Refuses_Budget_Exceeded_Bundle.
+  * Emitted_Script_Hash_Matches_Bundle_Field.
+  * Emitted_Script_Contains_Vulkan_AgX_And_LightLink_Markers.
+
+Sample tool (tools/RenderPathSample): drives Epic tier for
+jobId="job_kan_355_kurukshetra", worldId="kurukshetra", shotId="S001",
+heroCollectionTag="hero_arjuna". Writes samples/kan-355/{
+render-path.json, render-path-tampered.json, render-eevee-vulkan.py}.
+Fails the process if verify or tamper-detection fails.
+
+Per-commit artefact bar (samples/kan-355/):
+
+  * render-path.json — Epic tier signed bundle.
+      pathHash       8439B205A2BE5040335B9D3025AB157DC0B7C678FF05CA7CE822C867201BEAC4
+      scriptHash     5E90912BC12C2E6A4DF8C1FDE3D2B7C062D9AC7126527B0D664B4D9A706B0F3D
+      backend        EeveeNextVulkan  enginePin   blender-4.5
+      view/display   AgX / Rec.709
+      budget         fps=30 target=33ms warm=28ms cold=12000ms
+      lights=4 lookdev=npr-mythology
+  * render-path-tampered.json — Backend swapped → verify=false.
+  * render-eevee-vulkan.py — Blender 4.5 view-source script.
+  * render-path-snapshot.html — engine cards / budget cards / hero
+    light table.
+  * README.md — reproduce, DoD, honest scope.
+
+Honest scope:
+
+  * Blender pin = 4.5 (per BLENDER_CAPABILITY_AUDIT_2026). The
+    script is view-source only; this epic does NOT invoke Blender —
+    that wires in at the BlenderWorker boundary downstream.
+  * Frame-budget numbers are conservative planning floors, not
+    measured wall-time. Realtime acceptance is a contract gate,
+    not a perf measurement.
+
+Tracker: row 17 KAN-355 To Do → Done. Totals: 16→17 done, 10→9 to do.
+Next pick (row 18) = KAN-354 RCOS-L9 Emotion → environment reaction
+loop in pixels.
+
+Trigger to advance: "brother proceed KAN-354".

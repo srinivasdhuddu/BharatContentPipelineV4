@@ -1,0 +1,28 @@
+E30 — Audience Why-Engine [KAN-196 under KAN-175]
+
+Pause any frame → ask "why?" → plain-language answer citing
+E17 canon + reason-trace namespaces. Public surface.
+Per Master Plan v2 §11.4 and Jira KAN-196.
+
+Primitive delivered:
+  - WhyExplanation schema cinema.ux.why.answer.v1:
+      FrameReceiptHashBlake2b, FrameAtMicros,
+      CanonCitationHashBlake2b,
+      ReasonTraceNamespaces:ImmutableArray<string>,
+      ReasonTraceMerkleHashBlake2b,
+      PlainLanguageAnswer, AnswerHashBlake2b, Sig.
+  - WhyExplanationSigner (Ns cinema.ux.why.answer):
+      Merkle hash over reason-trace namespaces is order-sensitive.
+
+Refusals: frame-receipt-hash-empty | frame-at-non-positive
+        | canon-citation-hash-empty
+        | reason-trace-namespaces-default/-empty
+        | reason-trace-namespace-blank
+        | plain-language-answer-empty.
+
+Tests Phase=Real-UxWhy-E30 = 12/12 in 67 ms. Multi-namespace
+reason-trace cited; merkle order-sensitive; tamper detected on
+both frame-hash and answer-text.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E31 Replay Public Surface.

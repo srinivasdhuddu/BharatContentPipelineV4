@@ -1,0 +1,86 @@
+Epic I1: RiggedArmatureBpyScript - deterministic Blender source
+=================================================================
+
+The first half of D9 (no real frame surface) ships: a signed
+Blender Python script generator that turns G1 CMS rig curves +
+G5a ERM renderer biases into a deterministic bpy source string.
+I2's EEVEE-Next runner will spawn Blender 5.1 on this exact
+source; I3's critic will score the frames it produces.
+
+WHAT SHIPS
+----------
+src/SharedLibrary/Intelligence/Rpr/V1/RiggedArmatureBpyScriptReceipt.cs
+  - sealed record RiggedArmatureBpyScriptReceipt(Schema, BeatId,
+    EmbodimentId, StoryAxisTag, NativityAxisTag, FramesPerBeat,
+    ScriptSource, SourceCurveHashBlake2b, SourceRenderHashBlake2b,
+    ScriptHashBlake2b, SignatureHex)
+  - SchemaTag = "cinema.rpr.bpy.v1"
+
+src/SharedLibrary/Intelligence/Rpr/V1/RiggedArmatureBpyScript.cs
+  - Ns = "cinema.rpr.bpy"
+  - Generate(cms, erm, framesPerBeat):
+      * both receipts must be signed (CurveHash/RenderHash +
+        SignatureHex non-empty) - else namespaced throw
+      * cms.BeatId == erm.BeatId else namespaced throw
+      * cms.SourceTensorHashBlake2b ==
+        erm.SourceTensorHashBlake2b else namespaced throw
+      * frames in [1, 240] else namespaced throw with computed
+        bounds echoed
+      * emits deterministic Blender Python source (F6 invariant
+        culture; no clock, no GUID, no environment access)
+        wiring 5 CMS biomechanics axes to armature animation +
+        4 ERM axes to EEVEE-Next samples/shadow size/exposure/
+        gamma
+  - Sign/Verify follow charter kernel (canonical JSON ->
+    Blake2b-256 -> textbook RSA).
+
+tests/IntegrationTests/Rpr/RiggedArmatureBpyScriptTests.cs (13/13)
+  - Generate_signs_and_verifies
+  - Script_source_contains_required_python_anchors
+  - Replay_is_byte_identical
+  - Different_cms_changes_script_hash
+  - Different_erm_changes_script_hash
+  - Different_frames_per_beat_changes_script_hash
+  - Hash_tamper_breaks_verification
+  - Unsigned_cms_throws_with_namespace
+  - Unsigned_erm_throws_with_namespace
+  - Beat_id_mismatch_throws_with_namespace
+  - Source_tensor_hash_mismatch_throws_with_namespace
+  - Frames_below_min_throws_with_namespace
+  - Frames_above_max_throws_with_namespace
+
+CHARTER (truthful verdict, rule 12)
+-----------------------------------
+I1 slice:       Passed: 13 / Failed: 0 / 55 ms.
+Charter suite:  Passed: 7411 / Failed: 67 / Skipped: 5 / 1m18s.
+  Delta vs H3 (commit d35686e, 7398): +13 passed, 0 new
+  failures. The 67 failures are the long-standing md-sweep +
+  PipelineApi set carried from before Epic G; not touched.
+
+VOW 8 (no silent substitution)
+------------------------------
+- I1 ships the SCRIPT only. No Blender process is spawned. No
+  real frame bytes are produced by this commit. D9 (no real
+  frame surface) STAYS OPEN until I2 ships the EEVEE-Next runner
+  AND I3 wires ReflectiveCritic + PossibilityExplorer to consume
+  the real frame bytes. This is explicitly stated in the debt
+  ledger I1 note.
+- The script is deterministic by construction (F6 invariant
+  formatting, no clock, no env). The signature catches any
+  source-text mutation post-sign.
+- The Blender EEVEE-Next API surface used by configure_eevee_next
+  may differ slightly between 5.1 builds; the script uses
+  hasattr-guarded property sets so it degrades gracefully rather
+  than silently substituting a different renderer. The I2 runner
+  will assert the engine is in fact 'BLENDER_EEVEE_NEXT'
+  post-load.
+
+DEBT
+----
+memory:/memories/repo/cinema-os-substitution-debt.md
+  D9 still open. Added "Epic I1 progress note - bpy script
+  primitive [LOCKED 2026-05-13]" describing the script primitive
+  and its tests. Scoreboard unchanged: 8 retired / 5 open.
+
+Next paste-phrase:
+    brother proceed epic I2 eevee next runner

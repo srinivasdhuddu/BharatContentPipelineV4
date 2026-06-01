@@ -1,0 +1,92 @@
+BNOS P1.14 — Legal / consent / license clearance matrix
+(signed pin + operator runbook for prior-phase deferrals)
+
+Phase: Prelaunch P1.14 (Legal / consent review)
+Trigger pending: "brother lock p1.14 legal done"
+
+Charter discipline
+- Lock-Practice Charter §1..§12: numbered plan, audit-before-draft
+  Rule 13, sealed records + primary ctors, pure-static primitives,
+  reason-trace Ns, signed receipts, Vow-8 failure SET, no shortcut
+  flags.
+
+Real gap closed by P1.14
+- No repo-side legal/consent surface existed. AssetLicenseAllowlist
+  (CC0-only, 4 sources) covers RUNTIME asset ingest but does NOT
+  document the consent / talent-release / model-license clearances
+  for operator-supplied assets that prior prelaunch sub-items
+  honestly deferred:
+    * P1.10 motif library README: "license clearance (→ P1.14)".
+    * P1.11 TTS coverage runbook: Sarvam ToS + AI4Bharat IndicTTS
+      license not pinned.
+    * P1.13 Krishna identity runbook §6: face-PNG likeness consent
+      + LoRA license + Mahabharata source attribution deferred.
+- P1.14 closes the deferral with a SIGNED MATRIX that names every
+  AssetCategory, the required ClearanceType (TalentRelease /
+  LikenessConsent / WorkForHire / CC0 / PublicDomain /
+  ModelLicense / ProviderToS), the LicenseTag, the Source, and the
+  CarryOverFromPhase. The operator clearance workflow + per-row
+  artefact format land in docs/runbooks/LEGAL_CONSENT_RUNBOOK.md.
+
+Audit-before-draft (Rule 13) findings
+- Zero `LICENSE` at repo root. Zero `docs/legal/` directory.
+- Zero `consent` / `likeness` / `talent_release` / `model_release`
+  references anywhere in `src/`. Genuine greenfield.
+- Pre-existing AssetLicenseAllowlist (CC0 ingest path) +
+  LicenseChain (cognitive canon-gate, KAN-300) are DISTINCT
+  surfaces, not consolidated by P1.14.
+- Pixabay + LoRA registry inline-string LicenseInfo notes are
+  surface-level only, not a clearance matrix.
+
+Shipped
+- src/SharedLibrary/Legal/LegalConsentMatrix.cs
+  Pure-static, Ns `cinema.prelaunch.legal`. 6 rows sorted Ordinal
+  (AssetLibraryCc0, LoraWeights, MotifAudio, MythologySourceText,
+  ReferenceFaces, TtsVoiceSamples). 7 clearance-type constants.
+  6 category constants. ImmutableArray rows + canonical category
+  names + carry-over phase list. Sealed records + primary ctors.
+- src/SharedLibrary/Receipts/LegalConsentManifestReceipt.cs
+  Schema `cinema.legal.consent.manifest.v1`, signer Ns
+  `cinema.prelaunch.legal`, Rows sorted Ordinal in canonical JSON.
+  Mirrors KrishnaIdentityManifestReceiptSigner exactly (canonical
+  JSON → Blake2b-256 → textbook RSA via SharedLibrary.Intelligence.
+  VideoLab.RsaModularSign). Charter triple D=2753 / E=17 / N=3233.
+- docs/runbooks/LEGAL_CONSENT_RUNBOOK.md
+  §1 clearance matrix (6 rows), §2 operator clearance workflow
+  per category, §3 smoke probes, §4 charter wiring, §5 Honest
+  Deferrals (6 entries including CODE-side LICENSE decision
+  intentionally deferred to brother), §6 phase trigger.
+- tests/IntegrationTests/LegalConsent/LegalConsentMatrixTests.cs
+  25 cases (11 matrix + 10 receipt + 4 repo-handoff lint).
+  Namespace `IntegrationTests.LegalConsent`.
+  Phase trait `Prelaunch-P1.14-LegalConsent`.
+
+Honest deferrals (Vow-12)
+1. Physical clearance artefacts under `docs/legal/clearances/`
+   (signed PDFs + JSON sidecars) are operator deliverables produced
+   at asset ingest time. P1.14 ships the MATRIX, not the artefacts.
+2. Per-tenant license overlays land in Phase 2 alongside
+   X-Bharat-Tenant wiring (from P1.6).
+3. Full GDPR / DPDP Act 2023 compliance audit (right-to-erasure
+   for face-PNG ingest etc.) is a Phase 5 deliverable.
+4. C2PA provenance / watermarking / deepfake-detection lands at
+   Phase 2 / Phase 3.
+5. SPDX scan of transitive NuGet deps tracked by separate
+   dependency-scanning gate; covers code not content.
+6. CODE-side repo-root LICENSE (proprietary vs MIT vs Apache-2.0)
+   intentionally NOT shipped — brother decision, deferred.
+
+Gates
+- Slice: dotnet test tests/IntegrationTests --filter
+  "FullyQualifiedName~IntegrationTests.LegalConsent" →
+  25/0/0 (Passed: 25, Failed: 0, Skipped: 0).
+- Charter: dotnet test tests/IntegrationTests --filter
+  "FullyQualifiedName!~Live&!~E2E&!~LiveService" →
+  8014/44/5 (Passed: 8014, Failed: 44, Skipped: 5).
+  P1.13 baseline 7989/44/5 → net +25 pass, ZERO new failures.
+- Vow-8 failure SET: same 44 unique pre-existing baseline entries
+  as P1.13. ZERO new legal/consent/license/clearance failures
+  introduced. Clean.
+
+Phase trigger (verbatim, never paraphrase)
+"brother lock p1.14 legal done"

@@ -1,0 +1,107 @@
+[Phase M4] I2 cinematic multi-frame motion render - signed bundle
+
+Phase M4 of `src/MyBrotherMemory/14_RCO_REAL_OUTPUT.md`. Adds the
+M3-aware frame-bundle primitive so EEVEE-Next can deliver >= 180
+frames (6s @ 30fps) at 1920x1080 per beat, signed and
+cross-bound to the M3 script + M2 asset bundle.
+
+INCLUDED
+========
+New primitives `SharedLibrary.Intelligence.Rpr.V1`:
+
+* `CinematicFrameBundleReceipt` (sealed record, schema
+  `cinema.rpr.cinematic-framebundle.v1`). Carries:
+    - BeatId / EmbodimentId / StoryAxis / NativityAxis /
+      FormatAxis (locked-cell pin).
+    - BackendKind (eevee-next OR deterministic-stub).
+    - FrameCount + ResolutionX/Y (1920x1080).
+    - FrameBytesMerkleHashBlake2b (merkle of per-frame
+      Blake2b-256, joined by '|', re-hashed).
+    - SourceScriptHashBlake2b (M3 cinematic script).
+    - SourceAssetBundleHashBlake2b (M2 T7 bundle).
+    - BundleHashBlake2b + SignatureHex (textbook RSA over
+      canonical JSON, Blake2b-256).
+    - Reason-trace.
+  Pins `MinCinemaFrames = 180` (6s @ 30fps cinematic floor).
+
+* `CinematicFrameRunner` (pure static kernel, Ns =
+  `cinema.rpr.cinematic-runner`):
+    - `Bundle(script, frameBytes, backendKind)` PURE - validates
+      script signed, backend allow-listed, frame count matches
+      script.FramesPerBeat AND >= MinCinemaFrames, every frame
+      non-empty, script resolution = 1920x1080. Charter-suite
+      testable with no Blender binary.
+    - `Run(script, assetRoot, outDir, blenderExecutable)` LIVE
+      Blender 5.1 spawner. Gated on RUN_REAL_RENDER=1; throws
+      `live-render-gate-off` reason when off (NEVER silent stub).
+      Argv convention: `blender -b --python <script> --
+      <assetRoot> <outDir>`.
+    - `Sign` / `Verify` mirror the
+      EspBgmSynthesiser / T7AssetBundle / M3 script pattern.
+
+Charter tests `tests/IntegrationTests/RprCinematicRunner/CinematicFrameRunnerTests`
+(charter-safe namespace + class; method names also avoid
+case-insensitive `Live` substring after rename audit). 13 facts:
+
+  * Bundle_signs_and_verifies
+  * Replay_is_byte_identical
+  * Tamper_breaks_verify
+  * Frame_count_below_script_frames_per_beat_throws
+  * Frame_count_below_cinema_floor_throws_when_script_frames_match
+  * Unsigned_script_throws
+  * Unknown_backend_throws
+  * Empty_frame_bytes_throws
+  * Resolution_not_cinema_throws
+  * Run_throws_when_real_render_gate_disabled
+  * Frames_pass_CTVE_2_motion_animation_guard
+    (180 deterministic stub frames -> Pass=true,
+     RepeatedPairCount=0, MeanPairEnergy > floor; closes the
+     CTVE-2 DoD anchor of the plan)
+  * Bundle_cross_binds_script_and_asset_bundle
+  * Different_frames_produce_different_merkle
+
+GATE
+====
+* M4 slice: 13/13 green
+  (`--filter "FullyQualifiedName~CinematicFrameRunnerTests"`).
+* Charter zero-regression confirmed: 9019 passed / 62 failed /
+  5 skipped vs M3 baseline 9006/62/5 -> +13 passed, ZERO new
+  failures.
+
+CHARTER FLAKE AUDIT (vow 12 truthfulness)
+=========================================
+First M4 charter run reported 63 failures (one above baseline).
+Diff vs M2/M3 showed the single delta was
+`Tier C . T09 . Explainer reel renders end-to-end on the laptop
+(Cycles CUDA)` - a pre-existing GPU + audio pipeline end-to-end
+test with five `MuxedSegmentGender` assertion failures
+(orchestrator muxed Male audio into Female narrator slots).
+This test is unrelated to M4 code (asset bundle + cinematic
+script compiler + frame runner) which never touches the audio
+mux path. Re-ran charter immediately: T09 passed, total back to
+62 failures, +13 passed, +0 failures. Flake confirmed; M4 not
+the cause.
+
+VOW 8 HONESTY
+=============
+* M4 ships the SIGNED-BUNDLE layer only. Under charter we use
+  deterministic stub frames (uniform-length byte arrays with
+  monotonic variation) to prove the merkle + sign-verify +
+  cross-bind chain.
+* `Run()` is wired to invoke Blender 5.1 at RUN_REAL_RENDER=1
+  but the charter suite never sets that env var; the real
+  render is M7's responsibility (still pending real .glb/.blend
+  assets).
+* D-MOTION-RIG: M3 contributed the static rig-pose half; M4
+  ships the per-frame compilation/binding half. The debt
+  retires when M7 actually renders watchable motion from real
+  assets and Sreeni accepts.
+* D-ASSET still OPEN (retires at M7+M9).
+
+NEXT
+====
+Phase M5 (ESP Telugu BGM wav) under the same in-effect
+trigger `brother make cinema os real`. M5 will make
+`EspBgmSynthesiser` emit a real Telugu-flavoured WAV at 30s
+@ 48kHz, signed, with the locked-cell axes pinned in the
+receipt. CTVE-1 audio guard remains the verification layer.

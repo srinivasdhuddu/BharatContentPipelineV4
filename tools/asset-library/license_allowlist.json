@@ -1,0 +1,11 @@
+{
+  "schema": "cinema.assets.real.ingest.license.v1",
+  "ns": "cinema.assets.real.ingest.license",
+  "note": "Informational mirror of AssetLicenseAllowlist (code is the source of truth). Any change here without updating AssetLicenseAllowlist.cs is a charter violation.",
+  "sources": {
+    "kenney":           ["CC0-1.0"],
+    "polyhaven":        ["CC0-1.0"],
+    "opengameart":      ["CC0-1.0"],
+    "mozilla_cv_indic": ["CC0-1.0"]
+  }
+}

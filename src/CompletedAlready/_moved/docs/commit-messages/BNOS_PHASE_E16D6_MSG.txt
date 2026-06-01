@@ -1,0 +1,14 @@
+E16.D6 — Story discovery reseal end-to-end [KAN-279][KAN-187]
+
+End-to-end fixture: 4 nodes e0..e3 (open/rise/climax/resolve)
+linked by 3 main-arc edges + 2 alt-edges (shortcut e0->e2 weight 100,
+shortcut e1->e3 weight 50). Top proposal must equal
+`e0->e1->e2->e3` with score 900. All ≥3 proposals signed,
+counterfactual present, `NeverGatesDeterminism=true`. Two runs
+identical hash + signature. Tamper on edge weight breaks graph
+verify.
+
+Tests `Phase=Real-StoryDiscover-D6` — 7/7 in 93 ms.
+
+E16 aggregate `Phase~Real-StoryDiscover` — **53/53 in 163 ms** with
+charter triple (D=2753 E=17 N=3233). Closes E16 epic.

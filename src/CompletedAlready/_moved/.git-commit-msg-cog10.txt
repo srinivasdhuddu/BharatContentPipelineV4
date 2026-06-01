@@ -1,0 +1,46 @@
+[COGNITIVE-LOCK Phase 10.1-10.5 + Playwright 63] Adaptive Policy
+
+— AdaptiveState(Audience, Pace, Tone): 3x3x3 = 27 states; ToIndex()
+  packs to a stable 0..26 index. Validated against IntentVector enums.
+— AdaptiveAction enum: shorten, lengthen, hold.
+— AdaptiveTrace + AdaptiveTraceLog: append-only deterministic offline
+  traces. Each trace: state, action, reward, nextState, terminal.
+
+— OfflineTrainer.Train(traces, seed) reuses SharedLibrary.Intelligence.
+  VideoLab.QLearningTabular (Watkins off-policy TD).
+  · alpha derived from seed via Blake2b -> bounded [0.05, 0.55].
+  · gamma = 0.9 (constant).
+  · Returns AdaptivePolicyModel with WeightsHash = Blake2b-128 over
+    row-major canonical Q-table bytes.
+  Determinism contract: same (traces, seed) -> byte-equal Q -> identical
+  WeightsHash. Different seed (different alpha) -> different hash.
+
+— AdaptivePolicyModel : ICognitiveModel<AdaptiveState, AdaptiveAction>
+  implements CILBus seam. Score(input, seed) returns three ranked
+  candidates with epsilon ~ 1e-9 Blake2b tie-break noise so dominant
+  actions stay dominant. Reasons cite VL.cog.cil.adaptive.q + state
+  tuple + raw Q value.
+
+— AdaptiveController:
+  · GET  /api/cil/adaptive/model    -> name/semVer/weightsHash/token + 27 states
+  · POST /api/cil/adaptive/propose  -> top action + counterfactual + qScores
+  Process-singleton frozen model trained from a baked seed-trace set.
+  Intentionally NO /train endpoint. Online learning is forbidden inside
+  a gate; updates land only as the next pinned modelVersion.
+
+— Tests (xUnit, 10 new):
+  · 27 unique state indices.
+  · Same (traces, seed) -> identical WeightsHash.
+  · Different seed -> different WeightsHash.
+  · Trace-driven preference: family/balanced/neutral picks Hold.
+  · Pinned model + same input -> identical proposal + digest across runs.
+  · Reasons cite the adaptive namespace and state tuple.
+  · TraceDigest stable across calls.
+  · Invalid state throws.
+  · Token contains "adaptive-policy", TrainedOnSeed = 42.
+  · Empty trace set -> all-zero Q-table.
+
+— Playwright 63-adaptive-policy.spec.ts (4 specs, gated RUN_INNOVATION_LOCK=1):
+  model surface, replay equality, trace-driven preference, 400 on invalid.
+
+— Ledger: Phase 10 -> gate-ready. Suite 4291/0/5 -> 4301/0/5 (+10).

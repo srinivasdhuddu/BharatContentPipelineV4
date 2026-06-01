@@ -1,0 +1,24 @@
+{
+  "id": "vrindavan_forest",
+  "displayName": "Vrindavan Forest",
+  "description": "Krishna's pastoral forest. Yamuna river bank, kadamba trees, lotus blossoms, peacocks.",
+  "scale": "intimate",
+  "sky":   { "fallback_rgb": [0.45, 0.65, 0.55], "strength": 1.0 },
+  "sun":   { "loc": [4, -4, 8], "rotation_deg": [50, 0, 40], "energy": 3.5, "color": [1.0, 0.95, 0.8] },
+  "ground":{ "kind": "plane", "size": 80, "color": [0.32, 0.45, 0.22], "roughness": 0.9 },
+  "geometry_hints": [
+    { "name": "TreeTrunk", "kind": "cylinder", "count": 7, "loc": [-12, 6, 1.5], "spacing": [4, 0, 0], "size": [0.8, 0.8, 3.5], "color": [0.35, 0.22, 0.12] },
+    { "name": "TreeCanopy","kind": "sphere",   "count": 7, "loc": [-12, 6, 4.5], "spacing": [4, 0, 0], "size": [3.5, 3.5, 3.5], "color": [0.18, 0.42, 0.18] },
+    { "name": "River",     "kind": "cube",     "count": 1, "loc": [0, 18, -0.05], "size": [40, 8, 0.1], "color": [0.25, 0.45, 0.55] }
+  ],
+  "camera":{ "loc": [0, -7, 1.6], "rotation_deg": [86, 0, 0], "focal_mm": 50 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/forest_slope_2k.exr",
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/kloofendal_48d_partly_cloudy_2k.exr"
+  ],
+  "mattePrompts": [
+    "Vrindavan forest at dawn, Yamuna river, kadamba trees, lotus blossoms, peacocks, soft golden mist, Ravi Varma painterly style",
+    "moonlit Vrindavan grove, Krishna's flute echoing, fireflies, cool blue tones",
+    "Vrindavan riverbank at noon, cattle grazing, blossoming trees, bright pastoral idyll"
+  ]
+}

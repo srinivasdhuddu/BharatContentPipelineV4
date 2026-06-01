@@ -1,0 +1,22 @@
+E4.D4 — Tier-D filler placement receipt [KAN-247][KAN-183]
+
+Files (src/SharedLibrary/Intelligence/Tiers/D/V1/Filler/):
+- TierDFillerPanel.cs                  (Index, ImageReceiptHash,
+                                        DurationMicroSec, RoleTag).
+- TierDFillerPlacementReceipt.cs       schema
+                                        cinema.tier.d.real.filler.receipt.v1.
+- TierDFillerPlacementReceiptSigner.cs Ns cinema.tier.d.real.filler.
+                                        10 refusals: panels-default,
+                                        panels-empty, images-default,
+                                        images-empty, length-mismatch,
+                                        image-unsigned,
+                                        panel-image-hash-mismatch,
+                                        panel-index-non-sequential,
+                                        duration-non-positive,
+                                        role-empty. Verify also rejects
+                                        Panels.IsDefault.
+
+Tests (tests/IntegrationTests/Tiers/D/):
+- TierDFillerPlacementReceiptTests.cs Trait("Phase","Real-D4") 12/12 in 82 ms.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

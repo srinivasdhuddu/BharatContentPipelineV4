@@ -1,0 +1,44 @@
+Epic G4: VfxIntelligenceDeriver — retire substitution debt D4
+
+Pure-static Rvi.V1.VfxIntelligenceDeriver.Derive(request, tensor,
+plan, motifHash) ships the cross-bound entry point for E45 RVI.
+Wraps existing RviVfxSigner.Assemble math; adds full signature
+checks (request, tensor, plan), plan<->tensor coherence
+(BeatId + SourceTensorHashBlake2b), and 64-hex motifHash
+validation. Story / nativity axis tags flow from the signed
+request (no free strings).
+
+Applies a deterministic Blake2b-keyed perturbation in
+[-0.10, +0.10] to every VFX axis (AuraIntensity,
+ParticleEmission, VolumetricEnergy, DestructionIntensity),
+seeded by "cinema.rvi.vfx|" + planHash + "|" + motifHash +
+"|" + axisIndex. Cues now genuinely react to plan AND motif
+while ENS math stays dominant (war+fear sweep still moves
+destruction strictly upward). Ns = `cinema.rvi.vfx`. Reason
+tokens echoed in every throw. No silent fallback.
+
+Tests: 11/11 green in 91 ms
+  (happy_path, replay_byte_identical, plan_change→sig_change,
+   motif_change→sig_change, war+fear→destruction,
+   coupling_bounded_<0.21, unsigned_request,
+   plan_beat_mismatch, plan_tensor_hash_mismatch,
+   empty_motif, malformed_motif).
+
+Charter suite: 7334 / 67 / 5 (gain +11 vs G3 7323; failures
+stable at 67 pre-existing md-sweep + PipelineApi, unchanged
+across all G-track ships per charter rule 12).
+
+Ledger update: /memories/repo/cinema-os-substitution-debt.md
+  D4 retired. Scoreboard: 13 total / 4 retired / 9 open.
+
+Files:
+  src/SharedLibrary/Intelligence/Rvi/V1/VfxIntelligenceDeriver.cs
+  tests/IntegrationTests/Rvi/VfxIntelligenceDeriverTests.cs
+  BNOS_EPIC_G4_MSG.txt
+
+Charter rules honoured: locked plan (Epic G4 of G/H/I roadmap),
+sealed records primary-ctor, pure-static kernel, Ns const +
+Reason() helper, fixed UTC 2026-05-04T12:00:00Z, charter test
+filter, no --force, no --no-verify, truthful verdict.
+
+Next paste-phrase: brother proceed epic G5 erm mode and sml motion

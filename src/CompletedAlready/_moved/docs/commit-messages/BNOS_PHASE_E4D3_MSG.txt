@@ -1,0 +1,22 @@
+E4.D3 — Fixture Tier-D image producer [KAN-246][KAN-183]
+
+Files (src/SharedLibrary/Intelligence/Tiers/D/V1/Image/):
+- TierDImageProduction.cs       (SignedReceipt, ImageBytes:
+                                 ImmutableArray<byte>).
+- ITierDImageProducer.cs        Produce(signedReq, d, e, n).
+- FixtureTierDImageProducer.cs  Ns cinema.tier.d.real.image.producer.
+                                Refuses request-unsigned. Emits
+                                32-byte Blake2b of
+                                "fixture-tier-d-image:"+reqHash.
+
+Tests (tests/IntegrationTests/Tiers/D/):
+- FixtureTierDImageProducerTests.cs Trait("Phase","Real-D3") 7/7 in 67 ms.
+
+Coverage: signed receipt verifies; determinism; diverge on seed
+and prompt; refuse-unsigned; producer↔cache interop; interface
+contract.
+
+Honest scope: fixture only. Live ComfyUI/SDXL deferred behind
+RUN_TIER_D_REAL_LIVE=1.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

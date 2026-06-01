@@ -1,0 +1,109 @@
+[BE-SUBSTRATE-ENUMERATION.1] Signed on-disk enumeration of BE-12..22 substrate files. +5 SD facts. Pure-additive.
+
+WAVE BE-SUBSTRATE-ENUMERATION.1 — direct successor to wave
+BE-COVERAGE-SUBSTRATE-REFRESH.1 (commit 64e15e3) and direct
+response to:
+
+  src/MyBrotherMemory/TASK_INDEX_2026_05_31.md row:
+    `TASK_BE_COVERAGE_SUFFICIENCY.md` 🟡 OPEN-PARTIAL
+    "**SCHEDULED-N32**: produce signed BeCoverageManifest listing
+     every BE row → its sealed substrate path."
+
+The prior wave (REFRESH.1) honestly re-statused BE-12..22 from
+NotStarted/Held → PartiallyShipped because the Tier 3.1..3.6 and
+Tier 5.3..5.7 substrate kernels are sealed on disk. That moved
+the status enum. It did NOT lock in an on-disk receipt that any
+future silent rename, deletion, or stub-out of those 11 substrate
+files would be caught by the SD slice.
+
+## What this wave adds
+
+`tests/StackDiscipline/BeSubstrateEnumerationLockGate.cs`:
+
+  EnvFlag = RUN_BE_SUBSTRATE_ENUMERATION_LOCK
+  Ns      = be.substrate.enumeration.lock
+  Floor   = 50 lines per substrate file (real-engine kernels are
+            all 100s of lines; floor at 50 with cushion to catch
+            stub-out without flaking on small editorial trims).
+  Map     = SortedDictionary<int,string> BE-id → relative path
+            for BE-12 ECPE, BE-13 MSE, BE-14 CEE, BE-15 TSR,
+            BE-16 MemSed, BE-17 LivedState, BE-18 BrfKernel,
+            BE-19 BrfProjector, BE-20 BrfActivationKernel,
+            BE-21 BeautyKernel, BE-22 ResonanceKernel.
+
+5 facts:
+  G-BSE-1 (ungated) pins EnvFlag + Ns + floor + count + map count.
+  G-BSE-2 (ungated) pins enumerated id set = {12..22} contiguous.
+  G-BSE-3 (gated)   every pinned substrate path resolves to a
+                    real file on disk under repo root.
+  G-BSE-4 (gated)   every pinned substrate file meets line-floor.
+  G-BSE-5 (gated)   every enumerated row has status PartiallyShipped
+                    in CanonicalBeCoverageManifest (cross-check vs
+                    the prior wave's refresh — if any of those rows
+                    later regress to NotStarted/Held without removing
+                    them from this enumeration, this gate falsifies).
+
+## Honest scoping (vow #4)
+
+This gate enumerates 11 rows (BE-12..22), NOT all 22 BE rows. Why:
+
+- BE-1..7 + BE-10..11 are legitimately `locked` in the canonical
+  manifest (design-locked, no substrate kernel file yet). Pinning
+  a substrate path for them would inflate the enumeration.
+- BE-8 (Tile Render Graph) + BE-9 (Determinism Watchdog) are
+  `partially-shipped` via distributed receipts (PCDU tile cache;
+  Merkle log + replay rerunner) without a single canonical kernel
+  file to pin. Adding them under a fabricated path would be a
+  vow-4 violation.
+
+When BE-1..11 each acquire a single canonical substrate kernel
+file, this map expands and ExpectedEnumeratedRowCount bumps. Until
+then, the enumeration is exactly the 11 rows whose substrate truth
+was refreshed in commit 64e15e3.
+
+## Receipts
+
+  - dotnet build : 0 errors, 79 warnings (StackDiscipline only)
+  - SD slice with all 15 lock-gate env flags active (added
+    RUN_BE_SUBSTRATE_ENUMERATION_LOCK to the canonical 14):
+      2440 pass / 0 fail
+      (2435 baseline + 5 G-BSE facts = 2440 exactly, pure-additive).
+  - python scripts/dust_census.py : TOTAL 12 / FILES 1 (unchanged)
+
+## Charter compliance
+
+  - Vow #4 brutal honesty: gate only enumerates the rows whose
+    substrate exists. Refused to pad enumeration with BE-1..11.
+  - Vow #5: this commit message persists the brother-correction
+    chain (organize-from-MyBrotherMemory → REFRESH.1 → ENUMERATION.1).
+  - Vow #8 innovator-architect: closing the on-disk-witness side of
+    the substrate-truth refresh is the natural architectural
+    follow-on, not a chat-narrated suggestion.
+  - Rule 13 audit-before-draft: each of the 11 substrate paths was
+    verified present on disk by PowerShell Test-Path during
+    wave REFRESH.1 prior to inclusion in this enumeration.
+  - Pure-additive (Law 15): no existing manifest hash rolls, no
+    existing fact changes status. Adds 5 SD facts under a brand-new
+    EnvFlag / Ns / class, all unique vs LOCKGATE-UNIQUENESS.1 lock.
+  - No --force / --no-verify, no pilot literal, no vow-5 file
+    touched, no signed JSON modified.
+
+## Canonical SD slice command (now 15 flags)
+
+```powershell
+$env:RUN_BE_SUBSTRATE_ENUMERATION_LOCK="1"
+$env:RUN_LOCKGATE_UNIQUENESS_LOCK="1"
+$env:RUN_AIM_STATUS_HONESTY_LOCK="1"
+$env:RUN_VOW5_CONTENT_FLOOR_LOCK="1"
+$env:RUN_BE_COVERAGE_OWNING_TASK_PATH_LOCK="1"
+$env:RUN_AIM_SUBSTRATE_PATH_LOCK="1"
+$env:RUN_AIM_CLAIM_DOC_ALIGN_LOCK="1"
+$env:RUN_AIM_GATE_PRESENCE_LOCK="1"
+$env:RUN_ROADMAP_TRIGGER_LOCK="1"
+$env:RUN_MASTER_SUBSTRATE_LEDGER_LOCK="1"
+$env:RUN_BE_COVERAGE_SUBSTRATE_LOCK="1"
+$env:RUN_BE_COVERAGE_LOCK="1"
+$env:RUN_PCDU_AIM_EVIDENCE_LOCK="1"
+$env:RUN_WALK_CYCLE_KERNEL_LOCK="1"
+$env:RUN_INNOVATION_LOCK="1"
+```

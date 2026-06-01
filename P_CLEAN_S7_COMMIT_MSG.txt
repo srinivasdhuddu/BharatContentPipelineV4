@@ -1,0 +1,113 @@
+P-CLEAN S7: T01..T13 matrix tangle moved to Dust behind IStoryRegistry
+
+Direction (recorded in src/MyBrotherMemory/P_CLEAN_LOCKED_PLAN_2026_05_30.md):
+P-CLEAN subtracts pilot tokens from src/; N18 Phase U later replaces
+the capability with signed registries that implement the P-CLEAN seam
+interfaces. This commit removes the largest remaining hardcoded-pilot
+cluster: the StoryboardShotMatrix → StoryOutputBundleMatrix → Blender/
+Ffmpeg dispatch graph that was wired to the 13 T01..T13 IDs.
+
+Files moved (30):
+
+src/ → DustForTheCinemaOS/MatrixTangle/src/
+  SharedLibrary/Storyboard/StoryboardShotMatrix.cs
+  SharedLibrary/Narrative/Prompts/StoryPromptTemplateMatrix.cs
+  SharedLibrary/FirstOutput/T01FirstOutputMatrix.cs
+  SharedLibrary/FirstOutput/AllStoriesFirstOutputMatrix.cs
+  SharedLibrary/FirstOutput/Live/T01FirstOutputRunner.cs
+  SharedLibrary/StoryBundle/StoryOutputBundleMatrix.cs
+  SharedLibrary/StoryBundle/Live/FfmpegConcatMuxDriver.cs
+  SharedLibrary/RenderDispatch/BlenderShotDispatchMatrix.cs
+  SharedLibrary/RenderDispatch/Live/BlenderSubprocessDriver.cs
+  SharedLibrary/LegalGate/LegalPublishGateMatrix.cs
+  SharedLibrary/KrishnaRig/StorySceneRigBindingMatrix.cs  (S6 carry-over)
+  SharedLibrary/MotifBinding/StoryMotifBindingMatrix.cs
+  SharedLibrary/Voice/TeluguVoiceBeatBudgetMatrix.cs
+  SharedLibrary/PhaseAcceptance/Phase2AcceptanceMatrix.cs
+  SharedLibrary/PhaseAcceptance/Phase2RealOutputAttestationMatrix.cs
+  SharedLibrary/PhaseAcceptance/Live/Phase2RealOutputAttestationRunner.cs
+
+tests/ → DustForTheCinemaOS/MatrixTangle/tests/
+  IntegrationTests/Storyboard/StoryboardShotMatrixTests.cs
+  IntegrationTests/RenderDispatch/BlenderShotDispatchMatrixTests.cs
+  IntegrationTests/RenderDispatch/Live/BlenderSubprocessDriverLiveTests.cs
+  IntegrationTests/RenderDispatch/Live/PhaseDRealBlenderE2ELiveTests.cs
+  IntegrationTests/RenderDispatch/Live/PhaseDStkBridgeLiveTests.cs
+  IntegrationTests/StoryBundle/StoryOutputBundleMatrixTests.cs
+  IntegrationTests/StoryBundle/Live/FfmpegConcatMuxDriverLiveTests.cs
+  IntegrationTests/Voice/TeluguVoiceBeatBudgetMatrixTests.cs
+  IntegrationTests/ScriptGen/StoryPromptTemplateMatrixTests.cs
+  IntegrationTests/AllStoriesFirstOutput/AllStoriesFirstOutputMatrixTests.cs
+  IntegrationTests/FirstOutput/T01FirstOutputMatrixTests.cs
+  IntegrationTests/FirstOutput/Live/T01FirstOutputRunnerLiveTests.cs
+  IntegrationTests/LegalGate/LegalPublishGateMatrixTests.cs
+  IntegrationTests/KrishnaRig/StorySceneRigBindingMatrixTests.cs
+  IntegrationTests/MotifBinding/StoryMotifBindingMatrixTests.cs
+  IntegrationTests/PhaseAcceptance/Phase2RealOutputAttestationMatrixTests.cs
+  IntegrationTests/PhaseAcceptance/Phase2AcceptanceMatrixTests.cs
+  IntegrationTests/PhaseAcceptance/Live/Phase2RealOutputAttestationRunnerLiveTests.cs
+
+What stayed in src/ (intentional, honest):
+
+- SharedLibrary/Voice/IVoiceProvider.cs + TtsProviderCoverage.cs —
+  universal TTS provider seam, no POC tokens.
+- SharedLibrary/Receipts/*ManifestReceipt.cs — receipt schemas have
+  zero dependency on matrix producers (matrices reference receipts,
+  not vice versa); orphaned schemas compile fine and may be adopted
+  by N18 Phase U registries. Will be swept in S11 if not adopted.
+- Tier-A integration tests already moved in S3.
+
+What still references the seam shape on the universal side:
+  SharedLibrary/Intelligence/Roster/V1/IStoryRegistry.cs (sealed S5)
+  exposes StorySpec/NullStoryRegistry as the data-driven replacement
+  protocol. No production wiring yet; N18 Phase U lands the registry.
+
+Cleanup discipline:
+- git mv preserves history for all 30 files.
+- No --force, no --no-verify, no shortcut flags.
+- All work tracked under src/MyBrotherMemory/ per brother's rule.
+
+Verdicts (charter Rule 12, brutal honest):
+
+- Build: 0 Error(s), 244 Warning(s).
+  Warnings up ~34 vs S6 (210) — almost entirely CS8019 stale-usings
+  in consumers that import SharedLibrary.Voice / .MotifBinding for
+  symbols that still exist (IVoiceProvider) plus a handful of dead
+  using directives in receipt schemas. Will sweep in S11.
+
+- StackDiscipline charter filter: 2232/0/0 (identical to S6 baseline).
+  Includes RosterSeamContractTests::Seam_Source_Is_Narrative_Free —
+  confirms src/SharedLibrary/Intelligence/Roster/V1/ remains free of
+  pilot tokens.
+
+- IntegrationTests charter filter: 8211 Passed / 103 Failed / 6 Skipped
+  (Total 8320). Vs S6 baseline 9110/124/7 (Total 9241):
+    Total:    9241 → 8320  (DOWN 921 — POC tests left with producers)
+    Failed:    124 → 103   (DOWN  21 — zero new product regressions)
+    Skipped:     7 →   6   (one skip-tagged FiveTier cross-check
+                            left with StoryPromptTemplateMatrixTests)
+    Passed:   9110 → 8211  (DOWN 899 — POC tests left)
+
+- Dust folder (parachute, per brother-approved Option C): all 30
+  files preserved with history under DustForTheCinemaOS/MatrixTangle/.
+  Will be deleted at P-UPC seal commit, not before.
+
+Honest deferrals / known leftovers:
+- Pre-existing 103 IntegrationTests failures still present
+  (RealInventoryLintTests, runbook lints, Phase-A4 leftovers etc.) —
+  predate P-CLEAN, owned by separate cleanup streams.
+- Pre-existing analyzer/manifest-signer literal references to forbidden
+  tokens in Cinema.Cast.Analyzers + ForbiddenLiteralManifestSigner —
+  scheduled for S11 product-purity gate.
+- The StoryPromptTemplateMatrixTests file moved with its producer; one
+  Skip-tagged FiveTier cross-check went with it. Remaining FiveTier
+  cross-check (TierRenderBudgetMatrixTests::FiveTier_Tests_Aligned_With_Matrix)
+  stays in src/ as the S8 target.
+
+Roster seam contract test still binding (S5 lock-gate green): any
+future src/SharedLibrary/Intelligence/Roster/V1/ change containing
+krishna|arjuna|kurukshetra|bhagavad|tier-a|tier-b|tier-c|T01..T10|
+FirstMovie tokens will fail the build.
+
+Brother memory direction file created this session:
+  src/MyBrotherMemory/P_CLEAN_LOCKED_PLAN_2026_05_30.md

@@ -1,0 +1,196 @@
+{
+  "Schema": "cinema.rcos.multiverse.selection.v1",
+  "JobId": "job_kan_365_multiverse",
+  "BeatIndex": 7,
+  "ParentSeedHashBlake2b": "EEC05B33D525D6B28C6D5527FDC0C1E872FE8562D555C09B388D6AF595726F89",
+  "VariantCount": 20,
+  "Variants": [
+    {
+      "VariantIndex": 0,
+      "ChildSeedHashBlake2b": "D246F3969E9B29E33C3380AA9BB22999C5154B51A3B3545438B736ADA911CA74",
+      "BundleHashBlake2b": "654227707018812B3A310BAF1FF3792411B44CEA3A4E47F9513B0C5336244E78",
+      "EmotionScoreThousandths": 819,
+      "PacingScoreThousandths": 743,
+      "BalanceScoreThousandths": 831,
+      "AggregateScoreThousandths": 797
+    },
+    {
+      "VariantIndex": 1,
+      "ChildSeedHashBlake2b": "5CAA665C18842601F4DBFE1F7F353786755F8EAE6E3A857CA41E7C706D2616EC",
+      "BundleHashBlake2b": "4702EF8597B3EC7DDEBDB0FD86F84A56F6F3E9AB5BBF8D428D4D414EBC598DE0",
+      "EmotionScoreThousandths": 231,
+      "PacingScoreThousandths": 40,
+      "BalanceScoreThousandths": 656,
+      "AggregateScoreThousandths": 309
+    },
+    {
+      "VariantIndex": 2,
+      "ChildSeedHashBlake2b": "4075E1D1F5489801BE8D4052740C1D6AAB02DD0266F8246DBFA0581557504DDB",
+      "BundleHashBlake2b": "FCE05A5CD940849875BB512E7ABFE6A98BBDB9554D7AAF7A7B0DB2CBED7B15BB",
+      "EmotionScoreThousandths": 613,
+      "PacingScoreThousandths": 861,
+      "BalanceScoreThousandths": 689,
+      "AggregateScoreThousandths": 721
+    },
+    {
+      "VariantIndex": 3,
+      "ChildSeedHashBlake2b": "42AED3F4C7D9384DFF2B4DA892703633FDC4A061DA598C39BD3B50DE8B2BDA63",
+      "BundleHashBlake2b": "3280BE7111C5A4CD0138F2D4C4C28AE4C6BC528B9F2DA499DA44C4F13848070F",
+      "EmotionScoreThousandths": 808,
+      "PacingScoreThousandths": 895,
+      "BalanceScoreThousandths": 716,
+      "AggregateScoreThousandths": 806
+    },
+    {
+      "VariantIndex": 4,
+      "ChildSeedHashBlake2b": "463013470D19BFA804E9A6B846A949991121807E69EBC776BBA7CA114AA002E7",
+      "BundleHashBlake2b": "A8A5689B2178412C23EB5F38EBE901A20CE9AF9B439021F81867E60451B2A1CF",
+      "EmotionScoreThousandths": 701,
+      "PacingScoreThousandths": 413,
+      "BalanceScoreThousandths": 909,
+      "AggregateScoreThousandths": 674
+    },
+    {
+      "VariantIndex": 5,
+      "ChildSeedHashBlake2b": "9A91ECA274EA0AF8CC12CF5E09168D4FF45FA3EFA8A571B68326722F3C053F0E",
+      "BundleHashBlake2b": "C309643ABB13294D95FF653FF96C6B6D31DD074EA10EE9C0670883D992426EA7",
+      "EmotionScoreThousandths": 65,
+      "PacingScoreThousandths": 927,
+      "BalanceScoreThousandths": 606,
+      "AggregateScoreThousandths": 532
+    },
+    {
+      "VariantIndex": 6,
+      "ChildSeedHashBlake2b": "22BF1285CA1F456FA3567C785DD1A25B4715462B2210B083606A18C7C62296A1",
+      "BundleHashBlake2b": "E64D923114AA6E16AFF0C89078EB6C53C5B33ED4283AB1CB7150A269CBF1ADDD",
+      "EmotionScoreThousandths": 247,
+      "PacingScoreThousandths": 208,
+      "BalanceScoreThousandths": 804,
+      "AggregateScoreThousandths": 419
+    },
+    {
+      "VariantIndex": 7,
+      "ChildSeedHashBlake2b": "34827492583547B7FC8E7A7AC47F8E3E4D54F40F78FBCD25EBF33409FE4B4B80",
+      "BundleHashBlake2b": "F7C041F7266F6A9D963A153909D78E4C4DC470B0C35604444650FADEF42FED4F",
+      "EmotionScoreThousandths": 606,
+      "PacingScoreThousandths": 60,
+      "BalanceScoreThousandths": 663,
+      "AggregateScoreThousandths": 443
+    },
+    {
+      "VariantIndex": 8,
+      "ChildSeedHashBlake2b": "B058CADB2A0771AF7BF4F54B2A818120AD97C0AA564EA8F38E47AE343CE02DDA",
+      "BundleHashBlake2b": "408D008072E8AD60751D224536DA5A45ED41AB5518B142D2F4BE07820362200A",
+      "EmotionScoreThousandths": 847,
+      "PacingScoreThousandths": 463,
+      "BalanceScoreThousandths": 708,
+      "AggregateScoreThousandths": 672
+    },
+    {
+      "VariantIndex": 9,
+      "ChildSeedHashBlake2b": "D77CCFB355402D3DB33D6167A9E64B17D5DC4D43D710695BD43A58C8750739D7",
+      "BundleHashBlake2b": "CDE604FF3211E0E56A9659277C692BA03FE4AEB019993D443BB1D69384DB03ED",
+      "EmotionScoreThousandths": 138,
+      "PacingScoreThousandths": 739,
+      "BalanceScoreThousandths": 933,
+      "AggregateScoreThousandths": 603
+    },
+    {
+      "VariantIndex": 10,
+      "ChildSeedHashBlake2b": "7F98E887C346F0798AD015BF86883293D5D38ADF4DBDDC90D515CB304387CA34",
+      "BundleHashBlake2b": "D97CA427FA111A7DB1E63D115D3DCE42E8BEAA8CB49020697BA4A96F2A67EDB9",
+      "EmotionScoreThousandths": 590,
+      "PacingScoreThousandths": 727,
+      "BalanceScoreThousandths": 670,
+      "AggregateScoreThousandths": 662
+    },
+    {
+      "VariantIndex": 11,
+      "ChildSeedHashBlake2b": "BCB432DB2081B555B808AD01AEEEB5FB9D00D49EAD240BA3C687F0ED9766AB07",
+      "BundleHashBlake2b": "BBD74AAADC3D7C525B99CCBC4C23AE96A08FC9D8D560F32898BC03E422BA53FA",
+      "EmotionScoreThousandths": 790,
+      "PacingScoreThousandths": 268,
+      "BalanceScoreThousandths": 698,
+      "AggregateScoreThousandths": 585
+    },
+    {
+      "VariantIndex": 12,
+      "ChildSeedHashBlake2b": "20F96D68E9A4885E226C06269FB10F82224FF96627301F189240FF651C9815EF",
+      "BundleHashBlake2b": "AB0026F6E91225B3A2B4ABBD47FCD9A79426A84E89626B7691F37B231395AFEA",
+      "EmotionScoreThousandths": 153,
+      "PacingScoreThousandths": 645,
+      "BalanceScoreThousandths": 851,
+      "AggregateScoreThousandths": 549
+    },
+    {
+      "VariantIndex": 13,
+      "ChildSeedHashBlake2b": "22323BEFEB3E3A50151A42B29416DE5982A3B1EE67E2076E2FDC2F06F9FA83AF",
+      "BundleHashBlake2b": "24D938B8E7D00A71D818BB11DEDE2371E6239D1C3CA1B541AA7B3D7B2DEC3FFE",
+      "EmotionScoreThousandths": 699,
+      "PacingScoreThousandths": 910,
+      "BalanceScoreThousandths": 588,
+      "AggregateScoreThousandths": 732
+    },
+    {
+      "VariantIndex": 14,
+      "ChildSeedHashBlake2b": "0A5392C1F806F87A1898F822B2CA32798E78B414BCD70E832D038EC50465A5B1",
+      "BundleHashBlake2b": "9B79080D62A1570E4CFD9BB3246933BEA2FF12F5BEB437EBBD04B85891B5955F",
+      "EmotionScoreThousandths": 963,
+      "PacingScoreThousandths": 206,
+      "BalanceScoreThousandths": 747,
+      "AggregateScoreThousandths": 638
+    },
+    {
+      "VariantIndex": 15,
+      "ChildSeedHashBlake2b": "4D00929CC5513F1B084DA3A15BEDB983DCC2DFC1C1886E48D9BB5A1D8E38757A",
+      "BundleHashBlake2b": "875790E2414BF1B2E995380D6DB4558CBD7ADD8B352BA796BC8E22DBDC2E2713",
+      "EmotionScoreThousandths": 338,
+      "PacingScoreThousandths": 945,
+      "BalanceScoreThousandths": 715,
+      "AggregateScoreThousandths": 666
+    },
+    {
+      "VariantIndex": 16,
+      "ChildSeedHashBlake2b": "8B21F69C1AB0581A3A035DE4580A505BDF0547710DD4AED3117316EBF95644C7",
+      "BundleHashBlake2b": "75B9C5A1180A62C1B8F4B9D06C1FEF8E2D15B1429C000F06179C7C4C6470CF61",
+      "EmotionScoreThousandths": 248,
+      "PacingScoreThousandths": 696,
+      "BalanceScoreThousandths": 690,
+      "AggregateScoreThousandths": 544
+    },
+    {
+      "VariantIndex": 17,
+      "ChildSeedHashBlake2b": "331FB62BA9D196E9502C7F854234B9385DD2DB2DFBF7AF285E5D419A7EA71136",
+      "BundleHashBlake2b": "E31943544FFBDADA603642AEE2A3B7737941E5EF54BF3840B330CB5AA98CE766",
+      "EmotionScoreThousandths": 248,
+      "PacingScoreThousandths": 653,
+      "BalanceScoreThousandths": 820,
+      "AggregateScoreThousandths": 573
+    },
+    {
+      "VariantIndex": 18,
+      "ChildSeedHashBlake2b": "D448F1AB9623AF262B4C004DC4FFB6B920A233C2AC867958BB2EE0B6321AF1C0",
+      "BundleHashBlake2b": "B8B9C9C7EADAE97016E36AD04317323075BD12859D42DF3F30583E0571B0F9A9",
+      "EmotionScoreThousandths": 631,
+      "PacingScoreThousandths": 713,
+      "BalanceScoreThousandths": 666,
+      "AggregateScoreThousandths": 670
+    },
+    {
+      "VariantIndex": 19,
+      "ChildSeedHashBlake2b": "426B7EB846326E0438D3897604122B2CA15E491B1982B7CC24542066B148D7F2",
+      "BundleHashBlake2b": "F5AE07335C9A94950CECF343E224771087CB9DD2D93627693F4B33B86415AF4D",
+      "EmotionScoreThousandths": 60,
+      "PacingScoreThousandths": 440,
+      "BalanceScoreThousandths": 703,
+      "AggregateScoreThousandths": 401
+    }
+  ],
+  "SelectedVariantIndex": 3,
+  "SelectedVariantBundleHashBlake2b": "3280BE7111C5A4CD0138F2D4C4C28AE4C6BC528B9F2DA499DA44C4F13848070F",
+  "SelectedAggregateScoreThousandths": 806,
+  "FrontierMerkleHashBlake2b": "3FAC9489A3FBA2ADCB4826BEC5B3CD116DD37F09FA03E08ACA45A37354E248F8",
+  "ExploredAtUtcIso": "2026-05-12T12:00:00Z",
+  "SelectionHashBlake2b": "AF89078F52C7DD3AD79285DF17D75788AFE3FDB3B5C7079E9A9F1F2766B0ECAE",
+  "SignatureHex": "538"
+}

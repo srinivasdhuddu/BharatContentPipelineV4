@@ -1,0 +1,63 @@
+BNOS POLICY-E4.2: three audience policy packs (kids / devotional / adult).
+
+WHAT
+====
+Adds the audience-aware *policy weighting layer* on top of
+E4.1 engagement primitives. Each PolicyPack is a sealed
+record of six per-axis weights summing to exactly 1.0.
+
+  PolicyPacks.Kids        : motion + reward dominant
+  PolicyPacks.Devotional  : anticipation + rhythm dominant,
+                            cognitive-load heavily penalised
+  PolicyPacks.Adult       : balanced, curiosity weighted
+
+Namespace per pack: rcos.policy.<pack> (kids/devotional/adult).
+
+CONTRAST PROOF
+==============
+Two hand-crafted timelines:
+  * ChaoticActionTimeline : Fight-heavy, intensity swings 0.2-0.99,
+                            frequent intent flips.
+  * CalmDevotionalTimeline: Stand-heavy then Walk, monotonic
+                            rising intensity, single intent
+                            transition, evenly spaced phases.
+
+Tests confirm:
+  PolicyKernel.WeightedScore(Kids,       chaos)  > WeightedScore(Kids,       calm)
+  PolicyKernel.WeightedScore(Devotional, calm)   > WeightedScore(Devotional, chaos)
+
+This is the moat: same six engagement axes, three different
+weighted lenses, three different verdicts on the same content.
+
+POLICY KERNEL
+=============
+* `PolicyKernel.WeightedScore(pack, timeline, seed)`
+  -> scalar in [0,1], normalised so that range
+     [-WCogPenalty .. WMaxPositive] maps to [0..1].
+* `PolicyKernel.GenerateTimeline(pack, beatCount, seed)`
+  -> deterministic candidate BeatTensor[] biased toward
+     the pack's intent distribution.
+
+CHARTER FACTS
+=============
+* Sealed records + primary ctors only.
+* Pure-static. No platform RNG. No timestamps.
+* Same LCG used across walk / camera / engagement kernels.
+* Invariant-culture "R" round-trip canonical JSON.
+* Ns echoed in PolicyPack.Ns.
+
+FILES
+=====
+  src/SharedLibrary/Intelligence/Engagement/V1/PolicyKernel.cs
+  tests/IntegrationTests/Engagement/PolicyKernelTests.cs    (11/11)
+
+CUMULATIVE
+==========
+  Engagement+Policy charter suite:                  22/22 green
+  RCOS charter suite (PAE/PENV/PPERF/PINTERP/E4):   74/74 green
+
+NEXT
+====
+E6 procedural physics (Blender rigid body / cloth) and
+E6.2 F25 Child-Imagination interpreter. Then E7 telemetry
+and Roadmap V4 gate (F1+F4+F18+F25 from same PCDU set).

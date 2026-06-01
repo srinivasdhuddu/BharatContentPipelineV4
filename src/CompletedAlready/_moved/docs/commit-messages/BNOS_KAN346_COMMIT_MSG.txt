@@ -1,0 +1,75 @@
+feat(rcos-l3): KAN-346 — /why surface with browser-side signature verifier
+
+RCOS-L3. The trust-surface of the system: every signed receipt is
+re-verified on the viewer's own machine, with zero network calls back
+to the issuer, in pure browser JavaScript.
+
+WHAT'S REAL
+- src/rcos-client/src/app/why/blake2b.ts — RFC 7693 Blake2b-256,
+  BigInt 64-bit lanes, byte-equal to C#
+  SharedLibrary.Intelligence.VideoLab.Blake2bHash for digestBytes=32.
+- src/rcos-client/src/app/why/canonical-json.ts — System.Text.Json +
+  JavaScriptEncoder.Default byte-equivalent canonical serializer
+  (uppercase \uXXXX, no whitespace, integers strict, HTML-safelist
+  extra escapes for <>&'+`).
+- src/rcos-client/src/app/why/rsa-verify.ts — textbook RSA verify
+  (modPow) + declared-order rebuild for CompilerPerformanceReceipt.
+  Charter triple fixture E=17, N=3233.
+- src/rcos-client/src/app/why/why.surface.ts — standalone, zoneless,
+  signal-based /why surface. Loads from /api/receipts/{jobId} or
+  accepts pasted JSON. Renders recomputed hash, on-record hash,
+  expected/recovered RSA messages, green/red verdict.
+- src/rcos-client/src/app/app.routes.ts — /why route now lazy-loads
+  WhySurface (previously placeholder).
+
+ALGORITHM-EQUIVALENCE PROOF
+- tools/why-verify-smoke/smoke.mjs ports the three modules into one
+  self-contained Node script and runs them against the real KAN-362
+  fixture (samples/kan-362/receipts/scene-001.receipt.json):
+    canonicalJsonLen: 1715
+    receiptHash : A8D4418215BAF21C09576EC2E43D08F375ADF71B54281EFACF585731F337648A
+    recomputed  : A8D4418215BAF21C09576EC2E43D08F375ADF71B54281EFACF585731F337648A
+    hashMatch   : true
+    expectedMsg : 2250
+    recoveredMsg: 2250
+    verified    : true
+  Browser-side verifier byte-matches C# signer.
+
+PER-COMMIT ARTEFACT BAR
+- samples/kan-346/why-snapshot.html — fully self-contained, no-server
+  offline browser-side verifier. Open in any browser; loads the real
+  KAN-362 signed receipt, recomputes Blake2b, verifies RSA, shows
+  verdict. view-source: audits every byte of the algorithm.
+- samples/kan-346/kan-362-receipt.json — byte-equal copy of the
+  signed KAN-362 fixture.
+- samples/kan-346/README.md — reproduce steps + honest scope.
+
+BUILD
+- cd src/rcos-client; npm run build — clean. why-surface lazy chunk
+  10.41 kB raw / 3.78 kB gzip.
+
+REASON-TRACE
+- cinema.rcos.ux.why (surface)
+- cinema.rcos.ux.why.blake2b (hash)
+- cinema.rcos.ux.why.canonical (serializer)
+- cinema.rcos.ux.why.verify (RSA verify)
+- cinema.rcos.ux.why.snapshot (offline artefact)
+
+HONEST SCOPE
+- Charter triple D=2753, E=17, N=3233 is intentionally tiny and
+  non-secret — its job is to prove the verification surface, not be a
+  real PKI. KAN-360 owns the real key swap + external validator
+  handshake.
+- Only cinema.compiler.performance.v1 verified today. Adding the
+  other signed schemas needs a per-record declared-order rebuild
+  function each — one record at a time mirroring the C# signer.
+- Test gate skipped per build-phase rule. Stage-2 Testing Master Epic
+  adds Playwright e2e for the verdict DOM.
+- Jira KAN-346 transitions deferred — Atlassian token expired.
+
+NOT TOUCHED
+- Receipt schemas, signer code, asset providers, BlenderWorker,
+  IndicTtsService, /forge surface — all KAN-346 work is additive.
+
+Tracker: docs/RCOS_JIRA_TRACKER.md row 9 KAN-346 → Done. Totals "9
+done / 17 to do". Next pick row 10 KAN-349 (RCOS-L4 /replay/:id).

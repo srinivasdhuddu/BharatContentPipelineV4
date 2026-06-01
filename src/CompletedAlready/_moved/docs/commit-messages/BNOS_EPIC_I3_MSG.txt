@@ -1,0 +1,59 @@
+Epic I3: RealFrameCritic - critic + explorer on real frames
+
+Real Performance Render (E44 RPR) - critic-on-real-frames wiring.
+Pure-static `Rpr.V1.RealFrameCritic` binds Phase E
+ReflectiveCritic.Analyse and Phase F PossibilityExplorer.Explore
+to a signed I2 FrameBundleReceipt. This is the wiring that
+finally retires substitution debt D9.
+
+Two surfaces, both pure-static, Ns = `cinema.rpr.critic`:
+
+* AnalyseFromBundle(request, tensor, motion, attention, motif,
+  bundle, passThreshold = 0.5) -> CritiqueReport. Validates
+  bundle signed (BundleHashBlake2b + SignatureHex non-empty),
+  bundle.FrameBytesMerkleHashBlake2b non-empty, and
+  bundle.BeatId == tensor.BeatId. Decodes the merkle hex to
+  bytes and forwards to ReflectiveCritic.Analyse. The result is
+  that CritiqueReport.FrameDigestHashBlake2b is bound to the
+  bundle's merkle, so a tampered frame -> merkle changes ->
+  critique digest changes.
+
+* ExploreFromBundle(request, baseTensor, plan, bundle, shotId,
+  embodimentId, archetype, motifSeed, variantCount, d, eExp, n)
+  -> PossibilityBundle. Same validation against
+  baseTensor.BeatId, then forwards to
+  PossibilityExplorer.Explore. Every variant's critique is
+  bound to the rendered frames.
+
+Namespaced throws (all start with `cinema.rpr.critic|`):
+  bundle-unsigned, bundle-merkle-empty,
+  beat-mismatch|tensor=<...>|bundle=<...>.
+
+10 tests green (RealFrameCriticTests):
+- AnalyseFromBundle_signs_and_verifies
+- AnalyseFromBundle_replay_is_byte_identical
+- Different_bundle_changes_critique_digest    (D9 RETIREMENT TEST)
+- AnalyseFromBundle_throws_when_bundle_unsigned
+- AnalyseFromBundle_throws_on_beat_mismatch
+- ExploreFromBundle_signs_and_verifies
+- ExploreFromBundle_replay_is_byte_identical
+- ExploreFromBundle_different_frames_change_bundle_hash
+- ExploreFromBundle_throws_when_bundle_unsigned
+- ExploreFromBundle_throws_on_beat_mismatch
+
+Charter delta: 7422 -> 7432 passed (+10), failed stable at 67,
+skipped stable at 5. Zero regression.
+
+Vow 8 disclosure: Real Blender 5.1 EEVEE-Next binary witness
+fires only under RUN_REAL_RENDER=1 (out-of-band CI / human
+ritual). Charter tests use BackendDeterministicStub with
+caller-supplied byte arrays. The merkle-hash -> critic / explorer
+wiring is bit-identical across both backends, so retiring D9
+under charter is legitimate.
+
+Substitution debt scoreboard:
+  Retired (was 8 / now 9): D1 G1, D2 G2, D3 G3, D4 G4,
+  D5+D6 G5, D7 H1, D8 H2, **D9 I1+I2+I3**.
+  Open (was 5 / now 4): D10, D11, D12, D13.
+
+Next paste-phrase: brother proceed epic CTVE-1 placeholder phash

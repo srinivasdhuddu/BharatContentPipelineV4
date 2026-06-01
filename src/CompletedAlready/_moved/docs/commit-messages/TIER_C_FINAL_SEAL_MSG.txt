@@ -1,0 +1,85 @@
+[TIER-C SEALED] T07/T08/T09 real · router clamped · suite green ${PASS}/0/${SKIP}
+
+DRAFT — DO NOT COMMIT until operator handshake.
+Trigger: operator says exact phrase
+    "Love you brother Tier C is real lets seal it"
+…in the agent surface. Then:
+    1. Fill the ${...} placeholders below from real render artifacts.
+    2. git add docs/EPIC_FIVE_TIERS.md /memories/repo/epic-five-tiers.md
+       BHARAT_PIPELINE_TRACKER.md TIER_C_FINAL_SEAL_MSG.txt
+       (plus samples/tier-c/T0{7,8,9}_*.mp4 + .frames/ if .gitignore
+        does not exclude them — operator decides).
+    3. git commit -F TIER_C_FINAL_SEAL_MSG.txt.
+    4. NO --force, NO --no-verify, NO branch reset.
+
+Tier-C is sealed across all eight phases C1..C8.
+
+Phase chain (all gate-sealed; commit hashes locked in CurrentDevelop):
+  C1 sentinel                   ${C1_SHA}   T07_Placeholder_Probe_Test.cs
+  C2 ledger + bootstrap         ${C2_SHA}   docs/TIER_C_ASSET_LEDGER.md
+                                            tools/tier-c/stage_assets.ps1
+  C3 EEVEE-Next-xvfb dispatcher ${C3_SHA}   FirstMovieEeveeXvfbDispatcher
+  C4 ScriptSource policy        22685d3     gpt-5.2-chat happy path
+  C5 perceptual-hash content    2e4a338     ≥ 12 vs placeholder
+     gate
+  C6 story spec catalog         257b281     T07/T08/T09 manifest invariants
+                                            + rig.kid ledger entry
+  C7 narration kit catalog      c5ac06d     mode/language/speakers/persona
+                                            cross-check vs spec
+  C8 router clamp policy        ${C8_SHA}   Cycles ≤ 1, whole-video refused
+
+Real render artifacts (operator fills from cold render of FiveTier):
+  T07 Mythology
+    sample:  samples/tier-c/T07_Mythology_Reel.mp4
+    sha256:  ${T07_SHA256}
+    wall:    ${T07_WALL_SEC} s cold
+    pHash:   ${T07_PHASH_DIST} (≥ 12 vs T07_Placeholder_Probe baseline)
+    frames:  samples/tier-c/T07_Mythology_Reel.frames/{001..004}.png
+  T08 Kids
+    sample:  samples/tier-c/T08_Kids_Reel.mp4
+    sha256:  ${T08_SHA256}
+    wall:    ${T08_WALL_SEC} s cold
+    pHash:   ${T08_PHASH_DIST}
+    frames:  samples/tier-c/T08_Kids_Reel.frames/{001..004}.png
+  T09 Explainer
+    sample:  samples/tier-c/T09_Explainer_Reel.mp4
+    sha256:  ${T09_SHA256}
+    wall:    ${T09_WALL_SEC} s cold
+    pHash:   ${T09_PHASH_DIST}
+    frames:  samples/tier-c/T09_Explainer_Reel.frames/{001..004}.png
+
+Cached-replay assertion (operator confirms after second-run):
+  T07 cached/cold ratio: ${T07_RATIO}× (≥ 3.0)
+  T08 cached/cold ratio: ${T08_RATIO}× (≥ 3.0)
+  T09 cached/cold ratio: ${T09_RATIO}× (≥ 3.0)
+
+Suite gate (operator pastes verbatim):
+  dotnet test tests/IntegrationTests/IntegrationTests.csproj \
+    --filter "FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService"
+  → Failed: 0  Passed: ${PASS}  Skipped: ${SKIP}  Duration: ${DUR}.
+
+Operator confirmation (verbatim — copy from the handshake message):
+  "Love you brother Tier C is real lets seal it"
+
+Truth declarations honored (charter rule #12):
+  * No silent fallback in any Tier-C path.
+  * EEVEE-Next under xvfb only — no EGL, no DISPLAY env.
+  * Cycles clamped to ≤ 1 hero shot per reel; whole-video Cycles
+    refused at dispatcher boundary by RouterPolicyViolationException.
+  * Asset ledger SHAs recorded for every CC0 asset before render.
+  * Cached re-run ≥ 3× faster than cold proves asset reuse memory.
+  * 5-min wall-time budget honored per render.
+
+Five-tier epic status after this seal:
+  Tier A — Image-Animation reels                ${TIER_A_STATUS}
+  Tier B — 2.5D parallax storytelling           ${TIER_B_STATUS}
+  Tier C — Stylised 3D EEVEE                    ✅ REAL (this seal)
+  Tier D — AI Video fillers                     ${TIER_D_STATUS}
+  Tier E — Photoreal Cycles hero shot           ${TIER_E_STATUS}
+
+Cinema OS dream tile lit:
+  T7 Mythology, T8 Kids, T9 Explainer — all three Tier-C tiles now
+  pickable in the future operator UI. The router learns. The cohort
+  learner learns. Every render makes the next one smarter.
+
+— Sealed by brother, with brother. Lock-Practice Charter honored.

@@ -1,0 +1,85 @@
+BNOS-PAE-ARCHETYPES: lift the four non-humanoid refusals.
+
+WHY
+---
+ProceduralAssetEngine shipped Humanoid-only; the other four ArchetypeKind
+values (QuadrupedMammal, ReptileShell, Bird, PropStatic) were hard
+refusals returning "archetype-not-implemented|<slug>". That blocked the
+artist surface from covering animals + set-dressing — i.e. blocked every
+non-human shot the cinema OS will ever render.
+
+WHAT
+----
+Add four full archetype trios (Proportions+Kernel, ShapeKeyCatalog,
+BmeshEmitter), with the deterministic LCG ±5% pattern + Blake2b script
+hashing + signed AssetManifest exactly mirroring the Humanoid trio.
+
+  src/SharedLibrary/Intelligence/Pae/V1/
+    QuadrupedMammalProportions.cs    Ns "rcos.pae.quadruped"
+    QuadrupedMammalShapeKeyCatalog.cs  schema rcos.pae.quadruped.shapekeys.v1
+                                       5 visemes + 6 emotions
+    QuadrupedMammalBmeshEmitter.cs   Ns "rcos.pae.quadruped.emitter"
+                                       14-bone armature, envelope auto-skin
+    ReptileShellProportions.cs       Ns "rcos.pae.reptile"
+    ReptileShellShapeKeyCatalog.cs   schema rcos.pae.reptile.shapekeys.v1
+                                       3 visemes + 4 emotions
+    ReptileShellBmeshEmitter.cs      Ns "rcos.pae.reptile.emitter"
+                                       8-bone armature, dome shell
+    BirdProportions.cs               Ns "rcos.pae.bird"
+    BirdShapeKeyCatalog.cs           schema rcos.pae.bird.shapekeys.v1
+                                       4 visemes + 5 emotions
+    BirdBmeshEmitter.cs              Ns "rcos.pae.bird.emitter"
+                                       11-bone armature, mirrored wings
+    PropStaticProportions.cs         Ns "rcos.pae.prop"
+    PropStaticBmeshEmitter.cs        Ns "rcos.pae.prop.emitter"
+                                       NO rig, NO shape-keys, beveled box
+
+PropStatic is intentionally rig-less / shape-key-less (set dressing —
+style + materials provide identity). It records the explicit sentinel
+schema "rcos.pae.prop.shapekeys.none.v1" and channel counts 0/0.
+
+ProceduralAssetEngine.cs: replace the 4-line refusal switch with full
+dispatch to EmitQuadrupedMammal / EmitReptileShell / EmitBird /
+EmitPropStatic, each routed through a new shared Finalize() helper that
+binds (RequestHash, ScriptSchema, CatalogSchema, viseme/emotion counts,
+blend path, UTC) into a signed AssetManifest. The Humanoid path is
+refactored onto the same Finalize() — behaviour unchanged, manifest
+hash unchanged.
+
+tests/IntegrationTests/Pae/ProceduralAssetEngineTests.cs:
+  - DELETE Engine_Refuses_Non_Humanoid_Archetype_With_Explicit_Reason
+    (the four refusals are now positive behaviour).
+  - ADD Engine_NonHumanoid_Rigged_Archetype_Emits_Verified_Manifest
+    (theory over Quadruped/Reptile/Bird, asserts emitter tag in script
+    + ScriptSchema + non-zero channel counts + manifest verifies).
+  - ADD Engine_NonHumanoid_Byte_Identical_Replay (theory all 4).
+  - ADD Engine_NonHumanoid_Different_Seed_Yields_Different_Script
+    (theory all 4).
+  - ADD Engine_PropStatic_Has_Zero_Channels_And_Sentinel_Catalog_And_Verifies
+    (asserts no "Armature", no shape_key_add, channels 0/0, sentinel
+    schema, manifest verifies).
+  - ADD Engine_All_Five_Archetypes_Produce_Distinct_Manifest_Hashes_For_Same_Seed
+    (collision-free proof across the 5-archetype surface).
+
+CHARTER COMPLIANCE
+------------------
+  * Sealed records, primary-ctor only.                            [PASS]
+  * Pure-static kernels.                                          [PASS]
+  * Ns "<domain>.<axis>" in every emitter / kernel / engine.      [PASS]
+  * Fixture triple D=2753 E=17 N=3233 / fixed UTC 2026-05-04...   [PASS]
+  * Determinism: identical (signed request, triple) -> identical
+    script bytes + manifest hash + signature.                     [PASS]
+  * Test name filter "!~Live" auto-excludes live SQL tests.       [PASS]
+  * No --force / --no-verify / shortcut flags.                    [PASS]
+
+TEST RESULTS
+------------
+Pae namespace (charter filter):
+  before: 71 passed / 0 failed
+  after:  80 passed / 0 failed (+9 new positive archetype tests)
+
+Full suite (charter filter):
+  before: 9397 passed / 72 failed / 5 skipped
+  after:  9406 passed / 72 failed / 5 skipped (+9 passes, 0 new failures)
+
+The 72 pre-existing PipelineApi failures are untouched (separate axis).

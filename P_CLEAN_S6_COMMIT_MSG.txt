@@ -1,0 +1,94 @@
+P-CLEAN S6: Character-identity bundle moved to Dust behind ICharacterRoster
+
+The legacy mythological character-identity scaffold (KrishnaIdentityRig,
+BhagavadGitaSeed, FirstMovieReferenceFaces) is now quarantined under
+DustForTheCinemaOS/CharacterBranches/. Product code addresses character
+identity through the S5 ICharacterRoster seam exclusively.
+
+Files moved (git mv, history preserved) — 5 files:
+
+  Product source (3 files):
+    src/SharedLibrary/Identity/KrishnaIdentityRig.cs
+      -> DustForTheCinemaOS/CharacterBranches/src/SharedLibrary/Identity/
+    src/SharedLibrary/Narrative/Seeds/BhagavadGitaSeed.cs
+      -> DustForTheCinemaOS/CharacterBranches/src/SharedLibrary/Narrative/Seeds/
+    src/AssetFactoryService/Services/FirstMovie/FirstMovieReferenceFaces.cs
+      -> DustForTheCinemaOS/CharacterBranches/src/AssetFactoryService/Services/FirstMovie/
+
+  Tests (2 files):
+    tests/IntegrationTests/KrishnaIdentity/KrishnaIdentityRigTests.cs
+      -> DustForTheCinemaOS/CharacterBranches/tests/IntegrationTests/KrishnaIdentity/
+    tests/IntegrationTests/FirstMovie/FirstMovieReferenceFacesTests.cs
+      -> DustForTheCinemaOS/CharacterBranches/tests/IntegrationTests/FirstMovie/
+
+Surgical edits to remaining tests (POC fixture references stripped):
+  - tests/IntegrationTests/Narrative/NarrativeSeedsTests.cs
+      Removed: BhagavadGita_BuildsThreeNodesWithSyncPointMiddle,
+               Seeds_ProduceMonotonicallyAdvancingTimelines (BhagavadGita variant)
+      Kept:    FishermanStorm coverage (non-POC seed).
+  - tests/IntegrationTests/Narrative/NarrativeVmTests.cs
+      Removed: Run_BhagavadGitaSeed_BothCharactersTracked,
+               Run_BhagavadGitaSeed_ReachesFullDuration
+      Kept:    FishermanStorm coverage.
+  - tests/IntegrationTests/Narrative/NarrativeSchedulerTests.cs
+      Removed: Schedule_BhagavadGita_ProducesThreeSequentialSlots
+      Kept:    FishermanStorm + determinism coverage.
+  - tests/IntegrationTests/KrishnaRig/StorySceneRigBindingMatrixTests.cs
+      Dropped `using SharedLibrary.Identity;` + removed T07_Identity_Covered
+      test method (it crosschecked POC reference-face roster against POC
+      scene-rig palette; both POC). The remaining tests still cover the
+      StorySceneRigBindingMatrix file which itself migrates in S7.
+
+Surgical edits to product source:
+  - src/AssetFactoryService/Program.cs
+      Removed `Configure<FirstMovieReferenceFacesOptions>(GetSection("FirstMovie:Refs"))`
+      block; the data class no longer lives in src.
+  - src/SharedLibrary/KrishnaRig/StorySceneRigBindingMatrix.cs
+      Dropped unused `using SharedLibrary.Identity;` directive.
+  - src/SharedLibrary/Narrative/Energy/EnergyEngine.cs
+      Scrubbed BhagavadGita reference from XML doc comment.
+  - src/SharedLibrary/Narrative/Agents/DefaultCharacterAgent.cs
+      Scrubbed BhagavadGita reference from XML doc comment.
+
+What product calls now (charter rule 12 — honest verdict):
+  - Nothing in src/ references KrishnaIdentityRig, BhagavadGitaSeed, or
+    FirstMovieReferenceFaces. The new universal seam (ICharacterRoster)
+    is registered in 3 services with a NullCharacterRoster default that
+    returns honest no-data. No service has plugged in a real roster
+    implementation yet — that is S6.x or runtime-data work.
+  - This means: today, any product code path that needs a character
+    identity gets honest empty data. POC adapters (KrishnaIdentityRig
+    style) can be registered AFTER AddBharatRosterSeams() as opt-in
+    Dust adapters — but no such adapter is wired in by default.
+
+What stays in src for S7 (NOT done in this commit):
+  - src/SharedLibrary/KrishnaRig/StorySceneRigBindingMatrix.cs (matrix tangle)
+  - src/SharedLibrary/Narrative/Prompts/StoryPromptTemplateMatrix.cs
+  - src/SharedLibrary/Storyboard/StoryboardShotMatrix.cs
+  - src/SharedLibrary/FirstOutput/* (T01FirstOutputMatrix, AllStoriesFirstOutputMatrix)
+  - src/SharedLibrary/StoryBundle/StoryOutputBundleMatrix.cs
+  - src/SharedLibrary/RenderDispatch/BlenderShotDispatchMatrix.cs
+  - src/SharedLibrary/LegalGate/LegalPublishGateMatrix.cs
+  - src/SharedLibrary/PhaseAcceptance/Live/Phase2RealOutputAttestationRunner.cs
+  - tests/IntegrationTests/KrishnaRig/StorySceneRigBindingMatrixTests.cs (test file follows source)
+
+Verifications:
+  dotnet build BharatContentPipelineV3.slnx --nologo
+    -> 0 Error(s), 210 Warning(s) (down from 220 in S5; POC code gone).
+  dotnet test tests/StackDiscipline/StackDiscipline.csproj --no-build
+      --filter "!~Live&!~E2E&!~LiveService"
+    -> Passed: 2232 / Failed: 0 / Skipped: 0.  ✅ FULL GREEN.
+  dotnet test tests/IntegrationTests/IntegrationTests.csproj --no-build
+      --filter "!~Live&!~E2E&!~LiveService"
+    -> Failed: 124 / Passed: 9110 / Skipped: 7 / Total: 9241.
+       vs S5 baseline (126 / 9151 / 7 / 9284):
+       - 41 tests left the suite (KrishnaIdentityRig + FirstMovieReferenceFaces +
+         the 4 surgically removed BhagavadGita-fixture tests + the
+         T07_Identity_Covered removal — total ~30 + ~6 + 4 + 1 = 41).
+       - 2 failures left the suite (POC asset/lint failures coupled to the
+         moved files); ZERO new product regressions.
+       - All 124 remaining failures are pre-existing tech debt unrelated
+         to P-CLEAN (RealInventoryLintTests, runbook lints, etc.).
+
+Plan: /memories/repo/P_CLEAN_SUBPLAN.md (Wave 3 S6 ✅; next S7)
+Next stage: S7 — T01..T13 matrix tangle migration behind IStoryRegistry.

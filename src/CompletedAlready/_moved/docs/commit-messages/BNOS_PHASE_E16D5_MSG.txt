@@ -1,0 +1,21 @@
+E16.D5 — Story proposal emission [KAN-278][KAN-187]
+
+Surface (`src/SharedLibrary/Intelligence/StoryDiscover/V1/Proposal/`):
+
+* `StoryProposal(Schema, GraphHashBlake2b,
+  PathNodeIds:ImmutableArray<string>, ScoreMicro:long,
+  CounterfactualReason, NeverGatesDeterminism:bool=true,
+  ProposalHashBlake2b, SignatureHex)` schema
+  `cinema.story.discover.proposal.v1`.
+* Pure-static `StoryDiscoveryProposer.Propose(graph, rootNodeId,
+  maxDepth, d, e, n)` Ns `cinema.story.discover.proposal`. Emits one
+  signed proposal per ranked path. Counterfactual format
+  `cinema.story.discover.proposal|score:<s>|path:<n0>>n1...|alt:
+  <best-other-score-or-none>`.
+
+CIL #1: `NeverGatesDeterminism=true` enforced — `Verify` rejects
+false. CIL #3: counterfactual present on every proposal. CIL #2
+graph re-verification delegated through `StoryPathSearch`.
+
+Tests `Phase=Real-StoryDiscover-D5` — 10/10 in 102 ms with charter
+triple. Charter §3 §5 §6 §7 §9 §12 honoured.

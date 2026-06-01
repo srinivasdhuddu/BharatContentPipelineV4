@@ -1,0 +1,161 @@
+BNOS-P1.6 — SEC.5 AuthN/AuthZ + SEC.8 per-tenant rate-limit wired across all
+19 microservices and 74 production controllers. Closes Phase-1 sub-plan item
+P1.6 of docs/PRELAUNCH_HARDENING_PLAN.md.
+
+Reason-trace Ns: cinema.prelaunch.auth.
+
+# Audit (before-state, brutal-honest)
+
+Before this commit the SEC.5 / SEC.8 primitives existed in SharedLibrary
+but had ZERO callers in production:
+
+  • src/ApiGateway/Program.cs                    47 lines, no security wiring
+  • src/*Service/Program.cs (19 services)        no AddBharatServiceAuth,
+                                                 no UseAuthentication call
+  • src/**/Controllers/*Controller.cs (74)       no [Authorize] anywhere
+
+i.e. every microservice was effectively anonymous in production. The
+ServiceTokenIssuer, ServiceAuthHandler middleware and BharatAuthHeaders
+constants were all dead code paths.
+
+# Work delivered
+
+NEW
+  src/SharedLibrary/Security/ServiceAuth/
+    ServiceAuthSchemeOptions.cs           AuthenticationSchemeOptions wrapper
+    ServiceAuthSchemeHandler.cs           Real AuthenticationHandler<>
+    AddBharatServiceAuthExtensions.cs     One-call DI surface (strict-prod /
+                                          lenient-dev pattern, throws
+                                          cinema.prelaunch.auth|prod|
+                                          SIGNING_KEY-required outside Dev)
+  tools/add-authorize.ps1                 Mechanical sweep helper
+  tools/add-authorize-using.ps1           Companion using-directive helper
+
+MODIFIED — composition roots (20 files)
+  src/ApiGateway/Program.cs                          Wires AddBharatGatewayAuth +
+                                                     AddBharatRateLimiting +
+                                                     UseAuthentication +
+                                                     UseAuthorization +
+                                                     UseBharatDownstreamHeaders +
+                                                     UseRateLimiter; /health
+                                                     remains .AllowAnonymous().
+  src/ApiGateway/RateLimiting.cs                     Adds public const string
+                                                     TenantPolicy = "tenant"
+                                                     + per-tenant sliding-window
+                                                     partition keyed on
+                                                     BharatAuthHeaders.Tenant
+                                                     (300 req/min default via
+                                                     BHARAT_RATELIMIT__
+                                                     TENANT_PER_MINUTE).
+  src/ApiGateway/Auth/BharatAuth.cs                  Reads tenantId from JWT
+                                                     "tid" or "tenant_id"
+                                                     claim and stamps
+                                                     X-Bharat-Tenant header
+                                                     for downstream.
+  src/SharedLibrary/Security/Roles.cs                Adds BharatAuthHeaders.
+                                                     Tenant = "X-Bharat-Tenant".
+  src/SharedLibrary/Security/ServiceAuth/
+    ServiceAuthHandler.cs                            [Obsolete] — superseded
+                                                     by SchemeHandler.
+    ServiceTokenIssuer.cs                            Adds optional tenantId
+                                                     parameter, emits "tid"
+                                                     claim when non-empty.
+  src/<19 services>/Program.cs                       Each adds:
+                                                       • using SharedLibrary.
+                                                         Security.ServiceAuth;
+                                                       • AddBharatServiceAuth(
+                                                         Configuration,
+                                                         Environment);
+                                                       • UseAuthentication();
+                                                         UseAuthorization();
+                                                       • MapHealthChecks(
+                                                         "/health")
+                                                         .AllowAnonymous();
+  src/SceneIntelligenceService/Program.cs            Adds
+                                                     SceneIntelligenceService.
+                                                     TestEntryPointMarker
+                                                     (sealed marker class for
+                                                     WebApplicationFactory<T>
+                                                     in AuthBehaviorTests).
+  src/MotionDirectorService/Program.cs               Adds public partial class
+                                                     Program for testability.
+
+MODIFIED — production controllers (74 files)
+  src/**/Controllers/*Controller.cs                  Inserts
+                                                       using Microsoft.
+                                                         AspNetCore.
+                                                         Authorization;
+                                                     and [Authorize] attribute
+                                                     immediately above the
+                                                     existing [ApiController]
+                                                     attribute. No per-route
+                                                     role taxonomy applied
+                                                     (see HONEST DEFERRAL).
+
+NEW TESTS — 12 cases (slice 12/0/0)
+  tests/IntegrationTests/Security/AuthLintTests.cs (6 cases)
+    • Every_Controller_Has_Authorize_Or_AllowAnonymous (asserts 74/74)
+    • Every_Service_Calls_AddBharatServiceAuth
+    • UseAuthentication_Precedes_UseAuthorization
+    • Gateway_Wires_All_Six_Calls (AddBharatGatewayAuth + AddBharatRateLimiting
+      + UseAuthentication + UseAuthorization + UseBharatDownstreamHeaders +
+      UseRateLimiter)
+    • BharatAuthHeaders_Tenant_Is_Wired (constant + value)
+    • Rate_Limit_Policy_And_Prod_Key_Surface_Are_Present (TenantPolicy +
+      non-Dev SIGNING_KEY-required throw + FallbackPolicy + Ns sanity)
+
+  tests/IntegrationTests/Security/AuthBehaviorTests.cs (6 cases) —
+  WebApplicationFactory<SceneIntelligenceService.TestEntryPointMarker>
+    • Prod_NoToken_Returns_401
+    • Prod_InvalidToken_Returns_401
+    • Prod_Health_Is_Anonymous (200, anonymous)
+    • Prod_ValidToken_Passes_Auth (response is NOT 401)
+    • Dev_NoToken_Is_Lenient (no fallback policy in Development)
+    • Prod_Missing_SigningKey_Throws_On_Startup (cinema.prelaunch.auth|prod|
+      SIGNING_KEY-required)
+
+CORRECTION FROM AUDIT (caught during slice run)
+  src/SharedLibrary/Security/ServiceAuth/AddBharatServiceAuthExtensions.cs
+    Configuration key lookups changed from
+        configuration["BHARAT_SERVICEAUTH__SIGNING_KEY"]
+    to
+        configuration["BHARAT_SERVICEAUTH:SIGNING_KEY"]
+  Mirrors EnvKeyProvider (P1.5). Docker compose continues to set env vars
+  with __ which the standard .NET env-var provider rewrites to ":" before
+  exposing them through IConfiguration. With the old lookup form the
+  string was never read.
+
+# Honest deferral (locked sub-item P1.6.1)
+
+  Per-controller role taxonomy (e.g. [Authorize(Roles = BharatRoles.Editor)]
+  on write endpoints, Reviewer on read, etc.) is INTENTIONALLY out of scope
+  here. Today every controller carries the bare [Authorize] attribute which
+  enforces authentication but not authorization-by-role. A follow-up
+  sub-item P1.6.1 will catalogue each of the 74 controllers, assign a
+  least-privilege role from BharatRoles, and add a dedicated lint test that
+  asserts every controller carries a role-aware policy. Done this way the
+  current commit ships the default-secure pipeline (FallbackPolicy =
+  RequireAuthenticatedUser in non-Dev) without risking a churn-heavy
+  taxonomy review on the hardening critical path.
+
+# Gates
+
+  Slice (Security only):   34/0/0
+       12 new P1.6 + 22 P1.5 carry, all green
+  Charter (Vow-11 filter): 7810/43/5  (was 7798/43/5 at P1.5 ACK)
+       +12 passes vs P1.5 baseline, 0 new regressions, 43 pre-existing
+       failures unchanged (ADR/runbook/artefact lint suites — same set as
+       P1.1..P1.5 ACK report).
+
+# Charter discipline reminders
+
+  • No --force, no --no-verify, no shortcut flags.
+  • Audit-before-draft (Rule 13): completed for P1.6.
+  • Vow-8 gap check: confirmed no new failure classes vs baseline.
+  • Reason-trace Ns echoed in every error string
+    (cinema.prelaunch.auth|...|...).
+  • All env-var reads use IConfiguration (colon form) — no direct
+    Environment.GetEnvironmentVariable calls in production code.
+
+Trigger to ACK (verbatim only, do not paraphrase):
+  brother lock p1.6 auth done

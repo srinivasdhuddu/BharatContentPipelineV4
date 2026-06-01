@@ -1,0 +1,38 @@
+E2.B5 — Tier-B shot assembler (KAN-236, parent KAN-176)
+
+Signed Tier-B shot receipt chaining depth + multi-plane camera +
+voice + music composition. Mirrors Tier-A shot receipt at the
+Tier-B layer and adds a depth↔camera chain-mismatch refusal.
+
+Files under src/SharedLibrary/Intelligence/Tiers/B/V1/Shot/
+- TierBShotReceipt.cs sealed record
+  (Schema, ShotId, DepthReceiptHashBlake2b,
+   CameraReceiptHashBlake2b, VoiceReceiptHashBlake2b,
+   MusicCompositionReceiptHashBlake2b,
+   ReceiptHashBlake2b, SignatureHex).
+  SchemaTag `cinema.tier.b.real.shot.receipt.v1`.
+- TierBShotReceiptSigner.cs Ns `cinema.tier.b.real.shot.sign`.
+  Assemble refusals (Ns-stamped):
+    depth-unsigned, camera-unsigned, voice-unsigned,
+    music-unsigned, depth-camera-mismatch.
+
+Tests (Trait Real-B5): 8/8 passed (216 ms)
+1. Assemble + Sign + Verify round-trip; echoes all four upstream
+   hashes + schema.
+2. Refuses unsigned depth.
+3. Refuses unsigned camera.
+4. Refuses unsigned voice.
+5. Refuses unsigned music composition.
+6. Refuses depth-camera-mismatch (camera receipt that chains to a
+   different depth receipt).
+7. Different ShotId → different receipt hash + signature.
+8. Tampered upstream camera hash after sign → Verify false.
+
+Honest scope
+- Signed-receipt composition only. Real 2.5D frame rendering /
+  parallax shader remains operator-boundary, beyond Tier-B.
+- B6 will close E2 with D6.real Tier-B reseal end-to-end.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.
+
+[KAN-175] [KAN-176] [KAN-236]

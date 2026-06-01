@@ -1,0 +1,23 @@
+E3.C6 — D6.real Tier-C reseal [KAN-243][KAN-177]
+
+Tests (tests/IntegrationTests/Tiers/C/):
+- D6TierCResealTests.cs Trait("Phase","Real-C6") 9/9 in 295 ms.
+  1. Full chain verifies end-to-end
+     (Scene, Rig, every Frame, Voice, Music, Shot).
+  2. Frame cache roundtrip for frame 0.
+  3. Determinism (same inputs → same shot hash + signature
+     + frames merkle).
+  4. Divergence on scene seed (also diverges frames merkle).
+  5. Divergence on rig camera (FOV).
+  6. Divergence on voice transcript.
+  7. Divergence on music motif.
+  8. Tampered Rig receipt breaks Shot assembly with rig-unsigned.
+  9. Tampered Scene request breaks Shot assembly with
+     scene-request-unsigned.
+
+Closes E3 / KAN-177. Tier-C real (scene → rig → frames →
+voice → music → shot) sealed for fixture renderer. Live
+Blender EEVEE rendering remains deferred behind
+RUN_TIER_C_REAL_LIVE=1.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

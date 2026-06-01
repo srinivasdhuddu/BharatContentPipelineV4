@@ -1,0 +1,87 @@
+﻿BharatContentPipelineV3.1 — Cognitive Cinematic Engine
+EXECUTION CHECKLIST (locked 2026-04-22)
+
+Spec: docs/CINEMATIC_FRAMEWORK_V3.1.md
+Branch: ReleaseV1.0
+Guarantee: Slideshow path (VideoService/Shotstack) stays byte-identical through every slice.
+
+═══════════════════════════════════════════════════════════════════════════════
+CLOSED — Cinematic dispatch — RenderIR builder                         [DONE]
+═══════════════════════════════════════════════════════════════════════════════
+Superseded by `CinematicRenderIRBuilder` (M1.3) + §H-6 Character Asset Binder
+(ADR-0014, 2026-05-03). VideoStageExecutor.TryCinematicDispatchAsync now reads
+the active job + scene images, the IR builder assembles the RenderIR, and the
+`assetIds: null` hardcode is replaced by `CharacterAssetBinder.Bind(jobId,
+job.CharacterReferences)` which derives a deterministic Guid per
+`(jobId, characterId)` tuple via SHA1 truncation. A future `CharacterService`
+will mint asset rows by calling `CharacterAssetBinder.DeriveAssetId(...)` so
+the binding contract is forward-compatible — no audit-trail backfill needed
+when the registry lands.
+
+Original deferred-track notes preserved below for archeology:
+  [x] RenderIRBuilder service                    → CinematicRenderIRBuilder
+  [x] Replace CINEMATIC_NOT_WIRED fallback        → done at M1.3
+  [x] Bind characters as assetIds                 → §H-6 / ADR-0014
+
+═══════════════════════════════════════════════════════════════════════════════
+SLICE 1 — Foundations (SharedLibrary)                                  [ACTIVE]
+═══════════════════════════════════════════════════════════════════════════════
+  [x] Add RenderMode [Flags] enum (Slideshow=0, Cinematic2_5D=1, WorldSim=2, CharacterAnimated=4)
+  [x] Extend PipelineStage enum with SceneIntelligence=10, AssetFactory=11, Timeline=12, Render=13
+      (existing Script/Translation/Voice/Video/Review/Upload IDs preserved)
+  [x] Add world-model enums: MovementIntensity, WeatherState, TimeOfDay, EmotionTag, TransitionHint
+  [x] Add WorldState record + all layer records (script, reasoning, continuity, style, plan,
+      assets, timeline, renderIR, provenance)
+  [x] CreateJobRequest.RenderModes (default Slideshow)
+  [x] IWorldStateStore interface + FileSystemWorldStateStore impl (canonical JSON, SHA256 hash)
+  [x] Tests: round-trip, version monotonicity, hash determinism, canonicalization
+
+SLICE 2 — Orchestrator event store + RenderMode routing
+  [x] JobEventStore table (append-only) + IJobEventStore
+  [x] PipelineJob.RenderModes persisted
+  [x] Reducer wired for slideshow path ONLY (unchanged behavior, added plumbing)
+  [x] Regression: existing PipelineFullTest green
+
+SLICE 3 — StyleService :5013
+  [x] Seed StyleProfile presets (warm_rural_cartoon_flat, noir_urban_ink, ...)
+  [x] POST /resolve {niche,language,audience,mood} -> StyleProfile
+  [x] POST /score {assetPath|url, profile} -> styleMatch in [0,1] (heuristic v1: palette+tag)
+  [x] /health
+
+SLICE 4 — SceneIntelligenceService :5009
+  [x] Reasoning module (LLM JSON schema + VerbProfile ontology)
+  [x] Continuity module (scene graph, residue propagation)
+  [x] Plan module (DependencyGraph, PlanDiff reuse/regenerate/missing, estimatedCostUsd)
+  [x] Neural Storyboard Cache (embed WorldState; >=0.92 fork)
+  [x] /health, own schema 'intel'
+
+SLICE 5 — AssetFactoryService :5010
+  [x] Generators (image/video/audio/sprite) behind IAssetGenerator
+  [x] NativityGuard middleware (CLIP-match threshold, auto-retry)
+  [x] StyleMatch call-out to StyleService
+  [x] Generative Asset Mesh (base + deltas)
+  [x] Ranking (fixed weights v1) + feedback hook for bandit
+  [ ] /health, own schema 'factory'
+
+SLICE 6 — TimelineService :5011
+  [x] Beat-sync compiler (phoneme timings from VoiceService)
+  [x] CameraPolicy(emotion,intensity) -> keyframes
+  [x] Director Agent (suggestion feed, DirectorEdit event)
+  [x] Emits RenderIR JSON
+
+SLICE 7 — CinematicRenderService :5012
+  [x] FFmpeg backend consuming RenderIR
+  [x] Cinematic2_5D layered composition (parallax + Ken Burns)
+  [x] /render, /preview-frame, /status/{id}
+  [x] performanceScore feedback to AssetFactory ranking
+
+SLICE 8 — WorldSim + CharacterAnimated + UI + WebGPU preview
+  [x] WorldSim weather/particle overlays
+  [x] CharacterAnimated sprite + 6-viseme lip-sync lane
+  [x] WebGPU browser preview consuming RenderIR
+  [x] UI: ModePicker, StylePicker, AssetGraph (dagre-d3), Timeline (wavesurfer+SVG),
+      WorldState diff drawer, Director Agent panel
+  [x] LinUCB bandit live, ranking weights adjust per (niche,language,mood)
+
+═══════════════════════════════════════════════════════════════════════════════
+END

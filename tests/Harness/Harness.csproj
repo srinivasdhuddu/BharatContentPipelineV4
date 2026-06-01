@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!--
+      ADR-0007 sanctioned exception: this is the ONE project that references every
+      microservice (the kill-drill independence rule applies to src/*/*.csproj only).
+      Do not add another such project.
+    -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk"             Version="17.11.0" />
+    <PackageReference Include="xunit"                              Version="2.9.0" />
+    <PackageReference Include="xunit.runner.visualstudio"          Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="FluentAssertions"                   Version="6.12.0" />
+    <PackageReference Include="Bogus"                              Version="35.6.1" />
+    <PackageReference Include="Testcontainers"                     Version="4.0.0" />
+    <PackageReference Include="Testcontainers.MsSql"               Version="4.0.0" />
+    <PackageReference Include="Testcontainers.RabbitMq"            Version="4.0.0" />
+    <PackageReference Include="Testcontainers.Redis"               Version="4.0.0" />
+    <PackageReference Include="WireMock.Net"                       Version="1.5.62" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing"   Version="10.0.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="FluentAssertions" />
+  </ItemGroup>
+
+  <!--
+    ADR-0007: this is the SOLE project that takes a <ProjectReference> on every microservice.
+    MicroserviceIndependenceTests scans src/*/*.csproj only, so this exemption is mechanical, not
+    a comment-honoured one.  Update in lockstep with new services (AI.0, VL.0).
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SharedLibrary\SharedLibrary.csproj" />
+    <ProjectReference Include="..\..\src\ApiGateway\ApiGateway.csproj" />
+    <ProjectReference Include="..\..\src\AssetFactoryService\AssetFactoryService.csproj" />
+    <ProjectReference Include="..\..\src\BgmService\BgmService.csproj" />
+    <ProjectReference Include="..\..\src\CinematicRenderService\CinematicRenderService.csproj" />
+    <ProjectReference Include="..\..\src\ContentService\ContentService.csproj" />
+    <ProjectReference Include="..\..\src\LabService\LabService.csproj" />
+    <ProjectReference Include="..\..\src\OrchestratorService\OrchestratorService.csproj" />
+    <ProjectReference Include="..\..\src\SceneIntelligenceService\SceneIntelligenceService.csproj" />
+    <ProjectReference Include="..\..\src\ScriptService\ScriptService.csproj" />
+    <ProjectReference Include="..\..\src\StyleService\StyleService.csproj" />
+    <ProjectReference Include="..\..\src\TimelineService\TimelineService.csproj" />
+    <ProjectReference Include="..\..\src\TranslationService\TranslationService.csproj" />
+    <ProjectReference Include="..\..\src\VoiceService\VoiceService.csproj" />
+    <ProjectReference Include="..\..\src\YouTubeService\YouTubeService.csproj" />
+  </ItemGroup>
+
+</Project>

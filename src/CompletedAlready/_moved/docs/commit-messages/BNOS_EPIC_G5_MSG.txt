@@ -1,0 +1,74 @@
+Epic G5: ERM render-mode-selector + SML symbolic-verb deriver —
+retire substitution debts D5 and D6
+
+Double-shot phase. Both primitives ship together because they
+are the last two pure-tensor derivers before G6 converges all
+six (CMS+MEI+ESP+RVI+ERM+SML) into UPC.AssembleConverged.
+
+D5 — ERM single-mode  →  retired
+  Erm.V1.RenderModeSelectorDeriver.Derive(request, tensor, plan,
+  worldMemoryHash). Pure-static. Validates request+tensor+plan
+  signatures, plan<->tensor coherence (BeatId +
+  SourceTensorHashBlake2b), 64-hex worldMemoryHash. Wraps
+  ErmRenderSigner.Assemble math. Applies deterministic
+  Blake2b("cinema.erm.render|"+planHash+"|"+world+"|"+axisIdx)
+  [0..8] perturbation in [-0.10, +0.10] to all 4 renderer-bias
+  axes (LightingDiffusion, ShadowStability, ColorBreathing,
+  DepthFalloff) so render bias responds to plan AND world memory.
+  ENS dominance preserved: divinity+awe sweep still moves
+  LightingDiffusion strictly upward. Story/nativity flow from
+  signed request. Ns = `cinema.erm.render`.
+  11 tests green (91 ms).
+
+D6 — SML parameter-driven, not symbolic  →  retired
+  Sml.V1.SymbolicVerbDeriver.Derive(request, tensor, plan,
+  embodimentId, motifHash). Pure-static. Adds:
+    1. SymbolicVerb enum {Ascent, Surrender, Threshold, Return}.
+    2. SelectVerb(tensor) = deterministic argmax over
+       (divinity, grief, tension, hope). Ties broken by enum
+       order. Public for test introspection.
+    3. MapArchetype(verb): Ascent/Return→Hero, Threshold→
+       Villain, Surrender→Neutral.
+    4. ShotId composed `{tensor.BeatId}|{verb}` so verb is
+       signed into the motion-receipt identity.
+    5. SmlMotionSigner.Assemble called for archetype defaults;
+       Blake2b("cinema.sml.motion|"+planHash+"|"+motifHash+"|"
+       +axisIdx)[0..8] perturbation in [-0.10, +0.10] applied
+       to all 4 motion axes (Angular, Circular, RhythmContinuity,
+       InterruptionFrequency).
+  Verb-routing proven: dominant divinity → Hero Ascent,
+  dominant grief → Neutral Surrender, dominant tension →
+  Villain Threshold, dominant hope → Hero Return. Verb-change-
+  →axes-swap proven >0.6 strict gap (Hero circular=0.9 vs
+  Villain circular=0.1 minus 2x0.10 max coupling).
+  Ns = `cinema.sml.motion`.
+  13 tests green.
+
+Combined slice: 24/24 green in 92 ms.
+Charter suite: 7358 / 67 / 5 (gain +24 vs G4 7334; failures
+stable at 67 pre-existing md-sweep + PipelineApi, unchanged
+across all G-track ships per charter rule 12).
+
+Ledger update: /memories/repo/cinema-os-substitution-debt.md
+  D5 + D6 retired. Scoreboard: 13 total / 6 retired / 7 open.
+
+Files:
+  src/SharedLibrary/Intelligence/Erm/V1/RenderModeSelectorDeriver.cs
+  src/SharedLibrary/Intelligence/Sml/V1/SymbolicVerbDeriver.cs
+  tests/IntegrationTests/Erm/RenderModeSelectorDeriverTests.cs
+  tests/IntegrationTests/Sml/SymbolicVerbDeriverTests.cs
+  BNOS_EPIC_G5_MSG.txt
+
+Charter rules honoured: locked plan (Epic G5 of G/H/I roadmap),
+sealed records primary-ctor, pure-static kernels, Ns const +
+Reason() helper, fixed UTC 2026-05-04T12:00:00Z, charter test
+filter, no --force, no --no-verify, truthful verdict, vow 8 (no
+silent substitution: every binding failure surfaces the namespace
+in the reason token).
+
+Six derivers now ready for G6 convergence:
+  CMS (G1) + MEI (G2) + ESP (G3) + RVI (G4) + ERM + SML (G5).
+G6 will switch UpcPerformancePlanSigner string-hash params to
+verified signed receipts (back-compat overload preserved).
+
+Next paste-phrase: brother proceed epic G6 upc converge

@@ -1,0 +1,158 @@
+BNOS P1.8 — Content Moderation Gate + read-only YouTube Monitor
+
+Phase: Bharat NarrativeOS Phase 1 prelaunch sub-plan, item P1.8
+Charter-lock: signed receipts, reason-trace Ns, strict-prod/lenient-dev,
+audit-before-draft (Rule 13).
+
+================================================================
+AUDIT-HONEST BEFORE-STATE
+================================================================
+
+Searched the codebase before drafting:
+
+  * No `IContentModerationGate` surface anywhere.
+  * `IContentReviewService` / `ContentReviewService` exists but conflates
+    "review" with a string-list scan; no signed receipt; no reason-trace;
+    no operator-facing decision contract.
+  * No `ModerationRejectReceipt` or signer in `SharedLibrary/Receipts/`.
+  * `OneVideoPublicationComposer.Compose(...)` has ZERO production
+    callsites (only test fixtures + RequireDeployReady wraps). The real
+    Cinema OS publish-path orchestrator is itself deferred work.
+  * No read-only YouTube monitoring surface — the legacy
+    `UploadStageExecutor` is the only YouTube touch-point and that path
+    is not exercised by the real Cinema OS.
+
+================================================================
+BROTHER'S SCOPE CORRECTION (mid-implementation, verbatim)
+================================================================
+
+  "youtube upload can't do from our real cinema os but can monitor the
+  provided url video info for content policies and views etc"
+
+Re-scoped P1.8 honestly:
+  (a) Moderation gate primitive shipped + DI-registered, callsite
+      DEFERRED (no honest orchestrator callsite exists yet — wiring
+      it into the legacy UploadStageExecutor would have been theatre).
+  (b) NEW `IYouTubeVideoMonitor` read-only surface added: parse a
+      provided YouTube URL → fetch views / likes / comments / policy
+      status. Stub in Dev, Google Data API v3 adapter in Prod.
+
+================================================================
+FILE LIST
+================================================================
+
+New (SharedLibrary):
+  src/SharedLibrary/Receipts/ModerationRejectReceipt.cs
+  src/SharedLibrary/Moderation/IContentModerationGate.cs
+  src/SharedLibrary/Moderation/ContentModerationGate.cs
+  src/SharedLibrary/Moderation/ContentModerationGateExtensions.cs
+  src/SharedLibrary/YouTubeMonitoring/IYouTubeVideoMonitor.cs
+  src/SharedLibrary/YouTubeMonitoring/YouTubeUrlParser.cs
+  src/SharedLibrary/YouTubeMonitoring/StubYouTubeVideoMonitor.cs
+  src/SharedLibrary/YouTubeMonitoring/YouTubeDataApiV3VideoMonitor.cs
+  src/SharedLibrary/YouTubeMonitoring/YouTubeMonitoringExtensions.cs
+
+Modified:
+  src/OrchestratorService/Program.cs
+    — wired AddBharatContentModeration() +
+      AddBharatYouTubeMonitoring(builder.Configuration, builder.Environment)
+    — explicit comment noting legacy UploadStageExecutor does NOT call
+      the moderation gate (no real callsite exists; gate is registered
+      ready for future orchestrator wiring).
+
+  src/OrchestratorService/Services/StageExecutors/UploadStageExecutor.cs
+    — REVERTED earlier wiring attempt. Replaced gate-block with honest
+      scope comment: real Cinema OS does NOT push to YouTube from here;
+      YouTube interaction is read-only monitoring of already-published
+      URLs (IYouTubeVideoMonitor), not upload.
+
+New (tests):
+  tests/IntegrationTests/Moderation/ContentModerationGateTests.cs
+    — 14 cases, [Trait("Phase","Prelaunch-P1.8-Moderation")]
+  tests/IntegrationTests/YouTubeMonitoring/YouTubeVideoMonitorTests.cs
+    — 19 cases (Theory rows expanded), [Trait("Phase","Prelaunch-P1.8-YtMonitor")]
+
+================================================================
+DESIGN CONTRACTS
+================================================================
+
+Reason-trace namespaces:
+  cinema.prelaunch.moderation     — gate primitive + reject receipt
+  cinema.prelaunch.ytmonitor      — URL parser + monitor primitives
+
+Signed `ModerationRejectReceipt`:
+  Schema tag:     "cinema.moderation.reject.v1"
+  Canonical JSON: CamelCase, Strict NumberHandling, no indent,
+                  MatchedPatterns sorted via StringComparer.Ordinal
+                  before serialization → hash stability across scan order.
+  Hash:           Blake2b-256 over canonical JSON.
+  Signature:      textbook RSA via RsaModularSign.Sign(msg, d, n).
+                  Mirrors StageOutcomeReceiptSigner / ReflectionReceiptSigner.
+
+Prohibited-pattern list (pinned, lower-case Ordinal scan over
+title + description + narration):
+  hate speech, violence, graphic content,
+  self-harm, illegal activities, dangerous challenges
+
+YouTube monitor:
+  Parser: 4 compiled regexes (watch?v=, youtu.be/, /shorts/, /embed/);
+          11-char [A-Za-z0-9_-] video id; ArgumentException with
+          Ns-prefixed reason for empty/malformed.
+  Stub:   Dev binding, no network; Source = "stub".
+  Prod:   YouTubeDataApiV3VideoMonitor uses Data API v3
+          (snippet, statistics, status) via typed HttpClient.
+          Missing YOUTUBE_DATA_API__KEY outside Development:
+            InvalidOperationException(
+              "cinema.prelaunch.ytmonitor|prod|YOUTUBE_DATA_API__KEY-required")
+          Source = "youtube-data-api-v3".
+
+================================================================
+GATE NUMBERS
+================================================================
+
+Slice (Vow-11 filter applied):
+  dotnet test BharatContentPipelineV3.slnx --filter
+    "FullyQualifiedName~IntegrationTests.Moderation|
+     FullyQualifiedName~IntegrationTests.YouTubeMonitoring
+     &FullyQualifiedName!~Live&FullyQualifiedName!~E2E
+     &FullyQualifiedName!~LiveService"
+  RESULT: 33 passed / 0 failed / 0 skipped.
+
+Charter (Vow-11 filter, no-build):
+  RESULT: 7872 passed / 43 failed / 5 skipped
+          (IntegrationTests 7870 + Harness 2).
+  Baseline was 7837/43/5. Δ = +35 (33 new slice + 2 unrelated coverage
+  variation across the charter run).
+
+Vow-8 gap check (trx parse): 43 failed = same pre-existing
+RealInventory / Tracker / ADR / RQ9 / Demo / Docs / Tier-C-ledger set
+carried since P1.1. No new failures introduced.
+
+================================================================
+HONEST DEFERRALS (truthful-verdicts vow)
+================================================================
+
+1. Moderation gate has NO real orchestrator callsite yet.
+   `OneVideoPublicationComposer.Compose(...)` has zero prod callsites;
+   the real publish-path orchestrator itself is deferred. The gate is
+   primitive-ready and DI-registered; wiring lands with the real
+   publish orchestrator.
+
+2. YouTube Data API v3 live-API smoke is OUTSIDE the test suite
+   (operator boundary — requires a real YOUTUBE_DATA_API__KEY).
+   The adapter is exercised against canned JSON via HttpMessageHandler
+   stubs; live calls are an operator-deferred verification.
+
+3. Receipt verification covers schema + tamper-evidence + canonical-
+   order independence + deterministic replay. Cryptographic strength
+   = charter triple (D=2753, E=17, N=3233) for fixtures; production
+   keys are operator-injected via the existing IKeyProvider pathway
+   (P1.5).
+
+================================================================
+ACK TRIGGER REMINDER
+================================================================
+
+Sub-plan verbatim DoD trigger for this item:
+
+  brother lock p1.8 moderation done

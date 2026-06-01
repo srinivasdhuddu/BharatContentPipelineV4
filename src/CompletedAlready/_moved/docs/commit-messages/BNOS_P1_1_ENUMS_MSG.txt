@@ -1,0 +1,72 @@
+P1.1 — Type the 4 missing enums + parse round-trip
+
+Honest gap on entry: all 4 enums already existed as proper typed
+enums (StoryCategory T1..T13, NativityLane N01..N17, OutputFormat
+F0..F30, PerformanceContractTag {Slideshow, RealPerformance}) plus
+bonus DimensionalStyle D1..D8. The honest gap vs P1.1 DoD was
+missing parse/tryparse surface + zero dedicated tests for
+PerformanceContractTag.
+
+What this commit ships (additive only, no breaking changes):
+
+Surface (5 enum Extensions classes):
+  StoryCategoryExtensions
+  NativityLaneExtensions
+  OutputFormatExtensions
+  DimensionalStyleExtensions
+  PerformanceContractTagExtensions  (NEW class - did not exist)
+each gain:
+  - static bool TryParse(string? tag, out X result)
+      returns false on null/empty/unknown; never throws.
+  - static X Parse(string tag)
+      throws InvalidOperationException with Ns|parse|unknown-tag:<tag>.
+PerformanceContractTagExtensions adds Ns ("cinema.dial.contract"),
+ExpectedCount=2, Tag() ("slideshow" | "real-performance"),
+TryParse, Parse - all NEW.
+
+Tests (5 dedicated files, charter-safe):
+  StoryCategoryTests           5 [Fact]  (was 2)
+  NativityLaneTests            5 [Fact]  (was 2)
+  OutputFormatTests            7 [Fact]  (was 4)
+  DimensionalStyleTests        5 [Fact]  (was 2)
+  PerformanceContractTagTests  6 [Fact]  (NEW file - was 0)
+Total dedicated enum substrate tests: 28 (was 10).
+
+Coverage per enum:
+  exhaustive count pin
+  tag stability / matrix-verbatim slugs
+  parse round-trip across every member
+  TryParse rejects null / empty / unknown
+  Parse throws with Ns|parse|unknown-tag:<tag> reason trace
+  invalid-cast Tag() throws (PerformanceContractTag, DimensionalStyle)
+
+Charter trajectory:
+  before: 7715 passed / 43 failed / 5 skipped
+  after:  7733 passed / 43 failed / 5 skipped
+  delta:  +18 passed, zero new regressions, zero new flakes.
+
+DoD vs sub-plan:
+  >= 12 tests (axis pin, exhaustive enumeration, parse round-trip,
+  reject unknown) - MET (28 dedicated, all four categories).
+
+Repo memory updated:
+  /memories/repo/PHASE_1_SUBPLAN.md
+  - P1.1 status: DONE - pending brother ACK.
+  - Pointer: awaiting trigger "brother lock p1.1 enums done".
+
+Vow 8 honesty note: 08_HONEST_STATE.md line ~55 claimed these
+enums were "NOT TYPED" - that was stale (they were added later).
+Audit re-pinned today; the enums are real, the parse surface is
+new, the tests now meet DoD.
+
+Files:
+  src/SharedLibrary/Intelligence/Cinema/V1/StoryCategory.cs
+  src/SharedLibrary/Intelligence/Cinema/V1/NativityLane.cs
+  src/SharedLibrary/Intelligence/Cinema/V1/OutputFormat.cs
+  src/SharedLibrary/Intelligence/Cinema/V1/DimensionalStyle.cs
+  src/SharedLibrary/Intelligence/NoIllusion/V1/PerformanceContractTag.cs
+  tests/IntegrationTests/Cinema/StoryCategoryTests.cs
+  tests/IntegrationTests/Cinema/NativityLaneTests.cs
+  tests/IntegrationTests/Cinema/OutputFormatTests.cs
+  tests/IntegrationTests/Cinema/DimensionalStyleTests.cs
+  tests/IntegrationTests/Cinema/PerformanceContractTagTests.cs  [new]

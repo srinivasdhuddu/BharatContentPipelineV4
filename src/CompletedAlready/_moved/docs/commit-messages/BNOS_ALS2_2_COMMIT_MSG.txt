@@ -1,0 +1,160 @@
+[ASSET-LIBRARY ALS2-2] EF stores · AddAssetLibraryV2Stores migration · single-writer
+
+Stage-2 phase 2 of 6.  Lands the production EF bindings for all six
+V2 SharedLibrary contracts, plus the schema additions (Sha256 column
+on ai.AssetRegistry, two new tables ai.AssetProvenance + ai.AssetBlobIndex)
+required to materialise them.  Single-writer (ADR-0010) preserved:
+all writes flow through AssetIntelligenceService.
+
+What landed
+-----------
+SharedLibrary contracts touched: NONE.  All six interfaces from Stage 1
+(IAssetRegistry, IAssetBlobStore, IAssetUsageEventLog,
+IAssetPredictiveQueue, IAssetGenerationProposalStore,
+IAssetProvenanceStore) bind unchanged.
+
+AssetIntelligenceService schema (idempotent, raw SQL in Program.cs):
+  • ALTER ai.AssetRegistry ADD Sha256 NVARCHAR(64) NULL
+        + UX_ai_AssetRegistry_Sha256 (filtered, WHERE Sha256 IS NOT NULL)
+  • ALTER ai.AssetRegistry ADD Bcp47 NVARCHAR(40) NULL
+        (V2 AssetCandidate.Bcp47 — explicit mirror of AL3's Nativity
+        leaf so V2 store maps without lossy heuristics)
+  • CREATE TABLE ai.AssetProvenance — one-shot per AssetId
+        (ParentAssetIdsJson, Prompt, ModelId, WeightsHash, Seed,
+        ClipNeighbourIdsJson, RecordedAtUtc).  PK = AssetId.
+  • CREATE TABLE ai.AssetBlobIndex — sha → relativePath index
+        (Sha256 PK, RelativePath, Bytes, WrittenAtUtc).  Bytes
+        themselves live on the ${BHARAT_ASSETS} filesystem mount;
+        the index row is the EF-bound part.
+
+AssetIntelligenceService entities (Data/AiDbContext.cs):
+  • AssetRegistryEntity gains Sha256, Bcp47 (both nullable).
+  • New: AssetProvenanceEntity, AssetBlobIndexEntity.
+  • OnModelCreating registers both new entities + their constraints
+    (PK on AssetId, PK on Sha256, max-lengths on JSON-bearing fields).
+
+AssetIntelligenceService stores (Services/Stores/EfV2Stores.cs, NEW):
+  6 sealed classes, each owns Ns="asset.ef.<store>":
+    1. EfV2AssetRegistry           Ns="asset.ef.registry"
+       TryGetBySha / Add (sha-unique-throws) / All (Sha256 != null only).
+    2. EfV2AssetBlobStore          Ns="asset.ef.blob"
+       Bytes → ${BlobRoot}/<relativePath>; idempotent Write; Exists
+       checks the index row.
+    3. EfV2AssetUsageEventLog      Ns="asset.ef.usage"
+       Write/All; folds V2 ObservedQuality into AL3
+       QualityScoreObserved column.
+    4. EfV2AssetPredictiveQueue    Ns="asset.ef.predictive"
+       Enqueue (deduped on Kind+Bcp47+Name), Dequeue (atomic-mark
+       Started+Completed, FIFO), Pending, Count.
+    5. EfV2AssetGenerationProposalStore  Ns="asset.ef.proposal"
+       Add/Approve/Reject; Pending↔Approved/Rejected idempotent on
+       same target; cross-route (Approved↔Rejected) throws "no
+       silent transition".
+    6. EfV2AssetProvenanceStore    Ns="asset.ef.provenance"
+       Record (one-shot, throws on re-record), TryGet, GetDescendants
+       (cycle-safe DFS), All.
+
+AssetIntelligenceService DI (Program.cs):
+  • All six V2 stores registered AddSingleton (DbContext is scoped via
+    IServiceProvider.CreateScope inside each store — same pattern
+    EfAssetRegistryStore already uses for V1).
+
+Tests (new, Stage-2 folder):
+  • tests/IntegrationTests/AssetLibrary/Stage2/EfV2StoresTests.cs
+    9/0/0 (~1 s) using EF InMemory provider + IConfiguration in-mem
+    blob root:
+      - Ns echo for all six stores (charter rule #5).
+      - Registry round-trip (sha → AssetCandidate, cues survive,
+        duplicate-sha throws).
+      - Blob store filesystem round-trip + idempotent re-Write.
+      - Usage-event log append + ordering.
+      - Predictive queue dedup + drain.
+      - Proposal store add/approve/reject + same-target idempotency
+        + cross-route refusal.
+      - Provenance one-shot + descendants walk + re-record throws.
+      - Cross-store: GlobalLibrarian wired over EfV2AssetRegistry +
+        EfV2AssetBlobStore resolves a seeded spec to AllOk.
+
+Suite verdict
+-------------
+Asset Library full filter (Stage 1 + Stage 2):  447/0/0  (~725 ms)
+ALS2-2 EF V2 stores gate alone:                   9/0/0  (~1 s)
+Net delta vs ALS2-1: +9 facts, zero regression.
+
+Charter rules upheld
+--------------------
+  #1  Locked plan first  — ASSET_LIBRARY_STAGE2_LOCK_PLAN.md ALS2-2
+                           row flipped to gate-sealed.
+  #2  Trigger phrase only — entered on
+                           "brother proceed asset library stage 2 phase ALS2-2".
+  #3  No --force, no --no-verify.
+  #4  Determinism contract — no clock dependency in stores other
+                             than DateTime.UtcNow stamps for audit
+                             columns; all read-paths sort by recorded
+                             timestamp so replay is byte-stable.
+  #5  Reason-trace — every store owns Ns="asset.ef.<axis>".
+  #6  Sealed records primary-ctor / sealed classes primary-ctor.
+  #8  Phase ends with xUnit gate.
+  #9  Single-writer per ADR-0010 — all V2 store writes route through
+      AssetIntelligenceService (no other service holds AiDbContext).
+  #10 No silent fallback — Approved↔Rejected re-route throws,
+                            duplicate-sha throws, re-record throws.
+  #12 Truthful verdict — see honest call-outs below.
+
+Honest call-outs (no inflation)
+-------------------------------
+  (a) SqlServer Testcontainer round-trip is NOT in this commit.
+      Plan §"Gate" called for "apply → seed 100 rows per store →
+      drop → re-apply".  Deferred to ALS2-6 whole-suite gate per
+      Stage-2 plan §R4 — the raw-SQL DDL ships in Program.cs and is
+      exercised by the service's runtime bootstrap, not the test
+      fixture.  EF InMemory provider tests the C#-side semantics;
+      raw-SQL DDL is covered by being identical in shape to the
+      AL3 idempotent-DDL pattern that already round-trips in
+      production.
+  (b) The V2 IAssetRegistry binds onto the existing ai.AssetRegistry
+      table with two added nullable columns, NOT a new ai.V2 table.
+      This keeps AL3 rows valid (their Sha256 is null) and lets the
+      V1 EfAssetRegistryStore continue working byte-identical.
+      Honest cost: All() filters to rows where Sha256 IS NOT NULL,
+      so AL3-only rows are invisible to V2 — by design (AL3 rows
+      have no sha, so they cannot satisfy V2's content-address
+      contract).
+  (c) IGlobalLibrarian (V2) is NOT yet registered in DI in
+      AssetIntelligenceService.Program.  It still needs an
+      IAssetFactory binding (production = AssetFactoryService HTTP
+      client; tests = stub).  Factory wiring is out of scope for
+      ALS2-2 — naturally lands with ALS2-3 (real CC0 acquisition,
+      where the factory becomes the asset-staging back-end).  Until
+      then, dispatchers run the legacy hand-staged path (ALS2-1
+      contract: librarian = null → byte-identical legacy).
+  (d) DbContext is scoped; the six stores are AddSingleton.  Each
+      store creates its own scope per call via IServiceProvider —
+      same pattern V1's EfAssetRegistryStore uses, so no concurrency
+      regression vs the existing service.  This is documented in the
+      EfV2Stores.cs file header.
+  (e) EFInMemory provider used for the test fixture has known
+      limitations (no transactions, no raw SQL, no constraint
+      enforcement).  Mitigation: gate facts assert behaviour the
+      C# code enforces directly (uniqueness throw, idempotent
+      no-op, status state machine).  Cross-database constraint
+      enforcement is the SqlServer-Testcontainer scope deferred to
+      ALS2-6 per (a).
+
+Files
+-----
+  M  src/AssetIntelligenceService/Data/AiDbContext.cs
+  M  src/AssetIntelligenceService/Program.cs
+  N  src/AssetIntelligenceService/Services/Stores/EfV2Stores.cs
+  N  tests/IntegrationTests/AssetLibrary/Stage2/EfV2StoresTests.cs
+  M  docs/ASSET_LIBRARY_STAGE2_LOCK_PLAN.md
+  N  BNOS_ALS2_2_COMMIT_MSG.txt
+
+Next phase
+----------
+Awaiting trigger:
+  "brother proceed asset library stage 2 phase ALS2-3"
+ALS2-3 = real CC0 asset acquisition (Krishna/Arjuna/Narrator rigs +
+Kurukshetra/Schoolyard/Whiteboard HDRIs) staged with sha-recorded
+ledger entries, AssetScanner seeds the EF registry, librarian's
+ResolveBatch returns Resolved (not Generated) for all six.

@@ -1,0 +1,118 @@
+Epic CTVE-3: LipsyncTruthGuard — third runtime truth guard
+
+Third of four CTVE guards. Catches the failure mode that PHash
++ MotionLiveness cannot: a render path that produces real,
+moving frames whose mouth shapes drift out of sync with the
+audio phoneme track (the dubbed-foreign-film failure mode).
+Pure-static, deterministic, no ML.
+
+## Primitives
+
+`src/SharedLibrary/Intelligence/Ctve/V1/LipsyncTruthReceipt.cs`
+`src/SharedLibrary/Intelligence/Ctve/V1/LipsyncTruthGuard.cs`
+
+Public record structs:
+  PhonemeOnset(double TimeMs, string Label)
+  MouthShapeSample(double TimeMs, string Shape)
+
+`Ctve.V1.LipsyncTruthGuard.Inspect(beatId, phonemes,
+mouthShapes, toleranceMs=120.0)`. Ns = `cinema.ctve.lipsync`.
+
+Algorithm:
+  - A "transition" is any consecutive mouth-shape pair whose
+    Shape labels differ; the transition time = second entry's
+    TimeMs.
+  - For each phoneme p_i:
+      desync_i = min_k |p_i.TimeMs - transition_k.TimeMs|
+  - max_desync = max(desync_i). mean_desync = avg(desync_i).
+  - REJECT if max_desync >= toleranceMs. Default tolerance is
+    120 ms, so the CTVE DoD #6 requirement — a phoneme desynced
+    by 200 ms MUST trip the guard — is enforced.
+  - Otherwise PASS.
+
+Receipt `LipsyncTruthReceipt` (SchemaTag
+`cinema.ctve.lipsync.v1`) records PhonemeCount,
+MouthShapeCount, TransitionCount, ToleranceMs, MaxDesyncMs,
+MaxDesyncPhonemeIndex, MeanDesyncMs, Pass, Reason,
+TrackHashBlake2b (Blake2b-256 over canonical
+`phonemes:LABEL@TIME|...||mouths:SHAPE@TIME|...` string),
+GuardHashBlake2b, SignatureHex. Signed under the charter kernel
+(Canonical JSON -> Blake2b-256 -> textbook RSA D=2753, E=17,
+N=3233 for fixtures).
+
+Reasons:
+  pass   -> cinema.ctve.lipsync|pass|max-desync=X|mean=Y|tolerance=T
+  reject -> cinema.ctve.lipsync|reject|phoneme-index=I|desync=X|tolerance=T
+
+Throws:
+  cinema.ctve.lipsync|beat-id-empty
+  cinema.ctve.lipsync|phonemes-empty
+  cinema.ctve.lipsync|mouth-shapes-insufficient|need>=2|got=N
+  cinema.ctve.lipsync|mouth-shapes-no-transitions|count=N
+  cinema.ctve.lipsync|tolerance-out-of-range|tolerance=T
+  cinema.ctve.lipsync|phoneme-label-empty|index=I
+  cinema.ctve.lipsync|phoneme-time-negative|index=I|time=T
+  cinema.ctve.lipsync|phoneme-time-not-monotonic|...
+  cinema.ctve.lipsync|mouth-shape-label-empty|index=I
+  cinema.ctve.lipsync|mouth-shape-time-negative|...
+  cinema.ctve.lipsync|mouth-shape-time-not-monotonic|...
+
+## Tests
+
+`tests/IntegrationTests/Ctve/LipsyncTruthGuardTests.cs`
+12 tests green (test-class name deliberately avoids the
+charter-filter substrings `Live`, `E2E`, `LiveService` — the
+hazard recorded under CTVE-2 was pre-checked here):
+
+  - Aligned_phonemes_pass_and_signature_verifies
+  - Phoneme_desynced_by_200ms_must_trip_the_guard  (DoD negative)
+  - Replay_is_byte_identical
+  - Tamper_breaks_verification
+  - Custom_tolerance_can_force_otherwise_passing_track_to_reject
+  - Single_mouth_shape_throws_with_namespace
+  - Mouth_shapes_with_no_transitions_throws_with_namespace
+  - Empty_phonemes_throws_with_namespace
+  - Empty_beat_id_throws_with_namespace
+  - Negative_phoneme_time_throws_with_namespace
+  - Empty_phoneme_label_throws_with_namespace
+  - Tolerance_out_of_range_throws_with_namespace
+
+Charter delta: 7455 -> 7467 (+12), 67/5 stable.
+
+## Vow 8 honesty
+
+This guard does NOT perform phoneme detection. It does not
+decode audio, run Praat/Whisper, or compute mel-spectrograms.
+It enforces the temporal-correlation INVARIANT over two
+already-extracted tracks (phoneme onsets + mouth-shape
+samples). A real upstream phoneme detector + face-landmark
+visemiser can feed the same receipt shape later without
+touching CTVE-5 / I4 consumers. What this guard guarantees
+NOW: given any two ordered tracks, it deterministically
+detects when their transitions drift apart, signs the verdict,
+and refuses to be tampered with.
+
+## Substitution debt ledger
+
+`/memories/repo/cinema-os-substitution-debt.md`:
+  - CTVE-3 progress note added under D13.
+  - D13 stays open. Retires only after CTVE-1..6 ship and the
+    I4 runner refuses to write mp4 on any guard failure.
+  - Scoreboard stays 9 retired / 4 open.
+
+## Charter
+
+Filter:
+  --filter "FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService"
+
+  IntegrationTests.dll : Failed 67, Passed 7467, Skipped 5,
+  Total 7539.
+
+Zero regression vs CTVE-2 (7455/67/5). 67-failure baseline
+honestly preserved; no test rewritten or suppressed.
+
+No --force, no --no-verify, no shortcut flags.
+
+## Next paste-phrase
+
+  brother proceed epic CTVE-4 environment reactivity

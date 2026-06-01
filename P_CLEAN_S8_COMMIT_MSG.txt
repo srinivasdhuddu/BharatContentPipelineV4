@@ -1,0 +1,96 @@
+P-CLEAN S8: ShotTier/RenderEngineRouter tangle moved to Dust behind IShotGraphEngine + IFormatBudget
+
+Direction (src/MyBrotherMemory/P_CLEAN_LOCKED_PLAN_2026_05_30.md):
+Subtract the second-largest pilot-coupled cluster: the BCOS-D6/D10
+shot-tier classifier + render-engine router + tier render-budget
+matrix that wired POC engine names (Slideshow/Parallax25D/EeveeXvfb/
+AiFiller/PhotorealCycles) to T01..T09 stories. The universal
+replacements live in S5 seams:
+  IShotGraphEngine  — opaque engine selection by ordinal (format,
+                      duration, channel)
+  IFormatBudget     — opaque budget envelope (duration, tolerance,
+                      cost, opaque limits)
+Both interfaces stay in src/SharedLibrary/Intelligence/Roster/V1/
+with NullShotGraphEngine + NullFormatBudget defaults.
+
+Files moved (9):
+
+src/ → DustForTheCinemaOS/ShotTierTangle/src/
+  SharedLibrary/Director/ShotTierClassifier.cs
+  SharedLibrary/Director/RenderEngineRouterAdapter.cs
+  SharedLibrary/Director/JourneyRuntimeHost.cs
+  SharedLibrary/RenderBudget/TierRenderBudgetMatrix.cs
+  SharedLibrary/Intelligence/Assets/V2/Scanning/TierCMigrationPlanner.cs
+
+tests/ → DustForTheCinemaOS/ShotTierTangle/tests/
+  IntegrationTests/Director/ShotTierClassifierTests.cs
+  IntegrationTests/Director/RenderEngineRouterAdapterTests.cs
+  IntegrationTests/Director/JourneyRuntimeHostTests.cs
+  IntegrationTests/RenderBudget/TierRenderBudgetMatrixTests.cs
+
+Surgical edits (1):
+
+  tests/IntegrationTests/AssetLibrary/AssetLibraryV2ScanningTests.cs
+    Removed the Tier-C migration planner Fact block (10 Facts +
+    SampleLedgerMd const + FindRepoRoot helper) — all referenced
+    `TierCMigrationPlanner` and contained POC literals (rig.krishna,
+    rig.arjuna, kurukshetra_dawn_2k.hdr). Kept the upper half
+    (FsLedgerScanner determinism facts + Sha256Hex helper); that half
+    has zero POC dependency.
+
+What stayed in src/ (intentional, honest):
+
+- SharedLibrary/Director/ShotTier.cs — the `ShotTier` enum with
+  values A_Slideshow .. E_PhotorealCycles is a frozen append-only
+  contract per Taxonomy Contract D-2 (BharatCinemaOSAIM/
+  14_TAXONOMY_9_DIALS.md). Enum names are POC-style, but the contract
+  forbids removing/renaming values. Will be marked `[Obsolete]` in S11
+  pointing consumers at IShotGraphEngine.
+- SharedLibrary/Director/RealParallaxLipSyncPolicy.cs — pure-static
+  policy with zero POC tokens; product consumer (RealParallax2_5DEngine)
+  is the S10 target. Move bundled with engine in S10.
+- SharedLibrary/Director/ShotPlanContracts.cs — universal shot plan
+  contracts; references `ShotTier` enum + comment-mentions
+  `RenderEngineRouterAdapter` (XML doc). Comments cleaned in S11.
+- SharedLibrary/Receipts/TierRenderBudgetAttestationReceipt.cs —
+  generic receipt schema, zero producer dependency now; orphan until
+  N18 Phase U adopts it. Swept in S11 if unused.
+
+Discipline:
+- git mv preserves history for all 9 files.
+- No --force, no --no-verify.
+- All planning tracked under src/MyBrotherMemory/.
+
+Verdicts (charter Rule 12, brutal honest):
+
+- Build: 0 Error(s), 209 Warning(s).
+  Warnings DOWN 35 vs S7 (244). Continued sweep of stale-usings as
+  producers leave the canvas.
+
+- StackDiscipline charter filter: 2232/0/0 (unchanged from S5/S6/S7).
+  RosterSeamContractTests::Seam_Source_Is_Narrative_Free still green.
+
+- IntegrationTests charter filter: 8139 Passed / 101 Failed / 5 Skipped
+  (Total 8245). Vs S7 baseline 8211/103/6 (Total 8320):
+    Total:    8320 → 8245  (DOWN  75 — POC tests left with producers)
+    Failed:    103 → 101   (DOWN   2 — zero new product regressions)
+    Skipped:     6 →   5   (-1: one Skip-tagged TierRenderBudgetMatrix
+                            FiveTier cross-check left with its producer)
+    Passed:   8211 → 8139  (DOWN  72)
+
+- Dust folder (parachute, brother-approved Option C): all 9 files
+  preserved with history under DustForTheCinemaOS/ShotTierTangle/.
+
+Honest deferrals / known leftovers:
+- Pre-existing 101 IntegrationTests failures still present
+  (RealInventoryLintTests, runbook lints, Phase-A4 leftovers etc.);
+  P-CLEAN does not target these.
+- `ShotTier` enum + `RealParallaxLipSyncPolicy` + Slideshow/Parallax
+  engines all stay in src/ this stage; their disposition is S10/S11.
+- `TierRenderBudgetAttestationReceipt.cs` is now an orphan schema
+  pending N18 Phase U adoption.
+
+Roster seam contract test still binding (S5 lock-gate): any future
+src/SharedLibrary/Intelligence/Roster/V1/ change containing
+krishna|arjuna|kurukshetra|bhagavad|tier-a|tier-b|tier-c|T01..T10|
+FirstMovie tokens will fail the build.

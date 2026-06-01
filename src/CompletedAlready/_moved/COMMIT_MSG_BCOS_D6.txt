@@ -1,0 +1,72 @@
+feat(bcos-d6): ShotTier + ShotTierClassifier + RenderEngineRouterAdapter (Five-Tier Epic binding)
+
+Per docs/EPIC_FIVE_TIERS.md + PHASE_PLAN_DIRECTOR_D6_D12.md.
+
+What lands
+----------
+src/SharedLibrary/Director/
+  ShotPlanContracts.cs            (extend ShotEngine: + AiFiller = 6)
+  ShotTier.cs                     (new) enum {A_Slideshow, B_Parallax25D,
+                                   C_EeveeXvfb, D_AiFiller, E_PhotorealCycles}
+                                   + sealed records:
+                                     ShotTierVerdict,
+                                     FilmRouteBudget,
+                                     ShotRouteOutcome,
+                                     RouteOutcome
+                                   + ShotTierContract.IsLipSyncCapable(this Tier)
+                                     honest matrix:
+                                       A=false  B=false (D7 flips to true)
+                                       C=true   D=false  E=true
+  ShotTierClassifier.cs           (new) pure-static
+                                     Classify(ShotEntry)    -> ShotTierVerdict
+                                     ClassifyAll(ShotPlan)
+                                   engine -> tier mapping:
+                                     Slideshow                  -> A
+                                     Parallax2_5D, Talking2D    -> B
+                                     Eevee3D, Talking3D         -> C
+                                     AiFiller                   -> D
+                                     Cinematic3D                -> E
+                                   unknown engine ->
+                                     Reason "VL.cog.dir.render.route|
+                                            unclassifiable-engine:<int>:<beat>"
+  RenderEngineRouterAdapter.cs    (new) pure-static
+                                     Route(plan, budget)    -> RouteOutcome
+                                     RouteDefault(plan)
+                                     DefaultBudget = (300.0s, 1 Tier-E)
+                                   enforces (Reason Ns "VL.cog.dir.render.route"):
+                                     1. per-shot wallclock > 300s ->
+                                        "wallclock-overage:<actual>s>300.0s:<beat>"
+                                     2. LipSync requested on incapable tier ->
+                                        "lipsync-tier-incapable:tier-<x>:<beat>"
+                                     3. plan-wide Tier-E count > 1 ->
+                                        "tier-e-clamp-violated:<n>>1:<planId>"
+
+tests/IntegrationTests/Director/
+  ShotTierClassifierTests.cs           (new) 7 facts
+  RenderEngineRouterAdapterTests.cs    (new) 8 facts
+
+Charter compliance
+------------------
+- sealed records, primary-ctor only, no body validators
+- pure static classifier + adapter, no hidden state
+- Ns = "VL.cog.dir.render.route" echoed in every Reason string
+- 5-min/shot budget honoured (DefaultBudget.MaxPerShotWallclockSec = 300.0)
+- Tier-E single-shot clamp honoured (DefaultBudget.MaxTierEShotCount = 1)
+- lip-sync honesty: no silent false-flag; incapable-tier requests REFUSED
+- no --force, no --no-verify, no deletes (Law 15)
+
+Determinism
+-----------
+- Routing_Is_Deterministic asserts r1.ShotOutcomes structurally equals
+  r2.ShotOutcomes (records carrying IReadOnlyList collapse to reference
+  equality on the list field; structural compare is the idiomatic fix).
+
+Test gate
+---------
+Director suite: 110 Passed / 0 Failed / 0 Skipped
+Baseline before D6: 86 -> Net +24 D6 facts.
+Full charter suite (Live/E2E/LiveService excluded): unchanged 68 pre-existing
+infra/runbook/lint failures (PipelineApi requires running services, etc.);
+zero new failures introduced by D6.
+
+Next: D7 RealParallax2_5DEngine lip-sync wiring (flips B = capable).

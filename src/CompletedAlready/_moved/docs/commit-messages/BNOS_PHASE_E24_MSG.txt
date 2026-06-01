@@ -1,0 +1,30 @@
+E24 — Replay Theatre [KAN-207 under KAN-175]
+
+Internal Replay Theatre. Any past receipt re-renders byte-equivalent
+output; differential gate by Blake2b ==. Per Master Plan v2 §11.4
+and Jira KAN-207.
+
+Primitives delivered:
+  - ReplayRequestReceipt schema cinema.replay.request.v1:
+      JobId, OriginalReceiptHashBlake2b, OriginalOutputHashBlake2b,
+      RequestedAtMicros, RequestHashBlake2b, Sig.
+  - ReplayResultReceipt schema cinema.replay.result.v1:
+      JobId, RequestHashBlake2b, OriginalOutputHash,
+      ReproducedOutputHash, ByteEquivalent, Verdict (Pass|Fail),
+      ResultHashBlake2b, Sig.
+  - ReplayRequestSigner (Ns cinema.replay.request).
+  - ReplayResultSigner (Ns cinema.replay.result):
+      verdict = Pass iff reproduced == original (Blake2b, OrdinalIgnoreCase);
+      result links to request via request-hash.
+
+Refusals:
+  request → job-id-empty | original-receipt-hash-empty
+            | original-output-hash-empty | requested-at-non-positive.
+  result  → request-null | request-unsigned
+            | reproduced-output-hash-empty.
+
+Tests Phase=Real-Replay-E24 = 12/12 in 66 ms. Byte-equal repro →
+Pass; diverged repro → Fail; tamper detection on request.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E25 Story DSL.

@@ -1,0 +1,28 @@
+E42 — Symbolic Motion Language (SML) [KAN-327 under KAN-175]
+
+Movement-as-symbol primitive per Master Plan v2 §11.4 and Jira
+KAN-327: villains get angular paths + interrupted rhythm; heroes
+get harmonic / circular motion. Signed per shot ⊗ embodiment.
+
+Primitives delivered:
+  - ArchetypeKind { Neutral, Hero, Villain }
+  - SmlMotionReceipt schema cinema.sml.motion.v1:
+      ShotId, EmbodimentId, Archetype,
+      AngularPathBias, CircularPathBias,
+      RhythmContinuity, InterruptionFrequency,
+      MotionHashBlake2b, SignatureHex
+  - SmlMotionSigner (Ns cinema.sml.motion):
+      Hero    : angular 0.1, circular 0.9, continuity 0.9, interruption 0.1
+      Villain : angular 0.9, circular 0.1, continuity 0.2, interruption 0.9
+      Neutral : 0.5 / 0.5 / 0.5 / 0.5
+
+Refusals: shot-id-empty | embodiment-id-empty | archetype-unknown.
+
+Tests Phase=Real-Sml-E42 = 10/10 in 61 ms. Hero motion is
+circular+continuous, villain motion is angular+interrupted,
+neutral is symmetric, determinism + cross-archetype hash
+distinctness, tamper detection on both scalar and enum.
+JsonStringEnumConverter for stable canonical JSON.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended order: E45.

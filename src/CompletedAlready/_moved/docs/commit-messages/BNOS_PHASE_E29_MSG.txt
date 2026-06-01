@@ -1,0 +1,31 @@
+E29 — Addictive Creator Surface [KAN-206 under KAN-175]
+
+Story DSL bar + live thumbnails from taste proposals + pressure
+tensor glowing on scene graph + pull-to-regenerate beat — every
+cognitive layer surfaced as a signed interactive timeline.
+Per Master Plan v2 §11.4 and Jira KAN-206.
+
+Primitives delivered:
+  - CreatorTimelineMoment schema cinema.ux.creator.moment.v1:
+      MomentIndex, MomentAtMicros, DslBarTextHash,
+      TasteProposalThumbsHash, PressureTensorHash,
+      SceneGraphHash, PullToRegenerateInvoked,
+      MomentHash, Sig.
+  - CreatorSurfaceTimeline schema cinema.ux.creator.timeline.v1:
+      SessionId, CreatorId, Moments, TimelineMerkleHash,
+      TimelineHash, Sig.
+
+Refusals:
+  moment   → moment-index-negative | moment-at-non-positive
+           | dsl-bar-text-hash-empty | taste-proposal-thumbs-hash-empty
+           | pressure-tensor-hash-empty | scene-graph-hash-empty.
+  timeline → session-id-empty | creator-id-empty
+           | moments-default/-empty | moment-unsigned
+           | moment-index-non-sequential.
+
+Tests Phase=Real-UxCreator-E29 = 12/12 in 81 ms. Three-moment
+timeline verifies; pull-to-regenerate flag surfaces in moment hash;
+non-sequential index refused; tamper detected.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E30 Audience Why-Engine.

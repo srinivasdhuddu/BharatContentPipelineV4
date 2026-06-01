@@ -1,0 +1,13 @@
+{
+  "id": "scene_001_kurukshetra_teaching",
+  "title": "Krishna Teaches Arjuna on the Battlefield",
+  "durationSeconds": 32,
+  "phase": "risingConflict",
+  "emotion": "reverent",
+  "characters": [
+    "krishna",
+    "arjuna"
+  ],
+  "rawScriptText": "The two armies stand silent across the field of Kurukshetra. Arjuna lowers his bow. \u0022I cannot fight them, Krishna. They are my own.\u0022 Krishna meets his eyes, unhurried, kind. \u0022You grieve for those who need no grief. The wise mourn neither the living nor the dead.\u0022 The wind drops. The conch falls silent.",
+  "narrativeNodeId": "node_001"
+}

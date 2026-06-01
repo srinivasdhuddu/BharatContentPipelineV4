@@ -1,0 +1,41 @@
+E2.B2 — Tier-B depth cache (KAN-233, parent KAN-176)
+
+Hash-keyed in-memory cache for signed Tier-B depth bytes. Mirrors
+TierAFrameCache. Pure-static, immutable map keyed by
+RequestHashBlake2b. Refuses every form of tamper at Store; re-
+verifies + re-hashes on lookup.
+
+Files under src/SharedLibrary/Intelligence/Tiers/B/V1/Depth/
+- TierBDepthCacheEntry.cs sealed record
+  (RequestHashBlake2b, Receipt, DepthBytes: ImmutableArray<byte>).
+- TierBDepthCache.cs pure-static; Ns
+  `cinema.tier.b.real.depth.cache`. Empty / Store / TryLookup.
+  Store refusals (Ns-stamped):
+    request-unsigned, receipt-unsigned,
+    request-receipt-hash-mismatch, bytes-hash-mismatch.
+  Lookup defensives: receipt re-verify, bytes re-hash,
+  IsDefault check.
+
+Tests (Trait Real-B2): 9/9 passed (63 ms)
+1. Store + TryLookup round-trip receipt + bytes.
+2. Miss → false + null entry.
+3. Store refuses unsigned request.
+4. Store refuses unsigned receipt.
+5. Store refuses request/receipt hash mismatch.
+6. Store refuses bytes/receipt hash mismatch.
+7. Lookup detects tampered stored bytes (poisoned entry).
+8. Lookup detects tampered stored receipt (poisoned entry).
+9. Lookup of default-byte entry returns false.
+
+Honest scope
+- In-memory only. No disk persistence. Mirrors E1.T2 byte-for-byte
+  in semantics for the Tier-B depth layer.
+
+Charter rules honoured
+- §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.
+
+DoD
+- ≥6 tests (delivered 9) ✔.
+- No new failures.
+
+[KAN-175] [KAN-176] [KAN-233]

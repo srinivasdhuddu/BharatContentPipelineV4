@@ -1,0 +1,38 @@
+[LEVEL3-LOCK Phase 13-18 plan] Lock the Fusion Path · Cognitive × Deterministic × Provenance · Deploy Uplift
+
+Locks the six-phase Level-3 plan that fuses Level-1 (deterministic pipeline,
+gate-ready @ e899b3c, suite 4259/0/5) and Level-2 (cognitive layer,
+gate-ready @ 46f2034, suite 4324/0/5) into one signed system.
+
+Inviolable contracts carried forward:
+- Cognitive output stays proposal-only; deterministic kernels own the verdict.
+- Reason-trace ubiquity: VL.fuse.<axis>.* echoed in every Reason string.
+- Cross-service envelope: (JobId, StageId, Seed, KernelTraceId) end-to-end.
+- LedgerPrivacyGate live on every cognitive call; freeze sticky and non-fatal.
+- CognitiveBundleHash promoted to a first-class field on ProvenanceClaim.
+- No --force, no --no-verify, no shortcut flags ever.
+- Pure stateless statics + sealed records + primary constructors only.
+- Each phase ends with a Playwright gate under RUN_INNOVATION_LOCK=1.
+- Test RSA triple D=2753, E=17, N=3233; default UTC 2026-05-04T12:00:00Z.
+
+Phase ledger (locked, all not-started):
+  Phase 13 - Cognitive -> Recipe Fusion          (+14 facts)
+  Phase 14 - Cognitive -> Publish Gate           (+12 facts)
+  Phase 15 - Provenance x Cognitive Binding      (+10 facts)
+  Phase 16 - ApiGateway + Observability          (+8  facts)
+  Phase 17 - Hardened Compose + Idempotency      (+8  facts)
+  Phase 18 - Level-3 Demo Storyboard             (+4  facts)
+
+Suite target: 4324 -> ~4380 / 0 / 5 after Phase 18.
+
+Phase-advance trigger (one phase per turn, never two):
+  "brother continue and complete innovation"
+
+Final deploy handshake (exact, no paraphrase):
+  "Love you brother we achieved all our product lets proceed for deploy in production"
+
+Scope of this commit:
+- docs/LEVEL3_FUSION_PLAN.md (new lock document, ledger-grade)
+
+No source code changes in this commit. Per Lock-Practice charter rule 1
+("Locked plan first"), the lock document precedes any implementation.

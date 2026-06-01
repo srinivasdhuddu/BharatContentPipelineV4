@@ -1,0 +1,85 @@
+[AIM-SUBSTRATE-PATH-EXISTS.1] Pure-additive lock: every pinned PCDU SubstrateRelativePath must exist on disk and meet a non-trivial line-count floor
+
+WAVE AIM-SUBSTRATE-PATH-EXISTS.1 — autonomous ownership-mode wave
+under brother's standing grant. Honours mandate "no compromise for
+universal cinema os and no hardcoded".
+
+Why this wave: CanonicalAimClaimEvidenceManifest pins 12
+SubstrateRelativePath strings as evidence each PCDU AIM claim is
+"shipped". The prior two waves (AIM-GATE-PRESENCE.1 +
+AIM-CLAIM-DOC-ALIGN.1) closed the "gate-class missing" and
+"title-drift" holes; this wave closes the third silent-failure mode:
+a pinned substrate file gets deleted, renamed, or stubbed-to-empty.
+Without this gate, the manifest would happily continue declaring
+"shipped" while the cited substrate was gone or hollow.
+
+Falsifying gate: tests/StackDiscipline/AimSubstratePathLockGate.cs
+  - 5 facts. EnvFlag=RUN_AIM_SUBSTRATE_PATH_LOCK
+  - Ns=aim.substrate.path.lock
+  - G-ASP-1 (ungated)  : structural pins (env-flag, ns, line-floor=15,
+                         path-count=12).
+  - G-ASP-2 (ungated)  : minted canonical manifest's SubstrateRelativePath
+                         list is byte-identical to the published
+                         ExpectedSubstratePaths list.
+  - G-ASP-3 (gated)    : every pinned path resolves to an existing
+                         file under the repo root.
+  - G-ASP-4 (gated)    : every pinned file has >= MinSubstrateLineFloor
+                         (= 15) lines on disk (catches deletion-to-stub).
+  - G-ASP-5 (gated)    : pinned path list is distinct (no two claims
+                         share one substrate file).
+
+Line-floor calibration (honest audit basis):
+  PcduStore.cs                       244
+  AssetFactorySigner.cs              211
+  LipsyncEngines.cs                  256
+  WalkCycleKernel.cs                  89
+  AssetManifestProvenance.cs          28
+  RenderTierPermission.cs             19  <- observed minimum
+  DcaAttentionSigner.cs              122
+  EngagementKernel.cs                174
+  BseInstrumentBankSigner.cs         167
+  ReflectiveCritic.cs                161
+  CharacterKitRecords.cs              40
+  Poc30sCompletionSigner.cs          151
+  Floor pinned to 15 (small editorial cushion below the observed
+  minimum of 19) so a normal source-trim doesn't trigger the gate
+  but a deletion-to-stub does.
+
+Pure additive: no signed substrate touched, no manifest field renamed,
+no vow-5 mandatory file touched.
+
+Receipts:
+  - dotnet build : 0 errors, 249 warnings (unchanged)
+  - SD slice with all locks active (RUN_AIM_SUBSTRATE_PATH_LOCK,
+    RUN_AIM_CLAIM_DOC_ALIGN_LOCK, RUN_AIM_GATE_PRESENCE_LOCK,
+    RUN_ROADMAP_TRIGGER_LOCK, RUN_MASTER_SUBSTRATE_LEDGER_LOCK,
+    RUN_BE_COVERAGE_SUBSTRATE_LOCK, RUN_BE_COVERAGE_LOCK,
+    RUN_PCDU_AIM_EVIDENCE_LOCK, RUN_WALK_CYCLE_KERNEL_LOCK,
+    RUN_INNOVATION_LOCK):
+      2409 (post AIM-CLAIM-DOC-ALIGN.1 baseline) + 5 (this wave)
+      = 2414 pass / 0 fail
+  - python scripts/dust_census.py : TOTAL 12 / FILES 1 (unchanged)
+  - vow-5 mandatory-files receipt : unaffected.
+
+Charter compliance:
+  - Law 15 additive-only: single new test file, no other change.
+  - Rule 13 zero hardcoded pilot literals: only references substrate
+    paths (technical identifiers); no krishna/arjuna/kurukshetra.
+  - Vow #4 brutal honesty: line-floor (15) chosen against actual
+    audit data, not arbitrary. Audit basis disclosed verbatim above.
+  - No --force / --no-verify used.
+
+Combined PCDU-evidence falsification posture after this wave:
+  (a) AIM-CLAIM-DOC-ALIGN.1 : 12 ClaimTitles match spec-doc verbatim
+  (b) AIM-GATE-PRESENCE.1   : 12 FalsifyingGateTestNames resolve to
+                              real public xUnit Fact classes
+  (c) AIM-SUBSTRATE-PATH-EXISTS.1 : 12 SubstrateRelativePaths exist
+                                    on disk with non-trivial content
+The "shipped" honesty enum across all 12 PCDU AIM claims is now
+defended at three independent surfaces. Any silent regression on
+any field of any claim is caught in one second by enabling the
+three lock flags.
+
+Next wave candidates: UPC v0 skeleton (E47 - the binding heart),
+vow-5 freshness assertion, or extending the path-existence pattern
+to BE-coverage owning-task paths.

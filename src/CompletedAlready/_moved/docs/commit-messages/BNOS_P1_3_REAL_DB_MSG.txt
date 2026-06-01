@@ -1,0 +1,43 @@
+P1.3 — real DB wired: refuse silent in-memory fallbacks in prod
+
+Sub-item P1.3 of Phase 1 (Prep) under brother's locked prelaunch plan.
+Trigger received: "brother begin p1.3 real db wired".
+
+What:
+- src/CinematicRenderService/Program.cs: BL.10 (BlenderJobAuditDb)
+  and RQ.8 (RenderQueueDb) optional EF DbContexts used to silently
+  fall back to in-memory stores when their conn strings were missing.
+  Now gated: in-memory branch only runs under
+  builder.Environment.IsDevelopment(); otherwise throw with reason
+  trace `cinema.prelaunch.real-db|prod|<key>-required`.
+- New tests/IntegrationTests/Composition/ProdDbCompositionLintTests.cs
+  with 17 [Fact] / [Theory] cases asserting:
+    * UseSqlServer present in every prod Program.cs (5 services),
+    * each service throws on missing ConnectionStrings:SqlServer,
+    * CinematicRenderService throws on missing BlenderJobAuditDb
+      AND RenderQueueDb when not in Development,
+    * no src/**/*.cs uses UseInMemoryDatabase,
+    * no src/**/*.cs uses UseNpgsql (repo canon = SQL Server),
+    * Hangfire bound to UseSqlServerStorage.
+  Reason-trace Ns: cinema.prelaunch.real-db.
+
+Repo-canon clarification (recorded in PHASE_1_SUBPLAN.md):
+- Production DB is SQL Server, not Postgres. The earlier sub-plan
+  DoD wording "PostgreSQL" was a drafting error caught during
+  audit; corrected in repo memory before any code was touched. A
+  Postgres migration, if ever wanted, would be a separate locked
+  plan and is explicitly out of scope here.
+
+Gates (Vow 11 filter):
+  Slice:    17 / 0 / 0   (new prod-DB composition lint)
+  Charter:  7764 / 43 / 5  (baseline 7747 / 43 / 5; +17 passes, 0 new regressions)
+
+Charter discipline:
+- No --force, no --no-verify.
+- Production-only behaviour change is fail-fast (was: silent
+  degrade to non-durable store). Dev / tests preserve current
+  in-memory fallback. No test had to be updated.
+
+Next sub-item: P1.4 — charter-fixture purge. Begin trigger:
+"brother begin p1.4 fixture purge". ACK trigger for P1.3:
+"brother lock p1.3 real db wired done".

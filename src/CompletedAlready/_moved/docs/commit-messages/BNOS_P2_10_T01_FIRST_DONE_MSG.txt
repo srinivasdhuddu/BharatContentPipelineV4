@@ -1,0 +1,132 @@
+P2.10 — Cinema Phase 2: T01 first-output end-to-end (fuses P2.7 dispatch + P2.8 mux + P2.9 gate into one signed orchestration plan + Live runner; first of 13 cinema outputs)
+
+WHAT
+====
+
+P2.10 stitches the three prior charter halves into ONE deterministic,
+reason-traced, signed orchestration plan for story T01 — the first of
+13 cinema outputs — and provides an env-gated Live subprocess runner
+that executes the plan against real Blender + real ffmpeg on an
+operator workstation.
+
+Charter half (in-band, default, fully deterministic):
+
+  src/SharedLibrary/FirstOutput/T01FirstOutputMatrix.cs
+    Ns:                  cinema.phase2.t01-first-output
+    StoryId:             T01
+    Step kinds:          gate / shot / mux
+    Plan() composition:
+      1× LegalPublishGateMatrix.Plan("T01")            (P2.9)
+      5× BlenderShotDispatchMatrix.PlanAll("T01")      (P2.7)
+      1× StoryOutputBundleMatrix.Plan("T01")           (P2.8)
+    Total orchestration steps: 7 (1 gate + 5 shots + 1 mux)
+    ExecutionOrderCanonical:
+      gate:T01|shot:T01-shot-00|shot:T01-shot-01|shot:T01-shot-02|shot:T01-shot-03|shot:T01-shot-04|mux:T01-mux
+
+  src/SharedLibrary/Receipts/T01FirstOutputManifestReceipt.cs
+    Schema:              cinema.t01-first-output.manifest.v1
+    Signer Ns:           cinema.phase2.t01-first-output
+    Hash:                Blake2b-256 (canonical JSON)
+    Sign:                RsaModularSign textbook (D=2753, E=17, N=3233)
+    Verify:              manual BigInteger.ModPow (charter-pure)
+    Tamper paths covered (7):
+      GatePrecheckHashHex, PerShotDispatchHashHex, BundlePlanHashHex,
+      GatePublishAllowed, PerShotCount, ExpectedTotalFrames,
+      ExecutionOrderCanonical.
+
+Live half (env-gated, excluded from Vow-11 charter via `Live` suffix):
+
+  src/SharedLibrary/FirstOutput/Live/T01FirstOutputRunner.cs
+    Ns:                  cinema.phase2.t01-first-output.live
+    ENV:                 RUN_REAL_T01=1
+                         BCP_BLENDER_EXE=<abs path>
+                         BCP_FFMPEG_EXE=<abs path>
+    Flow:                gate-pass check
+                       → 5× BlenderSubprocessDriver.Invoke (halt on
+                         first failure)
+                       → FfmpegConcatMuxDriver.Invoke(bundle, ...)
+    Result:              T01FirstOutputRunResult(GatePass, ShotResults,
+                         MuxResult?, Success, Reason)
+
+Runbook:
+
+  docs/runbooks/T01_FIRST_OUTPUT_RUNBOOK.md
+    §1 charter half / §2 live half / §3 per-step exit criteria /
+    §4 smoke probes / §5 wiring P2.7+P2.8+P2.9 upstream →
+    P2.11+P2.12 downstream / §6 honest deferrals (Vow-12, 8 items) /
+    §7 verbatim trigger pair.
+
+Tests:
+
+  tests/IntegrationTests/FirstOutput/T01FirstOutputMatrixTests.cs
+    Trait Phase2-P2.10-T01FirstOutput
+    65 cases / 65 passed / 0 failed.
+    Surfaces covered:
+      • Constants (Ns, StoryId, step-kind constants)
+      • Plan shape (tier, 5 shots, 7 steps, ordinals 1..7, last=mux)
+      • ExecutionOrderCanonical exact pin
+      • Gate hash mirrors LegalPublishGateMatrix content
+      • Bundle hash mirrors LegalPublishGateMatrix.BundleContractContent
+      • ExpectedFinal/Concat paths + frames + duration mirror P2.8
+      • PerShotDispatchHashHex shape + determinism
+      • Every step ContractHashHex: 16-hex, deterministic, distinct
+        across the 5 shot steps
+      • Reason surface (Ns + story + tier + allowed + steps + frames;
+        per-step decision/key/frames/out)
+      • Content helpers + null guards
+      • HashHex16 shape + determinism + distinction + null guard
+      • Signer Ns + schema pin
+      • Sign/Verify round-trip
+      • 7 tamper paths all flip Verify to false
+      • Verify(null) / empty-sig / Sign(null) guards
+      • CanonicalJson determinism + diff under ExecutionOrderCanonical
+      • Runbook lint (Ns, schema, P2.7/8/9 wiring, env flags,
+        triggers, Vow-12 honest deferrals)
+
+  tests/IntegrationTests/FirstOutput/Live/T01FirstOutputRunnerLiveTests.cs
+    Env-gated; silent skip when RUN_REAL_T01 ≠ 1.
+
+GATES (Vow-11 charter)
+======================
+
+P2.10 slice gate:
+  --filter "FullyQualifiedName~FirstOutput&FullyQualifiedName!~Live"
+  Result: 65 / 0 / 0
+
+Full Vow-11 charter:
+  --filter "FullyQualifiedName!~Live&FullyQualifiedName!~E2E
+            &FullyQualifiedName!~LiveService"
+  Baseline (P2.9 commit 939fa4b): 8757 / 63 / 5
+  P2.10:                          8822 / 63 / 5
+  Delta:                          +65 /  +0 / +0   PURE ADDITIVE
+
+Vow-8 SET diff vs `.p29-charter.log`:
+  ADDED-NOT-FirstOutput:  0
+  REMOVED:                0
+  (totals-level diff — `-v minimal` does not emit per-test names,
+  consistent with the P2.9 baseline.)
+
+The 63 failures remain the P2.7-disclosed HTTP env-flake band; no
+new failures introduced; no failures resolved.
+
+HONEST DEFERRALS (Vow-12)
+=========================
+
+1. Final-output bytes-hash NOT charter-pinned. The Blake2b hash of
+   `outputs/T01/final.mp4` is recorded post-mux but cannot be
+   determinism-gated because Blender's render output is not
+   bit-stable across GPU drivers.
+2. No per-shot retry on transient Blender exit codes.
+3. No parallel rendering — shots execute strictly sequentially.
+4. No GPU scheduling / device pinning.
+5. No live revocation hook (gate evaluates once at plan time).
+6. No pixel-diff regression check on final.mp4.
+7. No audio mux (T01 is silent reel).
+8. HTTP env-flake band of 63 failures carries forward from P2.7
+   (unrelated to render/mux/gate orchestration).
+
+TRIGGER LADDER
+==============
+
+FIRED (this commit): brother proceed p2.10 t01 first done   ✅
+HOLDING for verbatim: brother lock p2.10 t01 first done

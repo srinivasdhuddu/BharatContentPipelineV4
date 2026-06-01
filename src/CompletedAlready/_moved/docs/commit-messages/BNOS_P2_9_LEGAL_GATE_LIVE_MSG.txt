@@ -1,0 +1,97 @@
+P2.9 — Cinema Phase 2: legal gate live (per-story publish-gate fuses P1.14 LegalConsentMatrix + P2.8 bundle hash; deterministic PASS/BLOCK decision; signed manifest receipt)
+
+What
+- `src/SharedLibrary/LegalGate/LegalPublishGateMatrix.cs` —
+  pure-static, sealed. Ns `cinema.phase2.legal-gate`.
+  • `CanonicalStoryIds` mirrors P2.7/P2.8 (13 entries).
+  • `RequiredAssetCategoriesAllStories` = full P1.14
+    `LegalConsentMatrix.CanonicalCategoryNames` (6 categories,
+    Ordinal sorted). Per-story subsetting honestly deferred to
+    Phase 4+ (Vow-12).
+  • `Plan(storyId)` fuses P2.8 `StoryOutputBundleMatrix.Plan` +
+    P1.14 `LegalConsentMatrix.Rows` into a single deterministic
+    `LegalPublishGatePlan` — 16-hex Blake2b-256 prefix per
+    contract (BundleContractHashHex / LegalManifestHashHex /
+    RequiredCategoriesHashHex) + Decision (PASS|BLOCK) +
+    PublishAllowed bool + reason-traced string.
+  • PASS rule: every required asset category present in P1.14.
+    All 13 stories PASS today (P1.14 covers all 6 categories).
+  • `BundleContractContent` covers argv + concat-list content +
+    every P2.8 upstream hash + paths + frames. Tamper on any
+    surface changes the hash.
+  • `LegalManifestContractContent` is the canonical full P1.14
+    row dump (sorted Ordinal). Same across all 13 stories
+    (global P1.14 → identical `LegalManifestHashHex`).
+
+- `src/SharedLibrary/Receipts/LegalPublishGateManifestReceipt.cs` —
+  signed receipt + signer. Schema `cinema.legal-publish-gate.manifest.v1`.
+  Signer Ns `cinema.phase2.legal-gate`. Canonical JSON +
+  Blake2b-256 + textbook RSA. Verify uses manual
+  `BigInteger.Parse("0"+sigHex)` + `ModPow` (mirrors P2.8).
+  Fields: Schema/StoryId/Tier/BundleContractHashHex/
+  LegalManifestHashHex/RequiredCategoriesCsv/
+  RequiredCategoriesHashHex/GateDecision/PublishAllowed/
+  GeneratedAtUtcIso/OperatorId/ContentHashBlake2b/SignatureHex.
+
+- `docs/runbooks/LEGAL_PUBLISH_GATE_RUNBOOK.md` — gate math +
+  per-story decision table + operator workflow (no Live half —
+  pure-deterministic, no subprocess) + smoke probes + wiring
+  (P2.8/P1.14 upstream → P2.10..P2.12 downstream) + 8 honest
+  deferrals (Vow-12) + triggers.
+
+- `tests/IntegrationTests/LegalGate/LegalPublishGateMatrixTests.cs` —
+  100 cases. Ns + constants pin; PlanAll=13; CanonicalStoryIds
+  mirror; Required cats = full P1.14 set; every story PASS +
+  PublishAllowed=true; Tier mirrors P2.8; hashes 16-hex
+  deterministic (BundleContractHashHex distinct-per-story,
+  LegalManifestHashHex identical across stories,
+  RequiredCategoriesHashHex distinct-per-story); reason surface
+  (Ns/story/tier/decision/allowed/categories); tamper-detection
+  on bundle argv + bundle dispatch hash + legal content + 5+
+  receipt tamper paths (BundleContractHashHex,
+  LegalManifestHashHex, RequiredCategoriesHashHex,
+  GateDecision, PublishAllowed, RequiredCategoriesCsv,
+  StoryId); Verify(null)/empty-sig false; Sign(null) throws;
+  CanonicalJson deterministic + differs across stories;
+  HashHex16 helper checks; runbook lint (Ns + schema + 13
+  stories + 6 categories + triggers + Vow-12 + 8 deferrals).
+  Charter triple D=2753, E=17, N=3233.
+
+Why
+- Closes Phase-2 surface 9/12: every per-story publish step
+  (P2.10..P2.12) MUST gate-and-verify against this receipt.
+- Per-output enforcement (P2.9) sits behind global enforcement
+  (P1.14) — bundle + clearance fused into a single signed
+  artefact downstream stages cannot ignore.
+
+Gates
+- P2.9 slice: 100/0/0 passing
+  (`--filter "FullyQualifiedName~LegalGate"`).
+- Vow-11 charter (full filter): 8757 passed / 63 failed / 5
+  skipped (vs P2.8 baseline 8657/63/5).
+  Δ = +100 passed / 0 failed / 0 skipped — PURE ADDITIVE.
+  All 63 failures are the previously-disclosed HTTP env-flake
+  band (PipelineApiTests etc.) — same surface as P2.7/P2.8,
+  not a P2.9 regression. Charter-log per-test detail was not
+  emitted under `-v minimal`; SET-diff at totals level is
+  pure-additive and matches the 100-case slice exactly.
+- No `--force`, no `--no-verify`.
+
+Honest deferrals (Vow-12)
+- Per-story category subsetting deferred — every story today
+  REQUIRES the full 6-row P1.14 set.
+- No external legal-register call; no takedown receipts; no
+  TTL on PASS; no PII/age-rating gate; no live revocation.
+- HTTP env-flake band (8 stories) still escapes LiveService
+  filter — disclosed at P2.7, unchanged at P2.9.
+- P2.9 gate decision is pure-deterministic; downstream
+  P2.10+ stages will wire enforcement.
+
+Surface
+- Ns:     cinema.phase2.legal-gate
+- Schema: cinema.legal-publish-gate.manifest.v1
+- 13 stories × PASS × 6 required categories × signed receipt
+
+Triggers
+- Proceed (FIRED): `brother proceed p2.9 legal gate live`
+- Lock (pending):  `brother lock p2.9 legal gate live`

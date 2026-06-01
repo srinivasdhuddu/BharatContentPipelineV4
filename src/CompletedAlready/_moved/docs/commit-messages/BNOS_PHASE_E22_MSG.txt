@@ -1,0 +1,30 @@
+E22 — End-to-End Provenance Chain [KAN-200 under KAN-175]
+
+Every frame's lineage merkle-chained + signed end-to-end:
+source-asset → motif → render-kernel → mux → publish.
+Per Master Plan v2 §11.4 and Jira KAN-200.
+
+Primitives delivered:
+  - ProvenanceLink schema cinema.prov.link.v1:
+      LinkIndex, StageTag, PayloadHashBlake2b,
+      PreviousLinkHashBlake2b, LinkHashBlake2b, SignatureHex.
+  - ProvenanceChainReceipt schema cinema.prov.chain.v1:
+      JobId, Links:ImmutableArray<ProvenanceLink>,
+      MerkleRootBlake2b, ChainHashBlake2b, SignatureHex.
+  - ProvenanceLinkSigner (Ns cinema.prov.link):
+      Refuses genesis-prev-non-empty, non-genesis-prev-empty,
+      link-index-negative, stage-tag-empty, payload-hash-empty.
+  - ProvenanceChainSigner (Ns cinema.prov.chain):
+      Validates link-index sequential, link.prev = prior.linkHash,
+      every link signed. Merkle root over link-hash list.
+      Refusals: job-id-empty | links-default/-empty
+                | link-unsigned | link-index-non-sequential
+                | link-prev-mismatch.
+
+Tests Phase=Real-Prov-E22 = 13/13 in 64 ms. Five-stage chain
+(asset→motif→kernel→mux→publish) verifies end-to-end; each link
+verifies independently; tamper of merkle root breaks Verify;
+broken chain prev / non-sequential index / unsigned link all
+refused. Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E23 Multi-Modal Output.

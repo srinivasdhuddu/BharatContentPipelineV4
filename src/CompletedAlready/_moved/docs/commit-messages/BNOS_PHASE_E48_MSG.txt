@@ -1,0 +1,41 @@
+E48 — OperatorIntent [KAN-323 under KAN-175]
+
+Engine admission gate per Master Plan v2 §11.3. The new client UX
+(brother-designed; old src/client frozen) sends a signed
+OperatorIntentReceipt; the engine refuses to begin work unless
+that receipt verifies. JSON contract is fixed by this commit.
+
+Primitives delivered:
+  - PerformanceModeTag { Slideshow, RealPerformance } (mirrors E33
+    PerformanceContractTag at the operator boundary)
+  - OperatorIntentReceipt schema cinema.intent.operator.v1:
+      IntentId, OperatorId, StoryAxisTag, NativityAxisTag,
+      PerformanceMode, TargetEmbodimentId,
+      TargetDurationSeconds, TargetFramesPerSecond,
+      CreatedAtUtc, IntentHashBlake2b, SignatureHex
+  - OperatorIntentSigner (Ns cinema.intent.operator):
+      .Assemble / .Sign / .Verify
+  - OperatorIntentAdmission (Ns cinema.intent.admission):
+      .Admit(receipt, e, n) — null + schema + Verify gate.
+
+Refusals:
+  intent-id-empty | operator-id-empty
+  story-axis-empty | nativity-axis-empty
+  performance-mode-unknown
+  target-embodiment-empty
+  target-duration-non-positive | target-fps-non-positive
+  created-at-empty | created-at-not-utc | created-at-unparseable
+
+Fixture default UTC: 2026-05-04T12:00:00Z (Lock-Practice clause 10).
+Enum serialised via JsonStringEnumConverter so canonical JSON is
+stable across versions.
+
+Tests Phase=Real-Intent-E48 = 16/16 in 59 ms. Tamper detection on
+OperatorId + PerformanceMode confirmed. Admit() rejects null,
+unsigned, and wrong-schema receipts. Charter triple D=2753 E=17 N=3233.
+
+Charter clauses honoured: sealed record primary-ctor, pure-static
+signer + admission, Ns reason-trace, Blake2b + textbook-RSA, no
+--force / --no-verify, no shortcut flags.
+
+Next per amended order: E34 ENS (KAN-328) Emergent Narrative System.

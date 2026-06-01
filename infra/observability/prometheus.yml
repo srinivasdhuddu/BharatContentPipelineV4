@@ -1,0 +1,47 @@
+# OBS.2 — Prometheus scrape + alert config
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    monitor: bharat-pipeline
+    environment: dev
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: otel-collector
+    static_configs:
+      - targets: ["otel-collector:8888"]
+
+  # P1.7 — direct /metrics scrape from every Bharat .NET service.
+  # Mirrors AddBharatTelemetry().AddPrometheusExporter() + MapBharatMetrics().
+  # Container names match docker-compose.yml; port 8080 is the in-cluster port.
+  - job_name: bharat-services
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+        - "bharat_apigateway:8080"
+        - "bharat_orchestrator:8080"
+        - "bharat_content:8080"
+        - "bharat_translation:8080"
+        - "bharat_bgm:8080"
+        - "bharat_youtube:8080"
+        - "bharat_script:8080"
+        - "bharat_scriptanalyzer:8080"
+        - "bharat_motiondirector:8080"
+        - "bharat_voice:8080"
+        - "bharat_style:8080"
+        - "bharat_factory:8080"
+        - "bharat_assetintel:8080"
+        - "bharat_timeline:8080"
+        - "bharat_render:8080"
+        - "bharat_intelligence:8080"
+        - "bharat_lab:8080"
+        - "bharat_narrative:8080"
+        - "bharat_validation:8080"
+        - "bharat_intel:8080"     # SceneIntelligenceService

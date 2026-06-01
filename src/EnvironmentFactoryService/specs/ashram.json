@@ -1,0 +1,25 @@
+{
+  "id": "ashram",
+  "displayName": "Forest Ashram / Hermitage",
+  "description": "Rishi's hermitage. Thatched hut, sacred fire, banyan tree, deer grazing, gentle clearing.",
+  "scale": "intimate",
+  "sky":   { "fallback_rgb": [0.7, 0.75, 0.6], "strength": 0.9 },
+  "sun":   { "loc": [4, -4, 7], "rotation_deg": [55, 0, 30], "energy": 2.8, "color": [1.0, 0.93, 0.75] },
+  "ground":{ "kind": "plane", "size": 40, "color": [0.4, 0.4, 0.25], "roughness": 0.95 },
+  "geometry_hints": [
+    { "name": "Hut",    "kind": "cube",   "count": 1, "loc": [-3, 4, 1.0], "size": [3, 3, 2], "color": [0.55, 0.4, 0.25] },
+    { "name": "Roof",   "kind": "cone",   "count": 1, "loc": [-3, 4, 2.5], "size": [3.5, 3.5, 1.5], "color": [0.5, 0.32, 0.18] },
+    { "name": "FirePit","kind": "cylinder", "count": 1, "loc": [0, 0, 0.1], "size": [0.8, 0.8, 0.15], "color": [0.25, 0.18, 0.12] },
+    { "name": "Tree",   "kind": "cylinder", "count": 1, "loc": [4, 5, 2.5], "size": [1.0, 1.0, 5.0], "color": [0.3, 0.2, 0.12] },
+    { "name": "Canopy", "kind": "sphere",   "count": 1, "loc": [4, 5, 6.5], "size": [4.5, 4.5, 4.5], "color": [0.22, 0.45, 0.22] }
+  ],
+  "camera":{ "loc": [0, -7, 1.6], "rotation_deg": [86, 0, 0], "focal_mm": 50 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/forest_slope_2k.exr"
+  ],
+  "mattePrompts": [
+    "rishi's forest ashram clearing at dawn, thatched hut, sacred fire smoke, banyan tree, deer grazing, peaceful, painterly Indian classical art",
+    "ashram at dusk, lamps lit, sage meditating, stars emerging",
+    "ashram in monsoon, rain, lush green, tranquil"
+  ]
+}

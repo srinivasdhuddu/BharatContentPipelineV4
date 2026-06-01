@@ -1,0 +1,91 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.0" />
+    <PackageReference Include="xunit" Version="2.9.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="FluentAssertions" Version="6.12.0" />
+    <PackageReference Include="YamlDotNet" Version="15.1.6" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SharedLibrary\SharedLibrary.csproj" />
+    <!--
+      Reference analyzer as a regular project (NOT OutputItemType=Analyzer)
+      so the lock gate can read the analyzer's public surface for parity
+      tests. Wiring the analyzer to act on this and other projects is the
+      U.4.b shipping step, gated on a separate trigger.
+    -->
+    <ProjectReference Include="..\..\src\Analyzers\Cinema.Cast.Analyzers\Cinema.Cast.Analyzers.csproj" />
+    <!--
+      Phase A sub-step A.5 (V6p): saga consumes signed PerformancePlan.
+      Reference OrchestratorService so the PhaseAPlanConsumerLockGate
+      can pin RenderHandoffSaga's ConsumePerformancePlan step.
+    -->
+    <ProjectReference Include="..\..\src\OrchestratorService\OrchestratorService.csproj" />
+    <!--
+      Master Plan Row 3 (FirstMovie Quarantine) FMQ-A8: reference the
+      new Director sibling so the lock gate can scan its compiled
+      assembly with FirstMovieQuarantineScanner / Gate (G-FMQ-5).
+    -->
+    <ProjectReference Include="..\..\src\BharatCinemaOSDirector\BharatCinemaOSDirector.csproj" />
+    <!--
+      Tier 5b microservice wiring pass: reference BgmService so the
+      Tier5BBgmConsumerLockGate can verify the additive EmergentScoreConsumer
+      bridge from substrate (E38) into the service.
+    -->
+    <ProjectReference Include="..\..\src\BgmService\BgmService.csproj" />
+    <!--
+      Phase W.0 (render-engine honesty): reference CinematicRenderService
+      so PhaseWRenderEngineHonestyLockGate can reflect across every
+      public concrete IRenderEngine implementation and assert each one
+      is explicitly classified in the gate's engine-kind map.
+    -->
+    <ProjectReference Include="..\..\src\CinematicRenderService\CinematicRenderService.csproj" />
+    <!--
+      N18 Phase U Wave U.5: reference StyleService so the
+      StyleSeamContractTests can pin the BharatBootstrapStyleProfileRegistry
+      and `AddBharatStyleSeams()` DI extension contract.
+    -->
+    <ProjectReference Include="..\..\src\StyleService\StyleService.csproj" />
+  </ItemGroup>
+
+  <!--
+    Row 3b PilotFence: ship the signed-fence JSON inventory as
+    test-runtime content. Pilot-agnostic primitives in src/SharedLibrary
+    read this artefact at gate-time.
+  -->
+  <ItemGroup>
+    <Content Include="..\..\manifests\pilot-fence\pilot-fence-v1.json">
+      <Link>manifests\pilot-fence\pilot-fence-v1.json</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!--
+      P-CLEAN S11 — Product-Purity Lock Gate. Frozen allowlist of every
+      src/**/*.cs file that currently contains a forbidden POC token
+      (krishna|arjuna|kurukshetra|bhagavad|firstmovie|tier-a/b/c|T01..T13).
+      ProductPurityLockGate fails the build if any src/ file outside this
+      allowlist gains a forbidden token (regression) OR if any file in
+      this allowlist no longer contains one (allowlist rot). N18 Phase U,
+      N19 Phase R, N20 Phase E drain this allowlist as substrate refactor
+      lands.
+    -->
+    <Content Include="ProductPurityAllowlist.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

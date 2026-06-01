@@ -1,0 +1,18 @@
+E15.T5 — Proposal-only gate [KAN-272][KAN-195]
+
+Surface (`src/SharedLibrary/Intelligence/Taste/V1/Gate/`):
+
+* `TasteProposal(Schema, EvaluationHashBlake2b, ProposalKind,
+  RewardMicro, NeverGatesDeterminism:bool, ProposalHashBlake2b,
+  SignatureHex)` schema `cinema.taste.proposal.v1`.
+* `TasteGate.Propose(eval, proposalKind, d, e, n)` Ns
+  `cinema.taste.gate`. Verifies signed eval, emits proposal
+  with `NeverGatesDeterminism=true`. Pure-static, sealed records,
+  charter-signed.
+
+Refusals (2): proposal-kind-empty, evaluation-unsigned.
+
+CIL #1 honoured (behind determinism, proposal-only).
+
+Tests `Phase=Real-Taste-T5` — 9/9 in 62 ms with charter triple.
+Charter §3 §5 §6 §7 §9 §12 honoured.

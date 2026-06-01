@@ -1,0 +1,15 @@
+E15.T1 — Taste weight vector primitive [KAN-268][KAN-195]
+
+Surface (`src/SharedLibrary/Intelligence/Taste/V1/Weights/`):
+
+* `TasteAxisWeight(AxisTag, WeightMicro)` sealed record.
+* `TasteWeightVector(Schema, WeightsVersion, Weights,
+  WeightsHashBlake2b, SignatureHex)` schema
+  `cinema.taste.weights.v1`.
+* `TasteWeightVectorSigner` Ns `cinema.taste.weights`.
+
+Refusals (5): weights-version-empty, weights-default,
+weights-empty, axis-tag-empty, duplicate-axis.
+
+Tests `Phase=Real-Taste-T1` — 11/11 in 70 ms with charter triple
+D=2753 E=17 N=3233. Charter §3 §5 §6 §7 §9 §12 honoured.

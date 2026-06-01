@@ -1,0 +1,44 @@
+Phase A3 — Piper TTS runner + LipSync wire-through (REAL_CINEMA_OS_LOCK_PLAN)
+
+What landed
+- SpeechClip schema (cinema.rcos.runtime.tts.speechclip.v1): signed
+  PascalCase record carrying text, voice, language, sample-rate,
+  sample-count, fps, frame-aligned int-thousandths envelope, PCM hash,
+  PCM byte length, Piper version line, honest status enum, seed hash.
+  PCM stays beside the JSON (audio.pcm) — only the hash + length are
+  signed.
+- PiperProbe: honest stateless probe of `piper --version` / `--help`.
+  Never throws; absent binary → null.
+- PiperRunner: runs `piper --model <path> --output_raw` and pipes text
+  on stdin when Piper is on PATH AND the model exists; otherwise emits
+  DeterministicPlaceholderWaveform (Blake2b-seeded xorshift64 PCM with
+  triangular envelope). Status field records which path was taken.
+- DeterministicPlaceholderWaveform: byte-deterministic 16-bit LE mono
+  PCM @ 22050 Hz, seeded by Blake2b(voice|text|jobId|rate).
+- EnvelopeExtractor: pure integer PCM → per-frame mean-abs amplitude in
+  int thousandths [0..1000]. No float in output.
+- SpeechClipSigner: full schema/range guards (text/voice/lang non-empty,
+  envelope length == frame count, all envelope values in [0..1000],
+  audio hash non-empty, audio length positive). Blake2b-256 + textbook
+  RSA charter triple.
+- SpeechToLipSyncBridge: one-line bridge from signed SpeechClip to a
+  signed A2 LipSync ActionClip — same envelope, same fps, same frame
+  count. Closes the A2/A3 loop.
+- Sample app tools/PhaseA3Sample writes speech.json + speech.pcm +
+  lipsync.json + lipsync.py + render.json with frozen Blake2b hashes
+  in samples/phase-a3/README.md, then runs the emitted Blender script
+  through BlenderRunner (placeholder fallback on this host).
+
+Honest status
+- Piper absent + Blender absent on this host → Status fields record the
+  fallback path; all signatures remain valid; downstream pipeline still
+  produces signed deterministic artefacts.
+- Phase A4 (ffmpeg / mp4) and A5 (seed asset library) remain ahead.
+
+Tests
+- tests/IntegrationTests/Runtime/Tts/PiperRunnerTests.cs: 12/12 green.
+- Full Runtime subset: 54/54 green (12 BlenderRunner + 4 emitter wireup
+  + 13 ActionPrimitives + 12 PiperRunner + 12 RenderPath + 1 extra).
+
+No --force, no --no-verify. Charter rules #1, #4, #5, #6, #7, #9, #10,
+#12 all preserved.

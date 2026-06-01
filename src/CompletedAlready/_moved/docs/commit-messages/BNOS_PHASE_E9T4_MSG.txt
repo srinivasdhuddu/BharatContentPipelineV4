@@ -1,0 +1,15 @@
+E9.T4 — Twin CIL#2 cache [KAN-314][KAN-192]
+
+Surface (`src/SharedLibrary/Intelligence/TwinReal/V1/Cache/`):
+
+* `TwinCacheKey(SeedMicro, WeightsHashBlake2b, InputHashBlake2b)`
+  sealed record, value equality.
+* Static `TwinPredictionCache` Ns `cinema.twin.real.cache`,
+  `ConcurrentDictionary` store, `TryGet/Put/Clear/Count`.
+
+CIL constraint #2 honoured: seed-replayable inference cache keyed by
+(seed, weightsHash, inputHash) — Blake2b-derived hashes.
+
+Tests `Phase=Real-Twin-T4` — 8/8 in 46 ms charter triple.
+`[Collection("TwinCache")] DisableParallelization=true`.
+Charter §3 §4 §5 §6 §7 §9 §12 honoured.

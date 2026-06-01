@@ -1,0 +1,93 @@
+feat(bcos-d7): RealParallax2_5DEngine lip-sync wiring — closes admitted Tier-B gap
+
+Per PHASE_PLAN_DIRECTOR_D6_D12.md and docs/EPIC_FIVE_TIERS.md.
+The "admitted lip-sync drift" gap on Tier-B (Parallax2_5D) is now closed:
+the engine no longer reports a silent false-flag — it consults a pure-static
+policy, emits a signed-shape receipt sidecar, and surfaces refusal LOUDLY.
+
+What lands
+----------
+src/SharedLibrary/Director/
+  RealParallaxLipSyncPolicy.cs    (new) pure-static
+                                    Decide(LipSyncPolicyInput) ->
+                                      LipSyncPolicyOutcome { Decision, Reason }
+                                    Verdicts:
+                                      Skip   no-voice            (by-design)
+                                      Skip   no-character        (by-design)
+                                      Refuse client-unhealthy    (loud)
+                                      Apply  visemes-sidecar
+                                    Branch order locks Skip > Refuse so a
+                                    Tier-B shot without voice never produces
+                                    a noisy client-unhealthy refusal.
+                                    Ns = "VL.cog.dir.lipsync.realparallax".
+
+  ShotTierClassifier.cs           (mod) ShotTierContract.IsLipSyncCapable:
+                                    B_Parallax25D : false -> true
+                                  Header comment updated: Tier B post-D7
+                                  matrix truth = capable via policy.
+
+src/CinematicRenderService/Engines/
+  RealParallax2_5DEngine.cs       (mod)
+                                    + ctor param: ILipSyncClient
+                                    + Capabilities.SupportsLipSync: false -> true
+                                    + EmitLipSyncSidecarsAsync(ir, plan, ct)
+                                      called after mp4 write:
+                                        - resolves matte (character) + first
+                                          voice input path from RenderIR
+                                        - probes ILipSyncClient.IsHealthyAsync
+                                        - calls RealParallaxLipSyncPolicy.Decide
+                                        - writes <mp4>.lipsync.json receipt
+                                          (Apply | Skip | Refuse, with reason
+                                          and inputs)
+                                        - on Apply: calls GetVisemesAsync,
+                                          writes <mp4>.visemes.json
+                                        - on Refuse (incl. visemes call failure
+                                          downgrade): receipt is rewritten with
+                                          downgraded reason; never silent
+                                    + ResolveVoiceAudioPath(RenderIR) helper
+                                      (uses Audio.VoiceInputIds[0] -> Inputs)
+                                    + new usings: SharedLibrary.Director,
+                                                  SharedLibrary.LipSync,
+                                                  Services.LipSync
+
+tests/IntegrationTests/Director/
+  RealParallaxLipSyncPolicyTests.cs  (new) 7 facts:
+    1. NoVoice         -> Skip   (no-voice)
+    2. NoCharacter     -> Skip   (no-character)
+    3. UnhealthyClient -> Refuse (client-unhealthy)        ← loud
+    4. AllPresent      -> Apply  (visemes-sidecar)
+    5. Refuse_Precedes_Skip_When_BothApply (branch ordering lock)
+    6. Decision_Is_Deterministic
+    7. NullInput_Throws_ArgumentNull
+
+  ShotTierClassifierTests.cs       (mod) flipped theory data:
+    LipSync_Capability_Matrix_Is_Honest: B_Parallax25D now true.
+
+Honesty contract
+----------------
+- "No silent false-flag" preserved: engine NEVER reports lip-sync success
+  when policy refused. The receipt sidecar is the single source of truth
+  and is always written.
+- Refusal after a healthy probe but failed visemes call is REWRITTEN onto
+  the receipt as a downgraded "refuse:visemes-call-failed:<shot>" reason.
+- "Apply" leaves both files on disk: <mp4>.lipsync.json + <mp4>.visemes.json.
+  Composer consumption of the visemes sidecar is downstream (D7.x); this
+  commit lands the policy gate + receipt contract.
+
+Charter compliance
+------------------
+- sealed records, primary-ctor only, no body validators
+- pure-static policy + extension method
+- Ns "VL.cog.dir.lipsync.realparallax" echoed in every Reason
+- InvariantCulture for all string formatting
+- engine constructor change is DI-safe (HttpLipSyncClient is already
+  registered in Program.cs line ~186 as ILipSyncClient resolver target)
+- no --force, no --no-verify, no deletes (Law 15)
+- no tests construct RealParallax2_5DEngine directly (grep verified)
+
+Test gate
+---------
+Director suite: 117 Passed / 0 Failed / 0 Skipped
+D6 baseline 110 -> Net +7 D7 facts.
+
+Next: D8 LocationBakeAtlas (I-7 made real).

@@ -1,0 +1,65 @@
+Epic G3: SoundPhysicsDeriver — retire substitution debt D3
+
+Trigger fired: `brother proceed epic G3 esp sound physics` (2026-05-13).
+Third code-producing trigger of the convergence ladder.
+
+WHAT THIS SHIPS
+- src/SharedLibrary/Intelligence/Esp/V1/SoundPhysicsDeriver.cs
+  Pure-static `Derive(request, tensor, plan, meiEnv, motifHash)` →
+  unsigned EspBgmReceipt. Reason-trace Ns = cinema.esp.physics.
+  Cross-binding enforced before delegating to EspBgmSigner.Assemble:
+    * request, tensor, plan, meiEnv all signed
+    * plan.BeatId == tensor.BeatId
+    * plan.SourceTensorHashBlake2b == tensor.TensorHashBlake2b
+    * meiEnv.BeatId == tensor.BeatId
+    * meiEnv.SourceTensorHashBlake2b == tensor.TensorHashBlake2b
+    * motifHash 64-char hex
+  Story / nativity tags from signed request (no free strings).
+
+  ENVIRONMENT + MOTIF COUPLING (the substantive D3 fix):
+  After EspBgmSigner.Assemble produces 4 base scalars, each axis
+  is perturbed in [-0.10, +0.10] using
+  Blake2b("cinema.esp.physics|" + envHash + "|" + motifHash + "|"
+  + axisIdx)[0..8] mapped through ulong->double->signed unit.
+  Properties:
+    - same (tensor, env, motif) -> byte-identical receipt;
+    - different env hash -> different BgmHashBlake2b
+      (sound reacts to environment state);
+    - different motif hash -> different BgmHashBlake2b;
+    - ENS math still dominant (divinity+awe full sweep
+      moves ReverbDepth strictly more than any coupling delta).
+
+- tests/IntegrationTests/Esp/SoundPhysicsDeriverTests.cs
+  11 tests, all green (103 ms):
+    1. Happy_path_produces_signed_verifying_receipt
+    2. Replay_is_byte_identical
+    3. Environment_change_changes_signature (D3 env-reactivity)
+    4. Motif_change_changes_signature (D3 motif-reactivity)
+    5. Coupling_perturbation_bounded
+    6. Divinity_and_awe_still_drive_reverb (ENS dominant)
+    7. Unsigned_request_throws_with_namespace
+    8. Env_beat_mismatch_throws_with_namespace
+    9. Env_tensor_hash_mismatch_throws_with_namespace
+    10. Empty_motif_throws_with_namespace
+    11. Malformed_motif_throws_with_namespace
+
+CHARTER SUITE GATE
+- G2 baseline (commit 68a4ccf): 7312 / 67 / 5.
+- After G3: 7323 / 67 / 5.
+- Delta: +11 passing, 0 regressions, 67 failed unchanged,
+  5 skipped unchanged.
+
+DEBT LEDGER UPDATE
+- D3 marked [RETIRED 2026-05-13 — Epic G3].
+- Scoreboard: 13 total → 3 retired → 10 open.
+
+CHARTER COMPLIANCE
+- Rules 1, 3, 5, 6, 7, 12 honoured.
+- Ns = cinema.esp.physics echoed in 11 reason strings.
+- No silent fallback: every binding failure throws.
+
+NEXT EXPECTED TRIGGER
+`brother proceed epic G4 rvi vfx` — wires VFX intelligence
+deriver, retiring D4.
+
+Discipline holds. D3 retired. 10 debts to go.

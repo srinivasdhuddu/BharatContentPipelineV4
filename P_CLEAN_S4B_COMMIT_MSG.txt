@@ -1,0 +1,35 @@
+P-CLEAN S4b: AssetFactoryService FirstMovie keyframe service moved to Dust
+
+Moved (git mv, history preserved):
+  src/AssetFactoryService/Services/FirstMovie/FirstMovieKeyframeService.cs
+    -> DustForTheCinemaOS/FirstMovie/src/AssetFactoryService/Services/FirstMovie/
+  src/AssetFactoryService/Controllers/FirstMovieKeyframeController.cs
+    -> DustForTheCinemaOS/FirstMovie/src/AssetFactoryService/Controllers/
+  tests/IntegrationTests/FirstMovie/FirstMovieKeyframeServiceTests.cs
+    -> DustForTheCinemaOS/FirstMovie/tests/IntegrationTests/FirstMovie/
+
+  Total: 3 files moved.
+
+Edited (DI cleanup):
+  src/AssetFactoryService/Program.cs
+    - Removed `AddSingleton<IFirstMovieKeyframeService, FirstMovieKeyframeService>()`.
+    - Kept `Configure<FirstMovieReferenceFacesOptions>(...)` so the data class
+      FirstMovieReferenceFaces (still in src, pending S6 character-roster
+      extraction) remains configurable from the `FirstMovie:Refs` section.
+    - Updated comment to reflect P-CLEAN S4b status.
+
+What stays in src (deferred to S6 character-roster extraction):
+  - src/AssetFactoryService/Services/FirstMovie/FirstMovieReferenceFaces.cs
+    (data holder + options). Pinned by `KrishnaIdentityRigTests.ReferenceFaces_Cs_Aligned`
+    lint gate — moving prematurely would break the lint without coordinated
+    rework of the whole KrishnaIdentity test surface.
+
+Verifications:
+  - dotnet build BharatContentPipelineV3.slnx: 0 Error(s), 246 Warning(s).
+  - IntegrationTests filter ~FirstMovie&!~Live: 130 / 1 / 0.
+    The 1 failure is still the pre-existing `LipSyncAnimatorArtefactsLintTests.
+    RequiredFile_Exists` looking for src/LipSyncAnimatorService/README.md
+    (deleted in commit fdcb640 long before this session). Unchanged across
+    S3/S4a/S4b — not a regression.
+
+Plan: /memories/repo/P_CLEAN_SUBPLAN.md

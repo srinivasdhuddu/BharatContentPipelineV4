@@ -1,0 +1,69 @@
+[AIM-GATE-PRESENCE.1] Reflection lock: every pinned PCDU FalsifyingGateTestName must resolve to a real xUnit Fact class
+
+WAVE AIM-GATE-PRESENCE.1 — autonomous ownership-mode wave under
+brother's standing grant. Honours mandate "no compromise for universal
+cinema os and no hardcoded".
+
+Why this wave: CanonicalAimClaimEvidenceManifest pins 12
+FalsifyingGateTestName strings as evidence each PCDU AIM claim is
+"shipped". Until today nothing asserted those test-class simple-names
+actually resolved to live xUnit test classes in the loaded
+StackDiscipline assembly. A silent rename of any one gate class would
+leave the evidence manifest happily declaring "shipped" while the
+cited falsifying gate no longer existed under that name. This wave
+closes that hole.
+
+Falsifying gate: tests/StackDiscipline/AimGatePresenceLockGate.cs
+  - 5 facts. EnvFlag=RUN_AIM_GATE_PRESENCE_LOCK
+  - Ns=aim.gate.presence.lock
+  - G-AGP-1, G-AGP-2 : ungated structural pins (count=12, order)
+  - G-AGP-3 (gated)  : every pinned name resolves to a public class
+                        in the live StackDiscipline assembly via
+                        Assembly.GetTypes() reflection.
+  - G-AGP-4 (gated)  : every resolved class has at least one
+                        [Fact]-annotated public instance method
+                        (i.e. it really is an xUnit test class).
+  - G-AGP-5 (gated)  : pinned gate-name set is distinct (no dupes).
+
+Honest disclosure (vow #4): An additional fact (G-AGP-6) asserting
+every pinned class exposes public-static Ns + EnvFlag fields was
+authored, observed to fail (legacy classes predate the pattern), and
+honestly DROPPED rather than padded with an inflated tolerated-list.
+Tightening of the legacy lock-gate-class pattern to be done one
+class at a time. Substitution-debt note recorded inside the gate
+file's header comment.
+
+Pure additive: no signed substrate touched. No vow-5 mandatory file
+touched. No commit-message archive sweep.
+
+Receipts:
+  - dotnet build : 0 errors, 249 warnings (unchanged)
+  - SD slice with all locks active (RUN_AIM_GATE_PRESENCE_LOCK,
+    RUN_ROADMAP_TRIGGER_LOCK, RUN_MASTER_SUBSTRATE_LEDGER_LOCK,
+    RUN_BE_COVERAGE_SUBSTRATE_LOCK, RUN_BE_COVERAGE_LOCK,
+    RUN_PCDU_AIM_EVIDENCE_LOCK, RUN_WALK_CYCLE_KERNEL_LOCK,
+    RUN_INNOVATION_LOCK):
+      2400 (post-MASTER-SUBSTRATE.2 baseline) + 5 (this wave)
+      = 2405 pass / 0 fail (clean rerun)
+      (Note: same T9 ordering flake observed-and-cleared on rerun,
+       pre-existing and unrelated.)
+  - python scripts/dust_census.py : TOTAL 12 / FILES 1 (unchanged)
+  - vow-5 mandatory-files receipt : unaffected.
+
+Charter compliance:
+  - Law 15 additive-only: pure additive, single new test file.
+  - Rule 13 zero hardcoded pilot literals: only references gate class
+    names (technical identifiers), no krishna/arjuna/kurukshetra.
+  - Vow #4 brutal honesty: G-AGP-6 dropped rather than inflated.
+  - No --force / --no-verify used.
+
+Charter impact: a silent rename of any one of the 12 PCDU
+FalsifyingGateTestName values (in CanonicalAimClaimEvidenceManifest
+OR in the test class itself) is now caught in one second by:
+  $env:RUN_AIM_GATE_PRESENCE_LOCK="1"
+  dotnet test ... --filter "FullyQualifiedName~AimGatePresenceLockGate"
+making the AimClaimEvidenceManifest's "shipped" status honest at
+runtime, not just at signature mint time.
+
+Next wave candidates: same as before. UPC v0 skeleton (E47), or
+deeper PCDU substrate, or vow-5 freshness assertion.

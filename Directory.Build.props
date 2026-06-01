@@ -1,0 +1,27 @@
+<Project>
+
+  <!--
+    Bharat Cinema OS · Phase U sub-step U.4.b · build-time analyzer wiring.
+
+    Applies the Cinema.Cast.Analyzers (BCO001 — Charter Rule 13
+    forbidden proper-noun literal) analyzer to EVERY project in the
+    solution, EXCEPT the analyzer project itself (which cannot
+    reference itself).
+
+    Severity defaults to Warning. To promote to build-breaking Error
+    set <BCO001AsError>true</BCO001AsError> per-project or
+    repo-wide.
+  -->
+
+  <PropertyGroup>
+    <BharatPhaseUAnalyzerWired>true</BharatPhaseUAnalyzerWired>
+  </PropertyGroup>
+
+  <ItemGroup Condition=" '$(MSBuildProjectName)' != 'Cinema.Cast.Analyzers' ">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src\Analyzers\Cinema.Cast.Analyzers\Cinema.Cast.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

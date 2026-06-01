@@ -1,0 +1,22 @@
+{
+  "id": "mathura",
+  "displayName": "Mathura Streets",
+  "description": "Krishna's birth city. Narrow lanes, sandstone houses, river ghats nearby, prison cell motif.",
+  "scale": "intimate",
+  "sky":   { "fallback_rgb": [0.65, 0.55, 0.4], "strength": 0.8 },
+  "sun":   { "loc": [3, -5, 7], "rotation_deg": [50, 0, 25], "energy": 3.0, "color": [1.0, 0.85, 0.6] },
+  "ground":{ "kind": "plane", "size": 40, "color": [0.55, 0.45, 0.35], "roughness": 0.85 },
+  "geometry_hints": [
+    { "name": "HouseL", "kind": "cube", "count": 4, "loc": [-7, -2, 2], "spacing": [0, 5, 0], "size": [4, 4, 4], "color": [0.65, 0.45, 0.3] },
+    { "name": "HouseR", "kind": "cube", "count": 4, "loc": [ 7, -2, 2], "spacing": [0, 5, 0], "size": [4, 4, 4], "color": [0.6, 0.42, 0.28] }
+  ],
+  "camera":{ "loc": [0, -8, 1.7], "rotation_deg": [88, 0, 0], "focal_mm": 35 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/spaichingen_hill_2k.exr"
+  ],
+  "mattePrompts": [
+    "Mathura city street at night, lightning storm, prison gates, monsoon rain, dramatic chiaroscuro, painterly Indian classical art",
+    "Mathura by day, narrow sandstone lanes, market stalls, painted lively scene",
+    "Mathura river ghats, devotees with lamps, sunset reflections"
+  ]
+}

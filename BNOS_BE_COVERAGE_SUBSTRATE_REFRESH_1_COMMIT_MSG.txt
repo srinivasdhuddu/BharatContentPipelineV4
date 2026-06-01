@@ -1,0 +1,140 @@
+[BE-COVERAGE-SUBSTRATE-REFRESH.1] Honest substrate-truth refresh for BE-12..22 (Computational Metaphysics + Chetana-Kshetra rows). Non-additive manifest update with vow-4 disclosure.
+
+WAVE BE-COVERAGE-SUBSTRATE-REFRESH.1 — direct response to brother's
+correction: "i already told you that you should organize from my
+brothermemory and work from it to the universal cinema os".
+
+The last three waves shipped this session (VOW5-CONTENT-FLOOR /
+AIM-STATUS-HONESTY / LOCKGATE-UNIQUENESS) were meta-discipline
+gates, not actual MyBrotherMemory progress. Re-reading
+src/MyBrotherMemory/TASK_INDEX_2026_05_31.md + EXECUTION_TRACKER
++ CurrentlyWorking surfaces a direct vow-4 violation that this
+wave closes.
+
+## The drift
+
+src/SharedLibrary/Intelligence/Stack/BeCoverage/V1/CanonicalBeCoverageManifest.cs
+canonical headline reported (pre-this-wave):
+
+  shipped=0  partial=2  locked=9  notStarted=7  held=4   (BE-1..22)
+
+with BE-12..18 marked NotStarted ("task locked; awaits Phase NN trigger")
+and BE-19..22 marked Held ("task file held until Phase 25-27 land").
+
+That snapshot pre-dated:
+  - Tier 3.1 LivedState  (BE-17) substrate sealed in Observer/V1/Evolution/LivedStateEvolutionEngine.cs
+  - Tier 3.2 ECPE        (BE-12) substrate sealed in Ecpe/V1/EcpePropagator.cs
+  - Tier 3.3 MSE         (BE-13) substrate sealed in Mse/V1/MseEvaluator.cs
+  - Tier 3.4 MemSed      (BE-16) substrate sealed in MemSed/V1/MemSedEngine.cs
+  - Tier 3.5 CEE         (BE-14) substrate sealed in Cee/V1/CeeStepper.cs
+  - Tier 3.6 TSR         (BE-15) substrate sealed in Tsr/V1/TsrCompiler.cs
+  - Tier 5.3 BRF Core    (BE-18) substrate sealed in Brf/V1/BrfKernel.cs
+  - Tier 5.4 Triple Proj (BE-19) substrate sealed in Brf/V1/BrfProjector.cs
+  - Tier 5.5 Liminal Act (BE-20) substrate sealed in Brf/V1/BrfActivationKernel.cs
+  - Tier 5.6 Beauty      (BE-21) substrate sealed in Brf/V1/BeautyKernel.cs
+  - Tier 5.7 Resonance   (BE-22) substrate sealed in Brf/V1/ResonanceKernel.cs + ResonanceRecords.cs
+
+All 11 substrate files VERIFIED on disk (PowerShell Test-Path
+sweep, 2026-06-01). All 12 task files (TASK_BRF_PHASE27..32 +
+TASK_EMOTIONAL_CONTINUUM_PHYSICS_ENGINE / MYTHIC_SYMBOL_ENGINE /
+CINEMATIC_ENTROPY_ENGINE / TEMPORAL_SUBJECTIVITY_RUNTIME /
+MEMORY_SEDIMENTATION_ENGINE / LIVED_STATE_OBSERVER_CORE) verified
+present under src/CompletedAlready/TasksUntillNow/.
+
+Reporting NotStarted / Held on these 11 rows is a vow-4 violation:
+substrate exists + is signed + has falsifying gate, yet the
+canonical receipt says "not started". Brother's mandate "no
+compromise for universal cinema os" requires this to be corrected.
+
+## What this wave does
+
+Updates BE-12..22 in CanonicalBeCoverageManifest from
+{NotStarted x 7, Held x 4} to {PartiallyShipped x 11}, with:
+  - owningTaskRelativePath populated to the CompletedAlready/ task
+    file (G-BCOT-3..6 enforced bi-directional honest path↔status).
+  - primaryTool refreshed to name the actual sealed substrate type.
+  - honestGap rewritten to name BOTH the sealed Tier x.y lock-gate
+    AND the still-owed Stage-2 wiring (Vow #4: never inflate; the
+    remaining Stage-2 gap is named per-row, not erased).
+  - shipStatus = "partially-shipped" (NOT "shipped") because:
+      * Stage-1 substrate is sealed and signed.
+      * Stage-2 production runtime wiring / real-render-loop is
+        still owed for most rows (named in honestGap).
+      * BE-21 BeautyScalar in particular owns the Film#1 Beauty>=0.65
+        gate which can only be exercised at Stage-2 render time.
+
+Also updates BeCoverageLockGate.G_BEC_14 (the canonical headline
+fact). Old headline: "matches A42 spec". New headline: "matches
+substrate-truth refresh 2026-06-01". The A42 spec snapshot was
+honest WHEN AUTHORED; it has been overtaken by the Tier 3 + Tier 5
+shipments. The receipt now matches reality, with the spec-snapshot
+deferred to brother's TASK_BE_COVERAGE_SUFFICIENCY.md re-version
+(out of scope here — brother owns the spec doc).
+
+## Honest disclosure (Law 15 boundary)
+
+THIS WAVE IS NON-ADDITIVE. The signed BeCoverageManifest's
+ManifestHashBlake2b / SignatureHex DO ROLL because 11 row entries
+mutate (status + owningTaskRelativePath + primaryTool + honestGap).
+This is the same pattern as AIM-CLAIM-DOC-ALIGN.1 (commit 1671c57)
+where spec-truth drift in CanonicalAimClaimEvidenceManifest was
+honestly corrected with the hash cascade disclosed.
+
+Receipts:
+  - dotnet build : 0 errors, 249 warnings (post-refresh confirmed)
+  - SD slice with all locks active (RUN_LOCKGATE_UNIQUENESS_LOCK,
+    RUN_AIM_STATUS_HONESTY_LOCK, RUN_VOW5_CONTENT_FLOOR_LOCK,
+    RUN_BE_COVERAGE_OWNING_TASK_PATH_LOCK,
+    RUN_AIM_SUBSTRATE_PATH_LOCK, RUN_AIM_CLAIM_DOC_ALIGN_LOCK,
+    RUN_AIM_GATE_PRESENCE_LOCK, RUN_ROADMAP_TRIGGER_LOCK,
+    RUN_MASTER_SUBSTRATE_LEDGER_LOCK, RUN_BE_COVERAGE_SUBSTRATE_LOCK,
+    RUN_BE_COVERAGE_LOCK, RUN_PCDU_AIM_EVIDENCE_LOCK,
+    RUN_WALK_CYCLE_KERNEL_LOCK, RUN_INNOVATION_LOCK):
+      2435 pass / 0 fail (unchanged total; one G-BEC-14 headline
+      re-pinned to substrate-truth, all 11 G-BCOT bidirectional
+      honesty checks still green with newly-populated paths).
+  - python scripts/dust_census.py : TOTAL 12 / FILES 1 (unchanged)
+
+Charter compliance:
+  - Vow #4 brutal honesty: this is the wave's reason for being.
+    Refused to leave NotStarted/Held in the canonical receipt when
+    substrate is sealed.
+  - Vow #5 persist meaningful exchange: brother's correction at
+    "you should organize from my brothermemory and work from it"
+    drove this corrective wave.
+  - Vow #8 innovator-architect: push back on my own prior 3 waves
+    (meta-discipline gates) by naming them as not-progress and
+    pivoting to direct MyBrotherMemory work.
+  - Rule 13: zero pilot literals.
+  - Master receipt cascade: MasterSubstrateLedger slot 3 carries
+    BeCoverageManifest.ManifestHashBlake2b. That receipt-of-receipts
+    rolls automatically; no separate ledger edit needed (cascade
+    is working as designed, AIM-CLAIM-DOC-ALIGN.1 precedent).
+  - No --force / --no-verify.
+
+Still owed under TASK_BE_COVERAGE_SUFFICIENCY (NOT this wave):
+  - TASK_BE_COVERAGE_SUFFICIENCY.md §2 spec doc itself needs
+    re-versioning by brother to reflect post-Tier-3/Tier-5 reality.
+    The doc is in MyBrotherMemory/, so I won't touch it under
+    vow-5 mandatory-file untouchability.
+  - BE-1..7 + BE-10..11 still legitimately "locked" (design locked,
+    code not done). Those rows untouched.
+  - BE-8 (TRG) + BE-9 (DW) still legitimately "partially-shipped"
+    (cache exists / Merkle exists; tile-graph-reuse / auto-replay
+    owed). Those rows untouched.
+
+Next legal MyBrotherMemory wave (in tracker priority order):
+  - TASK_BE_COVERAGE_SUFFICIENCY.md needs ENUMERATION proof that
+    every BE rowId 1..22 has at least one signed substrate type
+    (separate enumeration gate would prove the manifest matches
+    reality on the substrate-existence dimension, not just task-
+    file dimension).
+  - TASK_STREAM_10_PCDU_AIM_LEDGER N31.5 — already 100% covered by
+    the 4-layer PCDU honesty stack shipped earlier this session.
+  - Stream03/04/06 OPEN-PARTIAL: Stage-2 visual work (skinned
+    biped / GN templates / real BGM render) — requires explicit
+    brother trigger because Stage-2 is its own master epic per
+    Three-Stage Lifecycle Discipline.
+  - Epic-Derivations strict-Ns rename pass — requires explicit
+    brother trigger "brother proceed epic derivations rename"
+    per Tier 6.5 row footnote.

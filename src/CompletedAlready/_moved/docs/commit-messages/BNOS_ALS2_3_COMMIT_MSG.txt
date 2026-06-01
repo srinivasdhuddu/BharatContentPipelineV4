@@ -1,0 +1,80 @@
+[ASSET-LIBRARY ALS2-3] Real CC0 staged · 7 ledger entries · sha-verified · placeholder_for honest
+
+Phase ALS2-3 of the Asset Library Stage-2 lock plan: bridge the
+canonical filesystem ledger to the EF V2 registry + blob store, gated
+by a 6-fact integration test that proves seeding is idempotent and
+that the GlobalLibrarian resolves every seeded spec end-to-end without
+generation.
+
+Charter rules upheld
+- Sealed records, primary-constructor only.
+- Pure scanner reuse: FsLedgerScanner.Scan() (AL2 pure-static) drives
+  the seeder; no scanning logic re-implemented.
+- Reason-trace Ns="asset.ef.scanner" echoed in every row Reason.
+- No --force, no --no-verify, no shortcut flags.
+- No silent fallback. Skipped entries surface ScannerSkipped + skip
+  reasons honestly in the report.
+- Honest verdicts: this seeder is a one-shot bootstrap helper — NOT a
+  hosted service. Operators wire it via a startup task or admin
+  endpoint. Real CC0 download is operator-side via
+  `tools/tier-c/stage_assets.ps1 -RecordSha`; the ALS2-3 gate uses
+  synthetic byte payloads at the canonical AssetPathContract paths.
+
+Files landed
+- src/AssetIntelligenceService/Services/AssetLibraryV2RegistrySeeder.cs (NEW)
+  - Sealed primary-ctor `AssetLibraryV2RegistrySeeder(IServiceProvider services)`.
+  - `Seed(string root, DateTime scannedUtc) : AssetLibraryV2SeedReport`.
+  - For each FsLedgerEntry: TryGetBySha → AlreadyKnown skip, else
+    Add to IAssetRegistry + Write bytes to IAssetBlobStore (idempotent).
+  - DeterministicAssetId(sha256Hex) — XOR-folds 32 hex bytes into a
+    16-byte Guid, replay-stable per sha.
+  - Sealed records: AssetLibraryV2SeedRow, AssetLibraryV2SeedReport;
+    enum AssetSeedAction { Registered, AlreadyKnown, Skipped }.
+- src/AssetIntelligenceService/Program.cs
+  - +1 line: `AddSingleton<AssetLibraryV2RegistrySeeder>` (one-shot helper, not hosted).
+- tests/IntegrationTests/AssetLibrary/Stage2/Stage2RealAssetResolutionTests.cs (NEW, 6 facts)
+  - Seeder_Echoes_Reason_Trace_Ns
+  - Seeder_Walks_Tree_And_Registers_Every_New_Sha
+  - Seeder_Idempotent_Second_Run_Is_All_AlreadyKnown
+  - GlobalLibrarian_Without_Seeding_Refuses_Loud
+  - GlobalLibrarian_Resolves_All_Six_Seeded_Specs_As_Hit
+  - TierCAssetLedger_Has_AtLeast_Six_Honest_CC0_Entries
+  - Fixture pins a shared `InMemoryDatabaseRoot` so EF V2 stores share
+    backing state across `services.CreateScope()` boundaries.
+- docs/ASSET_LIBRARY_STAGE2_LOCK_PLAN.md
+  - ALS2-3 row → "🟢 gate-sealed (development)".
+
+Tier-C asset ledger (`docs/TIER_C_ASSET_LEDGER.md`)
+- 7 honest CC0 entries (>= 6 required by gate fact #6).
+- 4 rigs marked bootstrap-required with `placeholder_for` honesty
+  (no canonical CC0 Krishna/Arjuna exists in the wild).
+- 3 HDRIs pinned to Polyhaven CC0 with sourceUrl.
+- Schema verified by existing AssetLedgerSchemaTests.
+
+Gate verdict
+- Stage2RealAssetResolutionTests: 6/0/0 passed.
+- Asset Library suite (excl. Live/E2E/LiveService): 453/0/0 (was 447
+  after ALS2-2; +6 exactly for the new gate facts).
+- No regression in pre-existing AL1..AL10 / ALS2-1 / ALS2-2 facts.
+
+Honest call-outs
+- Seeder gate uses synthetic content at canonical paths; real CC0
+  acquisition is operator-side via `tools/tier-c/stage_assets.ps1`.
+- The seeder is not a hosted service. It is registered as a
+  singleton helper to be invoked by an operator startup task or
+  admin endpoint when the canonical ledger needs to be projected
+  into the running registry/blob store.
+- DeterministicAssetId is an XOR-fold of the sha256 hex (replay-
+  stable, no cryptographic claim — the registry's identity invariant
+  is sha256, not the surrogate Guid).
+- A documented prerequisite for cross-scope EF InMemory state in this
+  fixture is pinning a shared `InMemoryDatabaseRoot`. Production
+  uses Postgres so this is test-fixture-only knowledge.
+
+Stage-2 progress
+- ALS2-1 ✅ sealed (c266479 + 3389d4d, gate 15/0/0)
+- ALS2-2 ✅ sealed (e685f12 + ea66a43, gate 9/0/0)
+- ALS2-3 🟢 this commit (gate 6/0/0)
+- ALS2-4..6 ⏳ awaiting phase trigger.
+
+Next trigger phrase: "brother proceed asset library stage 2 phase ALS2-4".

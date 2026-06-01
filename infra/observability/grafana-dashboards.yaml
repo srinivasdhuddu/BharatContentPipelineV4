@@ -1,0 +1,12 @@
+# OBS.2 — Grafana dashboard provisioning
+apiVersion: 1
+providers:
+  - name: Bharat
+    folder: Bharat
+    type: file
+    disableDeletion: false
+    editable: true
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

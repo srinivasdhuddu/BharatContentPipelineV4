@@ -1,0 +1,107 @@
+KAN-365: RCOS-L7.5 — Cinematic multiverse explorer (branching variants + scored selection)
+
+Generate 5..20 branching variants of a single beat, score each on
+emotion/pacing/balance, pick the optimum, sign the selection.
+
+Reason-trace: cinema.rcos.multiverse
+Charter triple: D=2753, E=17, N=3233 (fixture).
+
+SharedLibrary
+  + Intelligence/Multiverse/V1/Multiverse.cs
+      - MultiverseVariant + MultiverseSelectionBundle records.
+      - MinVariantCount=5, MaxVariantCount=20 (DoD: 5..20).
+      - Schema cinema.rcos.multiverse.selection.v1.
+  + Intelligence/Multiverse/V1/MultiverseSelectionBundleSigner.cs
+      - Canonical PascalCase JSON (mirrors E27).
+      - Strip SelectionHashBlake2b + SignatureHex before hashing.
+      - Blake2b-256 + textbook RSA. Refuses out-of-charter counts,
+        non-canonical variant index, mismatched selected hash.
+  + Intelligence/Multiverse/V1/CinematicMultiverseExplorer.cs
+      - Pure stateless static. For each variant i in [0..N-1]:
+          childSeed_i = Blake2b("cinema.rcos.multiverse.seed:{parent}|{beat}|{i}")
+          bundle_i    = DeterministicErseProposer.BuildAndSign(jobId, beat, childSeed_i)
+          emotion_i   = Blake2b("cinema.rcos.multiverse.score.emotion:{child}|{beat}") 0..1000
+          pacing_i    = bundle.Pacing-axis ScoreThousandths
+          balance_i   = 1000 - stdev(four E49 axis scores), clamped
+          aggregate_i = (emotion + pacing + balance) / 3
+      - Select argmax aggregate; tie-break by lowest variant index.
+      - Frontier Merkle = Blake2b("cinema.rcos.multiverse.frontier:N|h0|h1|...").
+
+OrchestratorService
+  + Controllers/MultiverseController.cs
+      - POST /api/multiverse/explore
+        { jobId, beatIndex, parentSeedHashBlake2b, variantCount }
+        -> { ns, bundle, verifiedAfterSign }.
+        Variant count outside [5..20] -> 400 with reason.
+
+tests/IntegrationTests
+  + Multiverse/MultiverseExplorerTests.cs
+      - Phase=Multiverse-L7.5 gate (13/13 passing):
+          * Explore_Produces_Signed_Selection_For_Charter_Counts
+            for variantCount in {5, 7, 12, 20} (4 theory rows):
+              schema + variantCount + frontier/selection hashes;
+              variant indices canonical 0..N-1;
+              child seeds + bundle hashes distinct;
+              all four scores in [0..1000];
+              selected = argmax aggregate (tie-break lowest index).
+          * Explore_Is_Byte_Deterministic_On_Replay (two runs ==).
+          * Each_Variant_Backs_To_A_Verifying_E49_Bundle: re-derives
+            childSeed and rebuilds the E49 bundle; bundle + every
+            proposal verify under (E=17, N=3233).
+          * Tampered_Selection_Index_Breaks_Verify.
+          * Tampered_Selected_Hash_Breaks_Verify.
+          * Explore_Refuses_Out_Of_Charter_Variant_Count for {0,1,4,21,100}.
+
+tools/
+  + MultiverseSample/MultiverseSample.csproj
+  + MultiverseSample/Program.cs
+      - Drives Explore for charter counts {5, 12, 20}; verifies each;
+        writes the 5-/12-/20-variant signed bundles and a default
+        (12-variant) copy; writes a tampered companion; fails the
+        process if any signature fails to verify or the tampered
+        companion still verifies.
+
+samples/kan-365/
+  + multiverse-selection.json           default = 12 variants signed
+                                         (selectionHash 57932A39...E5F99E4B,
+                                          frontierMerkle C967B724...398FD869,
+                                          selectedIndex 3 aggregate 806/1000)
+  + multiverse-selection-5.json         charter floor signed bundle
+  + multiverse-selection-12.json        mid-range signed bundle
+  + multiverse-selection-20.json        charter ceiling signed bundle
+  + multiverse-selection-tampered.json  selectedIndex flipped, verify=false
+  + multiverse-snapshot.html            view-source-auditable HTML;
+                                         12-variant frontier, per-axis bars,
+                                         selected card highlighted;
+                                         Ns cinema.rcos.multiverse.snapshot
+  + README.md                           reproduce + DoD checklist + honest scope
+
+DoD (per docs/RCOS_RESEARCH_DIGEST.md L7.5):
+  [x] Generate 5–20 variants per story.
+  [x] Score each on emotion/pacing/balance.
+  [x] Pick optimal pre-render (argmax aggregate, tie-break lowest index).
+  [x] Real signed substrate — every variant's underlying E49 bundle
+      independently verifies under (E=17, N=3233).
+  [x] Byte-deterministic replay.
+  [x] Tamper detection (selectedIndex AND selectedHash gates).
+  [x] Phase=Multiverse-L7.5 integration gate 13/13 passing.
+
+Honest scope:
+  - "emotion" axis is a deterministic per-child Blake2b digest — it
+    is a stand-in for true viewer-psychology scoring until KAN-363
+    (RCOS-L9.5 Audience Simulation Engine) lands. The contract
+    (Blake2b-derived, 0..1000, replay-equal, signed) is the long-term
+    shape.
+  - "balance" is computed from the four real E49 axis scores
+    (Pacing/Framing/Silence/Scoring); it reflects how evenly
+    distributed the proposal surface is.
+  - Variant count cap is a hard 20 per BHARAT_NARRATIVE_OS_MASTER §G
+    rejection of full-GA render multiverse. Widening must be a
+    separate epic with re-justification.
+  - Playwright env RUN_RCOS_L7_5=1 gate deferred per the build-phase rule.
+
+Tracker: docs/RCOS_JIRA_TRACKER.md row 15 To Do -> Done.
+Totals: 14 -> 15 done, 12 -> 11 to do.
+Next pick (row 16): KAN-351 RCOS-L8 Blender Geometry Nodes world synthesis.
+
+Jira KAN-365 To Do -> Done transition deferred (Atlassian token expired).

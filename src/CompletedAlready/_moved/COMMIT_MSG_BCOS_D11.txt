@@ -1,0 +1,93 @@
+feat(bcos-d11): JourneyAssetReceiptWriter + YouTubeMasterSigner (I-9 + I-4)
+
+Per PHASE_PLAN_DIRECTOR_D6_D12.md.
+Closes the provenance loop. Every produced asset (mp4, viseme.json,
+lipsync sidecar, …) now emits a charter-fixture-signed AssetReceipt
+bound to its emitting JourneyRunHash, and every Film-#1 master upload
+artefact is a signed YouTubeMaster verifiable offline with E=17,N=3233.
+
+What lands
+----------
+src/SharedLibrary/Director/
+  AssetReceipt.cs   (new) sealed records:
+    AssetReceipt(AssetId, AssetKind, AssetPathHint, AssetSha256Hex,
+                 JourneyRunHash, ShotId, WrittenAtUtc,
+                 ContentHashHex, SignatureHex)
+    AssetReceiptVerdict(Ok, Receipt?, Reason)
+    YouTubeMaster(Title, Description, Tags, Mp4Sha256Hex,
+                  JourneyRunHash, MasteredAtUtc,
+                  ContentHashHex, SignatureHex)
+    YouTubeMasterVerdict(Ok, Master?, Reason)
+
+  JourneyAssetReceiptWriter.cs   (new) pure-static:
+    Ns = "VL.cog.dir.asset.receipt"
+    Fixture (D=2753, E=17, N=3233)
+    CanonicalBytes -> v1|AssetId|AssetKind|AssetPathHint|AssetSha256Hex
+                       |JourneyRunHash|ShotId|WrittenAtUtc:O
+    Write(req, d, n) | WriteWithFixture | Verify | VerifyWithFixture
+    Refusals (all Ns-prefixed):
+      refuse:missing-asset-id
+      refuse:missing-asset-kind
+      refuse:missing-sha256:<assetId>
+      refuse:missing-journey-hash:<assetId>
+    Success reason: "{Ns}|ok:{AssetId}:{AssetKind}"
+
+  YouTubeMasterSigner.cs   (new) pure-static:
+    Ns = "VL.cog.dir.youtube.master"
+    Fixture (D=2753, E=17, N=3233)
+    CanonicalBytes -> v1|Title|Description|tags=t1,t2,...
+                       |Mp4Sha256Hex|JourneyRunHash|MasteredAtUtc:O
+    Tag order IS part of the signed body (no silent re-sort).
+    Refusals:
+      refuse:missing-title
+      refuse:missing-mp4-sha256
+      refuse:missing-journey-hash
+      refuse:missing-tags
+    Success reason: "{Ns}|ok:tags={n}"
+
+tests/IntegrationTests/Director/
+  JourneyAssetReceiptWriterTests.cs   (new) 9 facts:
+    1. WriteWithFixture verify-passes + Ns ok reason
+    2. Determinism — byte-equal ContentHashHex+SignatureHex on replay
+    3. Any-field flip (AssetPathHint) propagates to ContentHashHex
+    4. Tamper on AssetSha256Hex → VerifyWithFixture=false
+    5. Tamper on JourneyRunHash → VerifyWithFixture=false
+    6. Missing JourneyRunHash → "refuse:missing-journey-hash"
+    7. Missing AssetSha256Hex → "refuse:missing-sha256"
+    8. Missing AssetId → "refuse:missing-asset-id"
+    9. Null request throws
+
+  YouTubeMasterSignerTests.cs   (new) 6 facts:
+    1. SignWithFixture verify-passes + Ns ok reason
+    2. Tag re-order flips ContentHashHex (no silent re-sort doctrine)
+    3. Tamper on Mp4Sha256Hex → VerifyWithFixture=false
+    4. Missing JourneyRunHash → "refuse:missing-journey-hash"
+    5. Missing Mp4Sha256Hex → "refuse:missing-mp4-sha256"
+    6. Null request throws
+
+Charter compliance
+------------------
+- sealed records, primary-ctor only, no body validators
+- pure-static signer + verifier (no IO, no clock — MasteredAtUtc /
+  WrittenAtUtc are explicit input fields)
+- Ns echoed in EVERY reason string (refuse and ok)
+- InvariantCulture throughout; lowercase 64-hex content hashes
+- mirrors RecipeSigner / CharacterBakeLocker shape line-for-line
+- no --force, no --no-verify, no deletes (Law 15)
+
+DoD reached
+-----------
+Plan target: ≥10 combined facts. Shipped: 15.
+Provenance chain now complete:
+   D9 CharacterBakeLock  ─┐
+   D8 LocationAtlasEntry ─┤
+   D5 JourneyHash        ─┼─> D10 JourneyRunHash ─┬─> D11 AssetReceipt[]
+   D6 RouteOutcome       ─┘                       └─> D11 YouTubeMaster
+
+Test gate
+---------
+Director suite: 169 Passed / 0 Failed / 0 Skipped
+D10 baseline 154 -> Net +15 D11 facts.
+
+Next: BCOS-D12 NarrativeBakeIndex (I-1 made real, CIL constraints #2 + #4)
+— last phase before brother's deploy handshake.

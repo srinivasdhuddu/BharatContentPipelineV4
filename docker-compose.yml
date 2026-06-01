@@ -1,0 +1,982 @@
+
+# ─── Infrastructure ────────────────────────────────────────────────────────────
+services:
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: bharat_sqlserver
+    environment:
+      SA_PASSWORD: "${SA_PASSWORD:-YourPassword123!}"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $${SA_PASSWORD} -C -Q 'SELECT 1'"]
+      interval: 15s
+      retries: 10
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    container_name: bharat_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 5
+
+  # ─── RELI.10 — RabbitMQ (canonical bus, locked by ADR-0006) ──────────────────
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: bharat_rabbitmq
+    hostname: bharat-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_VHOST: bharat
+      RABBITMQ_DEFAULT_USER: bharat-pipeline
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD:-bharat-dev-only-change-me}"
+    ports:
+      - "5672:5672"     # AMQP
+      - "15672:15672"   # Management UI
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 8
+      start_period: 30s
+
+# ─── Microservices ─────────────────────────────────────────────────────────────
+
+  orchestratorservice:
+    build:
+      context: .
+      dockerfile: src/OrchestratorService/Dockerfile
+    container_name: bharat_orchestrator
+    ports:
+      - "5001:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__SqlServer=Server=bharat_sqlserver,1433;Database=BharatPipelineV3;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;
+      - Services__ScriptService=http://scriptservice:8080
+      - Services__TranslationService=http://translationservice:8080
+      - Services__VoiceService=http://voiceservice:8080
+      - Services__AssetFactory=http://assetfactoryservice:8080
+      - Services__YouTubeService=http://youtubeservice:8080
+      - Services__NarrativeService=http://narrativeservice:8080
+      - Services__ValidationService=http://validationservice:8080
+      - RabbitMq__HostName=rabbitmq
+      - RabbitMq__UserName=bharat-pipeline
+      - RabbitMq__Password=${RABBITMQ_PASSWORD:-bharat-dev-only-change-me}
+      - RabbitMq__VirtualHost=bharat
+      - FirstMovie__OutputRoot=/data/firstmovie
+      - FirstMovie__GatewayBaseUrl=http://apigateway:8080
+    volumes:
+      - ${FIRSTMOVIE_OUTPUT_PATH:-C:/BharatPipeline/firstmovie}:/data/firstmovie
+      # KAN-34: orchestrator reads pre-staged rigged blends, env templates,
+      # voice WAVs and keyframe PNGs that sibling services write to the
+      # shared bharat_media named volume. Without this mount, the
+      # Cinematic3D + TalkingCharacter3D dispatchers cannot resolve
+      # /app/media/firstmovie/rigging/*.rigged.blend on disk.
+      - bharat_media:/app/media
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    # LEVEL3 Phase 17 — hardened compose. Healthcheck against /healthz so
+    # depends_on chains can require this service before booting downstream
+    # contracts; restart-on-failure for production durability.
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - "exec 3<>/dev/tcp/localhost/8080 && printf 'GET /healthz HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 && head -n 1 <&3 | grep -q '200'"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+  apigateway:
+    build:
+      context: .
+      dockerfile: src/ApiGateway/Dockerfile
+    container_name: bharat_apigateway
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    depends_on:
+      orchestratorservice:
+        condition: service_healthy
+      contentservice:
+        condition: service_started
+      scriptservice:
+        condition: service_started
+      translationservice:
+        condition: service_started
+      voiceservice:
+        condition: service_started
+      bgmservice:
+        condition: service_started
+      youtubeservice:
+        condition: service_started
+      styleservice:
+        condition: service_started
+      sceneintelligenceservice:
+        condition: service_started
+      assetfactoryservice:
+        condition: service_started
+      timelineservice:
+        condition: service_started
+      cinematicrenderservice:
+        condition: service_started
+      labservice:
+        condition: service_started
+      assetintelligenceservice:
+        condition: service_started
+      lipsyncanimatorservice:
+        condition: service_started
+    # LEVEL3 Phase 17 - apigateway is a stateless Ocelot proxy; restart
+    # for durability. /healthz is fanned through to orchestratorservice
+    # via ocelot.json, so a separate gateway-level healthcheck would be
+    # redundant; orchestrator's healthcheck gates the cluster.
+    restart: unless-stopped
+
+  contentservice:
+    build:
+      context: .
+      dockerfile: src/ContentService/Dockerfile
+    container_name: bharat_content
+    ports:
+      - "5007:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - AzureOpenAI__ApiKey=${AZURE_OPENAI_API_KEY}
+      - AzureOpenAI__Endpoint=${AZURE_OPENAI_ENDPOINT}
+      - AzureOpenAI__Deployment=${AZURE_OPENAI_DEPLOYMENT}
+      - AzureOpenAI__ApiVersion=${AZURE_OPENAI_API_VERSION:-2024-10-21}
+    volumes:
+      - bharat_media:/app/media
+
+  translationservice:
+    build:
+      context: .
+      dockerfile: src/TranslationService/Dockerfile
+    container_name: bharat_translation
+    ports:
+      - "5003:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Redis__ConnectionString=redis:6379
+      - Sarvam__ApiKey=${SARVAM_API_KEY}
+      - Azure__TranslatorKey=${AZURE_TRANSLATOR_KEY}
+      - Azure__TranslatorRegion=${AZURE_TRANSLATOR_REGION:-centralindia}
+    volumes:
+      - bharat_media:/app/media
+
+  bgmservice:
+    build:
+      context: .
+      dockerfile: src/BgmService/Dockerfile
+    container_name: bharat_bgm
+    ports:
+      - "5015:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      # CL.5: BgmService is the slimmed rename of the old MediaService.
+      # Retains BGM library (Local + Pixabay), niche music profiles, BootstrapMusicLibrary,
+      # and the generic shared-volume file gateway (MediaFileController at /api/media/*).
+      # TTS → VoiceService (CL.2). Image gen + thumbnails → AssetFactoryService (CL.3, CL.5).
+      # Audio mixing → deleted (CL.4); will live in VideoLabService (VL.0).
+      - Pixabay__ApiKey=${PIXABAY_API_KEY}
+      - MediaStorage__BasePath=/app/media
+    depends_on:
+      - redis
+    volumes:
+      - bharat_media:/app/media
+
+  youtubeservice:
+    build:
+      context: .
+      dockerfile: src/YouTubeService/Dockerfile
+    container_name: bharat_youtube
+    ports:
+      - "5006:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - YouTube__ServiceAccountJson=${YOUTUBE_SERVICE_ACCOUNT_JSON}
+    volumes:
+      - bharat_media:/app/media
+
+  scriptservice:
+    build:
+      context: .
+      dockerfile: src/ScriptService/Dockerfile
+    container_name: bharat_script
+    ports:
+      - "5002:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - AzureOpenAI__ApiKey=${AZURE_OPENAI_API_KEY}
+      - AzureOpenAI__Endpoint=${AZURE_OPENAI_ENDPOINT}
+      - AzureOpenAI__Deployment=${AZURE_OPENAI_DEPLOYMENT}
+      - AzureOpenAI__ChatDeployment=${AZURE_OPENAI_CHAT_DEPLOYMENT}
+      - AzureOpenAI__ApiVersion=${AZURE_OPENAI_API_VERSION:-2024-10-21}
+    volumes:
+      - bharat_media:/app/media
+
+  # Cinema OS Phase X / A.8 KAN-14 — pure heuristic script analytics
+  # (beat density / emotion arc / speaker balance / pacing).
+  scriptanalyzerservice:
+    build:
+      context: .
+      dockerfile: src/ScriptAnalyzerService/Dockerfile
+    container_name: bharat_scriptanalyzer
+    ports:
+      - "5030:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Cinema OS Phase X / A.8 KAN-14 — deterministic ShotPlan director.
+  # Same input -> byte-identical ShotPlan -> identical cognitiveBundleHash.
+  motiondirectorservice:
+    build:
+      context: .
+      dockerfile: src/MotionDirectorService/Dockerfile
+    container_name: bharat_motiondirector
+    ports:
+      - "5031:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  voiceservice:
+    build:
+      context: .
+      dockerfile: src/VoiceService/Dockerfile
+    container_name: bharat_voice
+    ports:
+      - "5004:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - SARVAM_API_KEY=${SARVAM_API_KEY}
+      - Sarvam__ApiKey=${SARVAM_API_KEY}
+      - Voice__OutputPath=/app/media/audio
+      # A.1 / KAN-15 — multi-character TTS sidecar (AI4Bharat Indic-Parler-TTS)
+      - Services__IndicTts=http://indicttsservice:8080
+    volumes:
+      - bharat_media:/app/media
+
+  # ─── A.1 / KAN-15 — Indic-Parler-TTS Python sidecar (GPU) ─────────────────
+  # Real model. First request downloads ~5GB into the model cache volume.
+  # Requires NVIDIA Container Toolkit on the host (RTX 3070 8GB confirmed working).
+  indicttsservice:
+    build:
+      context: src/IndicTtsService
+      dockerfile: Dockerfile
+    container_name: bharat_indictts
+    ports:
+      - "5021:8080"
+    environment:
+      - INDIC_TTS_MODEL=ai4bharat/indic-parler-tts
+      - INDIC_TTS_DEVICE=cuda
+      - INDIC_TTS_DTYPE=bf16
+      - HF_HOME=/root/.cache/huggingface
+    volumes:
+      - indic_tts_models:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8080/healthz').status==200 else 1)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  # ─── M.1b.4 / KAN-20 — Talking-head animator GPU sidecar ──────────────────
+  # Wav2Lip wrapped behind FastAPI. Models + repo are bind-mounted from the host
+  # so operators control downloads. Reachable at /api/animator/{everything}
+  # via the gateway (ocelot). Output mp4 lives on the shared bharat_media
+  # volume so OrchestratorService can read it back when assembling the IR.
+  lipsyncanimatorservice:
+    build:
+      context: src/LipSyncAnimatorService
+      dockerfile: Dockerfile
+    container_name: bharat_lipsync_animator
+    ports:
+      - "5023:8080"
+    environment:
+      - LIPSYNC_BACKEND=${LIPSYNC_BACKEND:-wav2lip}
+      - LIPSYNC_DEVICE=cuda
+      - LIPSYNC_MODELS_PATH=/app/models
+      - LIPSYNC_REPO_PATH=/app/Wav2Lip
+      - LIPSYNC_OUTPUT_PATH=/app/media/animator
+    volumes:
+      - ${LIPSYNC_MODELS_PATH:-C:/BharatPipeline/models/lipsync}:/app/models:ro
+      - ${LIPSYNC_REPO_PATH:-C:/BharatPipeline/Wav2Lip}:/app/Wav2Lip:ro
+      - bharat_media:/app/media
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8080/healthz').status==200 else 1)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  # ─── V3.1 Cognitive Cinematic Engine services ────────────────────────────────
+  styleservice:
+    build:
+      context: .
+      dockerfile: src/StyleService/Dockerfile
+    container_name: bharat_style
+    ports:
+      - "5013:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - LoraStyle__Root=/app/models/loras
+    volumes:
+      # A.2 / KAN-5 — LoRA bundle bind mount. Run scripts\download-loras.ps1
+      # on the host to populate; StyleService reflects availability live.
+      - ${LORA_MODELS_PATH:-C:/BharatPipeline/models/loras}:/app/models/loras
+
+  sceneintelligenceservice:
+    build:
+      context: .
+      dockerfile: src/SceneIntelligenceService/Dockerfile
+    container_name: bharat_intel
+    ports:
+      - "5009:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+
+  assetfactoryservice:
+    build:
+      context: .
+      dockerfile: src/AssetFactoryService/Dockerfile
+    container_name: bharat_factory
+    ports:
+      - "5010:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Services__StyleService=http://styleservice:8080
+      - Factory__StorageRoot=/app/media/assets
+      # CL.3: GPT-Image character + scene generation moved here from MediaService.
+      # Image models often live on a SEPARATE Azure resource than chat (e.g.
+      # gpt-image-1.5 in East US 2). Image vars are preferred; falls back to chat vars.
+      - AzureOpenAI__ApiKey=${AZURE_OPENAI_API_KEY}
+      - AzureOpenAI__Endpoint=${AZURE_OPENAI_ENDPOINT}
+      - AzureOpenAI__Deployment=${AZURE_OPENAI_IMAGE_DEPLOYMENT}
+      - AzureOpenAI__ImageEndpoint=${AZURE_OPENAI_IMAGE_ENDPOINT}
+      - AzureOpenAI__ImageApiKey=${AZURE_OPENAI_IMAGE_API_KEY}
+      - AzureOpenAI__ImageDeployment=${AZURE_OPENAI_IMAGE_DEPLOYMENT}
+      - AzureOpenAI__ImageApiVersion=${AZURE_OPENAI_IMAGE_API_VERSION:-2024-02-01}
+      - AzureOpenAI__ApiVersion=${AZURE_OPENAI_API_VERSION:-2024-10-21}
+      - MediaStorage__BasePath=/app/media
+      # A.3 / KAN-10 — Cinematic character path. Default = comfyui (cost: 0).
+      # Set CharacterImage__Provider=gpt-image to fall back to Azure for legacy.
+      - CharacterImage__Provider=${CHARACTER_IMAGE_PROVIDER:-comfyui}
+      - ComfyUI__BaseUrl=http://comfyui:8188
+      - ComfyUI__SdxlCheckpoint=${COMFY_SDXL_CHECKPOINT:-sd_xl_base_1.0.safetensors}
+      - ComfyUI__MediaBasePath=/app/media
+      # M.1b.1 / KAN-23 — FirstMovie identity-locked keyframe references.
+      # Drop canonical PNGs at host ${FIRSTMOVIE_REFS_PATH}/krishna.png,
+      # arjuna.png, narrator.png. The container path matches MediaStorage so
+      # the keyframe service can find them at /app/media/firstmovie/refs.
+      - FirstMovie__Refs__Root=/app/media/firstmovie/refs
+    volumes:
+      - bharat_media:/app/media
+      - ${FIRSTMOVIE_REFS_PATH:-C:/BharatPipeline/firstmovie/refs}:/app/media/firstmovie/refs:ro
+    depends_on:
+      - styleservice
+
+  # ─── A.3 / KAN-10 — ComfyUI (SDXL + InstantID + IPAdapter-FaceID + LoRA) ─────
+  # Real model server. Models are NOT baked into the image — they are bind-mounted
+  # from the host so operators can manage downloads themselves.
+  # Required model layout under host's COMFY_MODELS_PATH (default
+  # C:/BharatPipeline/models/comfyui):
+  #   checkpoints/sd_xl_base_1.0.safetensors
+  #   loras/ravi_varma.safetensors                (from scripts/download-loras.ps1)
+  #   ipadapter/ip-adapter-faceid_sdxl.bin
+  #   clip_vision/CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors
+  #   insightface/buffalo_l/*.onnx
+  #   controlnet/controlnet-canny-sdxl-1.0.safetensors
+  comfyui:
+    image: ghcr.io/ai-dock/comfyui:latest-cuda
+    container_name: bharat_comfyui
+    ports:
+      - "5022:8188"
+    environment:
+      - CLI_ARGS=--medvram --use-pytorch-cross-attention
+      - WEB_ENABLE_AUTH=false
+      - WEB_USER=${COMFY_USER:-admin}
+      - WEB_PASSWORD=${COMFY_PASSWORD:-bharat-dev-only-change-me}
+    volumes:
+      - ${COMFY_MODELS_PATH:-C:/BharatPipeline/models/comfyui}:/opt/ComfyUI/models
+      - ${COMFY_CUSTOM_NODES_PATH:-C:/BharatPipeline/comfyui_custom_nodes}:/opt/ComfyUI/custom_nodes
+      - bharat_media:/app/media
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8188/system_stats || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  # ─── AI.0 — AssetIntelligenceService (async asset sub-pipeline owner) ────────
+  assetintelligenceservice:
+    build:
+      context: .
+      dockerfile: src/AssetIntelligenceService/Dockerfile
+    container_name: bharat_assetintel
+    ports:
+      - "5016:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__SqlServer=Server=bharat_sqlserver,1433;Database=BharatPipelineV3;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;
+      - MediaStorage__BasePath=/app/media
+      - Services__AssetFactory=http://assetfactoryservice:8080
+      - Services__VoiceService=http://voiceservice:8080
+      - RabbitMq__HostName=rabbitmq
+      - RabbitMq__UserName=bharat-pipeline
+      - RabbitMq__Password=${RABBITMQ_PASSWORD:-bharat-dev-only-change-me}
+      - RabbitMq__VirtualHost=bharat
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      assetfactoryservice:
+        condition: service_started
+    volumes:
+      - bharat_media:/app/media
+
+  timelineservice:
+    build:
+      context: .
+      dockerfile: src/TimelineService/Dockerfile
+    container_name: bharat_timeline
+    ports:
+      - "5011:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    volumes:
+      - bharat_media:/app/media
+
+  cinematicrenderservice:
+    build:
+      context: .
+      dockerfile: src/CinematicRenderService/Dockerfile
+    container_name: bharat_render
+    ports:
+      - "5012:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Services__AssetFactory=http://assetfactoryservice:8080
+      - Render__OutputRoot=/app/media/render
+      # A.4 / KAN-7 — Real Parallax2.5D engine (DepthService + LayerSplitService + ParallaxComposer).
+      - Parallax2_5D__Engine=${PARALLAX_ENGINE:-real}
+      - Parallax2_5D__DepthUrl=http://depthservice:8080
+      - Parallax2_5D__LayerSplitUrl=http://layersplitservice:8080
+      - Parallax2_5D__ComposerUrl=http://parallaxcomposer:8080
+    depends_on:
+      - assetfactoryservice
+    volumes:
+      - bharat_media:/app/media
+
+  # ─── A.4 / KAN-7 — Parallax2.5D pipeline (real depth-driven multi-plane) ────
+  # DepthService: Depth Anything V2 (CUDA fp16). ~1 GB VRAM.
+  depthservice:
+    build:
+      context: src/DepthService
+      dockerfile: Dockerfile
+    container_name: bharat_depth
+    ports:
+      - "5023:8080"
+    environment:
+      - DEPTH_MODEL_ID=${DEPTH_MODEL_ID:-depth-anything/Depth-Anything-V2-Small-hf}
+      - DEPTH_DEVICE=cuda
+      - HF_HOME=/models/hf
+    volumes:
+      - depth_models:/models
+      - bharat_media:/app/media
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # LayerSplitService: depth-band split + LaMa inpainting.
+  layersplitservice:
+    build:
+      context: src/LayerSplitService
+      dockerfile: Dockerfile
+    container_name: bharat_layersplit
+    ports:
+      - "5024:8080"
+    environment:
+      - DEPTH_URL=http://depthservice:8080
+      - LAMA_DEVICE=cuda
+      - HF_HOME=/models/hf
+    volumes:
+      - depth_models:/models
+      - bharat_media:/app/media
+    depends_on:
+      - depthservice
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ParallaxComposer: Three.js multi-plane render via headless-gl + ffmpeg pipe.
+  parallaxcomposer:
+    build:
+      context: src/ParallaxComposer
+      dockerfile: Dockerfile
+    container_name: bharat_parallax
+    ports:
+      - "5025:8080"
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - bharat_media:/app/media
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # ─── A.5 / KAN-8 — RiggingService (real Blender + Auto-Rig Pro headless) ─────  # Container ships full Blender 4.2; the host bind-mounts the licensed ARP zips
+  # into /addons. install_addons.py runs once at boot via entrypoint.sh.
+  # The 4 zips on the host (BLENDER_ADDONS_PATH) are:
+  #   auto_rig_pro_*.zip, rig_tools_*.zip, AI_linux_*.zip, proxy_picker_*.zip
+  riggingservice:
+    build:
+      context: src/RiggingService
+      dockerfile: Dockerfile
+    container_name: bharat_rigging
+    ports:
+      - "5026:8080"
+    environment:
+      - PORT=8080
+      - ADDONS_DIR=/addons
+      - SCRIPTS_DIR=/app/blender_scripts
+      - RIGS_ROOT=/app/media/rigs
+      - ANIMATIONS_ROOT=/app/media/animations
+      - MEDIA_ROOT=/app/media
+    volumes:
+      - ${BLENDER_ADDONS_PATH:-C:/BharatPipeline/blender_addons}:/addons:ro
+      - bharat_media:/app/media
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    restart: unless-stopped
+
+  # ─── A.6 / KAN-6 — EnvironmentFactoryService (procedural Blender templates) ─
+  # No paid addons. Emits template.blend + thumbnail.png per environment id.
+  # The 15 specs (kurukshetra, dwarka_throne_room, vrindavan_forest, ...) live
+  # inside the image at /app/specs/.
+  environmentfactoryservice:
+    build:
+      context: src/EnvironmentFactoryService
+      dockerfile: Dockerfile
+    container_name: bharat_envfactory
+    ports:
+      - "5028:8080"
+    environment:
+      - PORT=8080
+      - SPECS_DIR=/app/specs
+      - SCRIPTS_DIR=/app/blender_scripts
+      - ENV_ROOT=/app/media/environments
+    volumes:
+      - bharat_media:/app/media
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  # ─── A.7 / KAN-13 — LipSyncService (LivePortrait + SadTalker + Rhubarb) ─────
+  # PyTorch+CUDA + Blender base. LivePortrait handles near-frontal portraits,
+  # SadTalker covers 3/4 angles. Rhubarb produces phoneme-aligned visemes for
+  # both 2D portrait clips and 3D rigged characters (handed back to
+  # RiggingService /rig/apply-visemes for face-bone + shape-key baking).
+  # Models lazy-download on first call into `lipsync_models` volume (~5 GB).
+  lipsyncservice:
+    build:
+      context: src/LipSyncService
+      dockerfile: Dockerfile
+    container_name: bharat_lipsync
+    ports:
+      - "5029:8080"
+    environment:
+      - PORT=8080
+      - MEDIA_ROOT=/app/media
+      - MODELS_DIR=/app/models
+      - LIPSYNC_OUT=/app/media/lipsync
+      - LIVEPORTRAIT_DIR=/opt/LivePortrait
+      - SADTALKER_DIR=/opt/SadTalker
+      - RHUBARB_BIN=/usr/local/bin/rhubarb
+      - SCRIPTS_DIR=/app/scripts
+    volumes:
+      - bharat_media:/app/media
+      - lipsync_models:/app/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+
+  # ─── BNOS Commit 2 — IntelligenceService (owns intel.* schema, single writer per ADR-0010) ─
+  intelligenceservice:
+    build:
+      context: .
+      dockerfile: src/IntelligenceService/Dockerfile
+    container_name: bharat_intelligence
+    ports:
+      - "5018:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__SqlServer=Server=bharat_sqlserver,1433;Database=BharatPipelineV3;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - "exec 3<>/dev/tcp/localhost/8080 && printf 'GET /health HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 && head -n 1 <&3 | grep -q '200'"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # ─── V3.2 Creator Studio — Asset Library + Video Edit Lab ────────────────────
+  labservice:
+    build:
+      context: .
+      dockerfile: src/LabService/Dockerfile
+    container_name: bharat_lab
+    ports:
+      - "5014:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__SqlServer=Server=bharat_sqlserver,1433;Database=BharatPipelineV3;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;
+      - MediaStorage__BasePath=/app/media
+      - Services__BgmService=http://bgmservice:8080
+      - Services__AssetFactory=http://assetfactoryservice:8080
+      - Services__CinematicRenderService=http://cinematicrenderservice:8080
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      bgmservice:
+        condition: service_started
+      cinematicrenderservice:
+        condition: service_started
+    volumes:
+      - bharat_media:/app/media
+
+  # ─── BNOS ADR-0012 — NarrativeService (Cinematic Conductor + audience traces publisher) ─
+  narrativeservice:
+    build:
+      context: .
+      dockerfile: src/NarrativeService/Dockerfile
+    container_name: bharat_narrative
+    ports:
+      - "5019:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Services__IntelligenceService=http://intelligenceservice:8080
+      - Multiverse__Enabled=true
+    depends_on:
+      intelligenceservice:
+        condition: service_started
+
+  # ─── BNOS Commit 8b — ValidationService (objective post-render scoring) ──────
+  validationservice:
+    build:
+      context: .
+      dockerfile: src/ValidationService/Dockerfile
+    container_name: bharat_validation
+    ports:
+      - "5020:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+
+  # ─── BL.6 / X4 — BlenderWorker (Python RabbitMQ consumer + KAN-34 HTTP composer) ─
+  blenderworker:
+    build:
+      context: ./src/BlenderWorker
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: bharat_blender
+    ports:
+      - "5027:8080"   # KAN-34 — Cinematic3D HTTP sidecar (POST /render/cinematic)
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_VHOST=bharat
+      - RABBITMQ_USER=bharat-pipeline
+      - RABBITMQ_PASSWORD=${RABBITMQ_PASSWORD:-bharat-dev-only-change-me}
+      - BLENDER_OUTPUT_ROOT=/app/media/blender
+      - BLENDER_CHARACTERS_ROOT=/app/media/characters
+      - BLENDER_HTTP_PORT=8080
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+      - CYCLES_SAMPLES=1
+      - CYCLES_RESOLUTION_PERCENTAGE=25
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    volumes:
+      - bharat_media:/app/media
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  client:
+    build:
+      context: .
+      dockerfile: src/client/Dockerfile
+    container_name: bharat_client
+    ports:
+      - "4200:80"
+    depends_on:
+      - apigateway
+
+  # ─── Reserved future services (CL.11 placeholder — uncomment in AI.0/VL.0/BL.0) ─
+  # Ports 5016/5017 reserved by CL.5/CL.11. Do NOT uncomment until the corresponding
+  # project + Dockerfile exists, otherwise `docker compose up` will fail.
+  #
+  # assetintelligenceservice:                        # AI.0 — port 5016
+  #   build:
+  #     context: .
+  #     dockerfile: src/AssetIntelligenceService/Dockerfile
+  #   container_name: bharat_assetintel
+  #   ports:
+  #     - "5016:8080"
+  #   environment:
+  #     - ASPNETCORE_ENVIRONMENT=Production
+  #     - ConnectionStrings__SqlServer=Server=bharat_sqlserver,1433;Database=BharatPipelineV3;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;
+  #     - Services__AssetFactoryService=http://assetfactoryservice:8080
+  #     - Services__VoiceService=http://voiceservice:8080
+  #     - MediaStorage__BasePath=/app/media
+  #   depends_on:
+  #     sqlserver:
+  #       condition: service_healthy
+  #     assetfactoryservice:
+  #       condition: service_started
+  #   volumes:
+  #     - bharat_media:/app/media
+  #
+  # videolabservice:                                 # VL.0 — port 5017
+  #   build:
+  #     context: .
+  #     dockerfile: src/VideoLabService/Dockerfile
+  #   container_name: bharat_vlab
+  #   ports:
+  #     - "5017:8080"
+  #   environment:
+  #     - ASPNETCORE_ENVIRONMENT=Production
+  #     - ConnectionStrings__SqlServer=Server=bharat_sqlserver,1433;Database=BharatPipelineV3;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;
+  #     - Services__VoiceService=http://voiceservice:8080
+  #     - Services__CinematicRenderService=http://cinematicrenderservice:8080
+  #     - MediaStorage__BasePath=/app/media
+  #   depends_on:
+  #     sqlserver:
+  #       condition: service_healthy
+  #     voiceservice:
+  #       condition: service_started
+  #     cinematicrenderservice:
+  #       condition: service_started
+  #   volumes:
+  #     - bharat_media:/app/media
+  #
+  # blender-worker:                                  # BL.0 — Python RabbitMQ consumer (no HTTP port)
+  #   build:
+  #     context: .
+  #     dockerfile: src/BlenderWorker/Dockerfile
+  #   container_name: bharat_blender
+  #   environment:
+  #     - RABBITMQ_URL=amqp://rabbitmq:5672
+  #   depends_on:
+  #     rabbitmq:
+  #       condition: service_started
+  #   volumes:
+  #     - bharat_media:/app/media
+  #   deploy:
+  #     replicas: 2
+
+  # ─── OBS.2 — Observability stack (opt-in via `--profile obs`) ───────────────
+  #   docker compose --profile obs up -d
+  # Apps export OTLP/gRPC to otel-collector:4317
+  # (set OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317 on each service).
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.110.0
+    container_name: bharat_otel
+    profiles: [obs]
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./infra/observability/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+      - "8888:8888"   # collector self-metrics
+    depends_on:
+      - tempo
+      - loki
+      - prometheus
+
+  tempo:
+    image: grafana/tempo:2.6.0
+    container_name: bharat_tempo
+    profiles: [obs]
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./infra/observability/tempo.yaml:/etc/tempo.yaml:ro
+      - tempo_data:/var/tempo
+    ports:
+      - "3200:3200"
+      - "9095:9095"
+
+  loki:
+    image: grafana/loki:3.2.1
+    container_name: bharat_loki
+    profiles: [obs]
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    volumes:
+      - ./infra/observability/loki.yaml:/etc/loki/loki.yaml:ro
+      - loki_data:/loki
+    ports:
+      - "3100:3100"
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    container_name: bharat_prometheus
+    profiles: [obs]
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--web.enable-remote-write-receiver"
+    volumes:
+      - ./infra/observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: bharat_grafana
+    profiles: [obs]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:-bharat-dev-only}"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
+    volumes:
+      - ./infra/observability/grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+      - ./infra/observability/grafana-dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+      - tempo
+      - loki
+
+# ─── Volumes ───────────────────────────────────────────────────────────────────
+volumes:
+  sqlserver_data:
+  redis_data:
+  rabbitmq_data:
+  bharat_media:
+  tempo_data:
+  loki_data:
+  prometheus_data:
+  grafana_data:
+  indic_tts_models:
+  depth_models:
+  lipsync_models:

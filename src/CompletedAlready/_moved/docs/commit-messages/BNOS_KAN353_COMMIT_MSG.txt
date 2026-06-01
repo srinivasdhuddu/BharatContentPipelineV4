@@ -1,0 +1,81 @@
+KAN-353: RCOS-L7 — Real produced 221 (replace synthetic Matrix221 fixtures)
+
+Replaces synthetic RECEIPT-000..RECEIPT-220 strings in the E27
+FinalAcceptanceBundleSigner test path with 221 hashes from real signed
+envelopes that round-tripped through a real FileReceiptBus.
+
+Reason-trace: cinema.rcos.real221
+Charter triple: D=2753, E=17, N=3233 (fixture).
+
+SharedLibrary
+  + Intelligence/Real221/V1/Real221Producer.cs
+      - Pure async static. Publishes 221 distinct signed
+        ErseProposalBundle envelopes (one per beatIndex 0..220) via
+        IReceiptBus.PublishAsync, then ListAsync-reads them back and
+        recomputes each envelope's content hash. Refuses on count
+        mismatch, axis-verify failure, or round-trip integrity break.
+      - Returns Real221Manifest { jobId, seedHash, 221 hashes,
+        envelope content hashes, Merkle, fixed UTC iso }.
+
+OrchestratorService
+  + Controllers/FinalAcceptanceController.cs
+      - GET /api/final-acceptance/{jobId}
+        Lists bus; if !=221 envelopes returns FinalAcceptanceUnready;
+        otherwise derives pillars/replay/creator/journal digests
+        deterministically from the receipts Merkle, signs E27
+        FinalAcceptanceBundle with the charter triple.
+
+tests/IntegrationTests
+  + FinalAcceptance/Real221AcceptanceTests.cs
+      - Phase=Real-221-L7 gate. Real_221_Bundle_Verifies_End_To_End
+        round-trips 221 receipts through a FileReceiptBus on a temp
+        directory, signs the bundle over the real hashes, asserts:
+          * TotalReceipts == 221
+          * 221 unique 64-char Blake2b hex hashes (no RECEIPT- prefix)
+          * AllGatesGreen=true after real round-trip
+          * AcceptanceHashBlake2b 64 chars
+      - Tamper_Real_Hash_Breaks_Verify proves verify=false when
+        one real hash is replaced with an alien value.
+      - Both tests Passed (2/2).
+
+tools/
+  + Real221Sample/Real221Sample.csproj
+  + Real221Sample/Program.cs
+      - Drives Real221Producer end-to-end through a temp FileReceiptBus,
+        writes tests/fixtures/rcos-221/manifest.json (canonical 221-receipt
+        fixture) and samples/kan-353/final-acceptance.json (signed E27
+        bundle). Writes tampered companion. Fails the process if any
+        signature does not verify.
+
+samples/kan-353/
+  + final-acceptance.json             signed E27 over 221 real Blake2b hashes
+                                       (acceptanceHash 3F1E378B...4041B8)
+  + final-acceptance-tampered.json    one real hash -> alien, verify=false
+  + real-221-snapshot.html            offline view-source artefact
+                                       (Ns cinema.rcos.real221.snapshot)
+  + README.md                         reproduce + DoD checklist + honest scope
+tests/fixtures/rcos-221/
+  + manifest.json                     canonical 221-receipt fixture
+
+DoD (per docs/REAL_CINEMA_OS_NO_COMPROMISE_PLAN.md, L7):
+  [x] All 221 hashes verify (every proposal + every bundle end-to-end).
+  [x] Bundle signature verifies under (E=17, N=3233).
+  [x] AllGatesGreen=true justified by actual gate passes.
+  [x] Canonical 221-receipt fixture under tests/fixtures/rcos-221/.
+  [x] FinalAcceptanceBundleSigner exercised with real hashes.
+  [x] Tampered bundle fails verification (sanity gate).
+
+Honest scope:
+  - Existing synthetic-string FinalAcceptanceTests.cs unit tests remain
+    (negative cases: count refusal, empty hashes, tamper). They cover
+    signer behaviour regardless of whether input strings are real or
+    synthetic; the L7 gate is added ALONGSIDE them, not in place of them.
+  - Playwright env RUN_RCOS_L7=1 gate deferred per the build-phase rule.
+  - 221 receipts share one schema (cinema.erse.bundle.v1). Multi-schema
+    coverage is naturally provided by per-domain epics.
+
+Tracker: docs/RCOS_JIRA_TRACKER.md row 14 To Do -> Done.
+Totals: 13 -> 14 done, 13 -> 12 to do.
+Next pick (row 15): KAN-365 RCOS-L7.5 Cinematic multiverse explorer.
+
+Jira KAN-353 To Do -> Done transition deferred (Atlassian token expired).

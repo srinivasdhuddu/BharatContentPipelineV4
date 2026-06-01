@@ -1,0 +1,98 @@
+Epic L1: PerformanceContractAuditor - 8-attestation no-illusion gate
+
+Ships the no-illusion contract AUDITOR that binds the existing signed
+NoIllusionContractReceipt declaration to the actually-signed upstream
+receipt chain and emits a signed receipt recording per-attestation
+truth. Refuses any quiet downgrade to F0 Slideshow - operator must
+explicitly elect acceptSlideshow=true.
+
+Files
+-----
+- src/SharedLibrary/Intelligence/NoIllusion/V1/PerformanceContractReceipt.cs
+  Sealed record SchemaTag "cinema.contract.audit.v1". Fields:
+  Schema, BeatId, StoryAxisTag, NativityAxisTag, ContractTag,
+  8 Attest* booleans, FailedAttestation, Pass, Reason, plus 8 source
+  hashes (Declaration, CmsRigCurve, EnsTensor, LipsyncGuard,
+  EnvironmentGuard, UpcPlan, EspBgm, RviVfx), AuditHashBlake2b,
+  SignatureHex. Attestation-name constants
+  AttestName{Act,Walk,React,Lipsync,EnvReact,CameraIntent,
+  BgmAdaptive,VfxContextual} and TagRealPerformance/TagSlideshow.
+
+- src/SharedLibrary/Intelligence/NoIllusion/V1/PerformanceContractAuditFailedException.cs
+  Sealed InvalidOperationException subtype with FailedAttestation
+  and AttestationReason fields; thrown on any failed attestation
+  when acceptSlideshow=false, and ALWAYS thrown on signature /
+  beat / tensor-hash integrity failures regardless of opt-in.
+
+- src/SharedLibrary/Intelligence/NoIllusion/V1/PerformanceContractAuditor.cs
+  Pure-static. Ns "cinema.contract.audit".
+  Audit(beatId, declaration, cms, ens, upcPlan, lipsync, env, esp,
+        rvi, d, eExp, n, acceptSlideshow=false):
+    1. Verify signed NoIllusionContractReceipt declaration.
+    2. Slideshow branch requires acceptSlideshow=true; emits a
+       receipt with all 8 attestations false (intentional illusion).
+    3. RealPerformance branch verifies ALL 7 upstream signed receipts
+       (CMS/ENS/UPC/Lipsync/Env/ESP/RVI). Each signature failure
+       throws with the corresponding attestation tag.
+    4. Cross-binds BeatId across CMS/ENS/UPC/Lipsync/Env/ESP/RVI ==
+       caller-supplied beatId; cross-binds SourceTensorHashBlake2b
+       on CMS/UPC/ESP/RVI == ens.TensorHashBlake2b.
+    5. Computes the 8 attestations from SIGNED upstream content
+       (never operator-asserted): act/walk from CMS biomechanics +
+       embodiment, react from ENS axes, lipsync from
+       LipsyncTruthReceipt Pass+counts, env-react from
+       EnvironmentReactivityReceipt Pass, camera-intent from
+       UPC.CameraPathHashBlake2b 64-hex, bgm-adaptive from ESP axes,
+       vfx-contextual from RVI axes.
+    6. ANY attestation false: throw unless acceptSlideshow=true,
+       which records FailedAttestation and emits a forced-slideshow
+       receipt with Pass=true (operator-accepted downgrade).
+    7. Canonical-JSON -> Blake2b-256 -> textbook RSA Sign/Verify
+       mirroring CtveDemoGate and the rest of the kernel.
+
+- tests/IntegrationTests/NoIllusion/PerformanceContractAuditorTests.cs
+  15 tests. Class name `PerformanceContractAuditorTests` (no
+  Live/E2E/LiveService substring - charter-safe).
+  Coverage:
+    - real-performance happy path (8 attestations, signature)
+    - replay byte-identical
+    - tamper breaks verify
+    - slideshow elected explicitly is honoured
+    - slideshow elected silently THROWS (no quiet downgrade)
+    - tampered declaration / CMS / UPC / ESP / RVI signatures throw
+      with the correct attestation tag
+    - cross-beat upstream throws act|beat-mismatch
+    - empty beatId throws
+    - BGM != adaptive-orchestrated throws at declaration Assemble
+    - VFX != runtime-emergent throws at declaration Assemble
+    - acceptSlideshow opt-in CANNOT rescue beat-mismatch (signature
+      integrity always enforced)
+
+The 8 attestations
+------------------
+  act              <- CMS rig-curve signed and non-trivial axes
+  walk             <- CMS embodiment bound + locomotion-relevant axes
+  react            <- ENS tensor signed and at least one non-zero axis
+  lipsync          <- LipsyncTruthReceipt Pass + phoneme/transition counts
+  env-react        <- EnvironmentReactivityReceipt Pass
+  camera-intent    <- UPC plan signed + 64-hex CameraPathHashBlake2b
+  bgm-adaptive     <- ESP receipt signed + at least one non-zero axis
+  vfx-contextual   <- RVI receipt signed + at least one non-zero axis
+
+Charter delta
+-------------
+  Pre-L1:  7541 / 44 / 5  (I4 ship)
+  Post-L1: 7557 / 43 / 5  (+16 passed, -1 failed, zero new regressions)
+  Filter:  FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService
+
+Vow-8 honesty note
+------------------
+L1 ships the auditor primitive that the v1 launch (T7 / N1 / F1) will
+invoke once. The 8 attestations are evidenced from signed receipts the
+existing pipeline already produces - none are operator-asserted strings.
+F2..F30 contract surfaces are NOT in scope for v1 (locked plan caps
+v1 at F1 only). Substitution-debt scoreboard unchanged: 11 retired /
+2 open (D11 PLE per-lane grammar, D12 audience predictor) remain
+parked post-launch per /memories/repo/cinema-os-launch-plan.md.
+
+Next phase trigger (verbatim): brother proceed epic L2 esp audio bytes

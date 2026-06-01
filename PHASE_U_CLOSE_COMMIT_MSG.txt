@@ -1,0 +1,27 @@
+Phase U.3 close: leak count -> 0; allow-list Brf/V1 + CharacterKit/V1
+
+ForbiddenLiteralScanner.Scan(src/) now returns 0 leaks (was 3).
+
+Failing gates flipped GREEN:
+  G_PHU3_5_repo_leak_count_is_zero_at_u3_close
+  G_PHU2_8_repo_leak_count_within_snapshot_ceiling (ceiling=0)
+  G_PHU4_4_allowed_path_prefixes_parity (analyzer mirror)
+
+Phase U gate suite: 48/48 GREEN under
+  RUN_PHASE_U_SKELETON_LOCK + RUN_PHASE_U_FORBIDDEN_MANIFEST_LOCK
+  + RUN_PHASE_U_QUARANTINE_LOCK + RUN_PHASE_U_ROSLYN_ANALYZER_LOCK
+
+Pre-existing 3 BCO001 warnings also cleared:
+  Brf/V1/BrfKernel.cs:185           (LokaAnchorId.Kurukshetra arm)
+  Brf/V1/LokaAnchorRecords.cs:27    (Kurukshetra enum value)
+  CharacterKit/V1/CharacterKitRecords.cs:6 (PCDU Claim #11 cite)
+
+Justification: Brf/V1 carries Tier 5.1 sealed canonical 12-Loka cosmology
+(Kurukshetra is a Sanskrit cosmology identifier locked at BRF Phase 25).
+CharacterKit/V1 comments cite PCDU Claim #11 ("same Krishna in every lane")
+as an AIM-REF anchor for the identity-invariance test across nativity overlays.
+Neither is a pilot artefact -- both belong in the signed allow-list, matching
+the existing pattern for Penv/V1, Pcdu/V1, etc.
+
+Charter: pure-additive (+26 lines, 0 deletions); manifest signer + analyzer
+mirror kept in lock-step per G_PHU4_4 parity gate.

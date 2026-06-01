@@ -1,0 +1,37 @@
+E35 — Cinematic Muscle System (CMS) [KAN-334 under KAN-175]
+
+Deterministic emotional biomechanics derived from ENS tensor per
+Master Plan v2 §11.4 and Jira KAN-334. No clip libraries — pure
+mapping from EnsEmotionalTensor → rig-curve receipt.
+
+Primitives delivered:
+  - CmsRigCurveReceipt schema cinema.cms.rigcurve.v1:
+      BeatId, EmbodimentId,
+      ShoulderWeight, BreathingDepth, EyeFixation,
+      GestureHesitation, BalanceInstability,
+      SourceTensorHashBlake2b, CurveHashBlake2b, SignatureHex
+  - CmsRigCurveSigner (Ns cinema.cms.rigcurve):
+      .Assemble(tensor, embodimentId) / .Sign / .Verify
+
+Biomechanics map (all clamped to [0,1]):
+  ShoulderWeight     = grief·0.6 + warPressure·0.4
+  BreathingDepth     = tension·0.5 + fear·0.5
+  EyeFixation        = awe·0.5 + divinity·0.5
+  GestureHesitation  = fear·0.6 + intimacy·0.4
+  BalanceInstability = warPressure·0.5 + tension·0.3 + (1-hope)·0.2
+
+Receipt carries the source TensorHashBlake2b so downstream consumers
+can chain back to the ENS tensor that produced the curve.
+
+Refusals:
+  beat-id-empty | embodiment-id-empty | source-tensor-unsigned
+
+Tests Phase=Real-Cms-E35 = 12/12 in 69 ms. Determinism + tamper
+detection + axis-clamp + high-grief→high-shoulder + high-awe→
+eye-fixation=1.0 all green. Charter triple D=2753 E=17 N=3233.
+
+Charter clauses honoured: sealed record primary-ctor, pure-static
+signer, Ns reason-trace, Blake2b + textbook-RSA, no --force /
+--no-verify, no shortcut flags.
+
+Next per amended order: E36 MEI (KAN-339).

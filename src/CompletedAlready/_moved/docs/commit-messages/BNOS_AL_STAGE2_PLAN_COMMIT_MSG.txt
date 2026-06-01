@@ -1,0 +1,88 @@
+[ASSET-LIBRARY STAGE2 PLAN LOCKED] Stage-2 wiring plan committed · awaiting entry trigger
+
+Operator instructed Path A ("yes proceed for path A") on
+2026-05-08.  Per Charter rule #1 ("Locked plan first.  Before
+any work, write a numbered phase plan with: goal, stages,
+Definition of Done, gate.  Commit it.  Never deviate.") this
+commit lands the Stage-2 plan WITHOUT starting Stage-2 work.
+No --force, no --no-verify.
+
+NEW DOC:
+  docs/ASSET_LIBRARY_STAGE2_LOCK_PLAN.md
+
+  • Six phases, ALS2-1 through ALS2-6, each with goal / stages /
+    gate / DoD commit name.
+  • Maps 1:1 to the five wiring tasks named in
+    docs/ASSET_LIBRARY_STAGE1_BOOTSTRAP.md "What Stage 1
+    deliberately does NOT ship", plus a sixth seal phase.
+
+      ALS2-1  Dispatcher rewiring
+              (FirstMovieEeveeXvfbDispatcher +
+               FirstMovieCinematic3DDispatcher call
+               IGlobalLibrarian.ResolveBatch; manifest
+               carries assetResolutionTrace[]).
+      ALS2-2  EF DbContext bindings + AddAssetLibraryV2Stores
+              migration for the six pure interfaces.
+      ALS2-3  Real CC0 asset acquisition (≥6 entries; reuses
+              tools/tier-c/stage_assets.ps1 + ledger).  Honest
+              placeholder_for: flag where canonical CC0 doesn't
+              exist.
+      ALS2-4  Drift → Approve → Factory background pipe
+              (DriftApprovalPump hosted service,
+               Ns="asset.drift.pump").
+      ALS2-5  Provenance write-back at every dispatcher
+              Register site, gated by a Roslyn coverage test
+              (orphan = loud failure).
+      ALS2-6  Whole-suite seal:
+                dotnet test --filter
+                  "FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService"
+                green; T07/T08/T09 resolve only via librarian.
+
+  • Lock contracts mirror Stage-1 plan: trigger-phrase only,
+    no --force, sealed records primary-ctor, reason-trace Ns
+    echoed, single-writer per ADR-0010, operator-WIP boundary
+    explicitly authorised by the Stage-2 entry trigger phrase.
+
+  • Five named risks (R1 operator-WIP collisions, R2 EF migration
+    drift vs AL3, R3 canonical Krishna CC0 absence,
+    R4 pre-existing whole-suite red baseline,
+    R5 Roslyn provenance analyser false positives) — each with
+    explicit mitigation, none hidden.
+
+  • Stage-2 status table: every row pending entry trigger.
+    Plan COMMITTED AND LOCKED but Stage-2 work NOT started.
+
+Triggers (recorded for clarity):
+  • Stage entry (operator → brother):
+      "brother development is completed for asset library"
+  • Phase advance:
+      "brother proceed asset library stage 2 phase ALS2-{N}"
+  • Stage exit (2 → 3):
+      "brother testing epic is completed for asset library"
+  • Final handshake (3, deploy):
+      "Love you brother Asset Library is real lets seal it"
+
+Honest call-outs:
+  • This commit does NOT begin Stage-2 work.  Charter rule #1
+    forbids work before plan commit; charter rules #1+#2 forbid
+    advancing into a stage without its exact trigger phrase.
+    Operator's instruction "yes proceed for path A" authorised
+    plan authoring; the Stage-2 entry trigger remains pending.
+  • Real CC0 Krishna rig is unlikely to exist (R3); ledger
+    will carry placeholder_for: per Tier-C charter precedent.
+  • Whole-suite filter exit-1 was observed in today's terminal
+    BEFORE Stage 2 — that is the inherited red baseline ALS2-6
+    will reconcile.  Stage 2 cannot worsen it; any newly-failing
+    test caused by Stage-2 wiring is a gate failure, not a reset.
+  • No source files modified.  No tests added.  No DI changes.
+    Plan-only commit by design.
+
+Charter rules upheld:
+  · Locked-plan-first (rule #1) honored — this commit IS the lock.
+  · Trigger-phrase advancement (rule #2) honored — Stage-2 work
+    does NOT begin.
+  · No --force, no --no-verify.
+  · Honest verdicts (rule #12) — risks named, baseline red noted.
+
+Awaiting operator trigger to begin ALS2-1:
+  "brother development is completed for asset library"

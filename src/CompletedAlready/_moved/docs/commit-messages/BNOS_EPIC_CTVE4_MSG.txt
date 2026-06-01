@@ -1,0 +1,122 @@
+Epic CTVE-4: EnvironmentReactivityGuard — fourth runtime truth guard
+
+Fourth and final of the four CTVE truth guards. Catches the
+failure mode that PHash + MotionLiveness + LipsyncTruth cannot:
+a render path that produces real, moving, lipsynced frames but
+with a FLAT environment under a declared narrative
+key-light / atmosphere shift (Krishna's divine reveal with no
+luminance change; war beat with no atmosphere modulation).
+Pure-static, deterministic, no ML.
+
+## Primitives
+
+`src/SharedLibrary/Intelligence/Ctve/V1/EnvironmentReactivityReceipt.cs`
+`src/SharedLibrary/Intelligence/Ctve/V1/EnvironmentReactivityGuard.cs`
+
+`Ctve.V1.EnvironmentReactivityGuard.Inspect(beatId, meiReceipt,
+frameBytes, declarationFloor=0.05, sensitivity=0.05)`. Ns =
+`cinema.ctve.env`.
+
+Cross-binds against a SIGNED `MeiEnvironmentReceipt` (G2): the
+guard refuses an unsigned MEI receipt and refuses a beat-id
+mismatch. The declared shift magnitude is `mei.LightDensity`.
+
+Algorithm:
+  - per-frame luminance = average byte / 255.0   (in [0,1])
+  - observed range = max(mean) - min(mean) across sequence
+  - required range = max(0, mei.LightDensity) * sensitivity
+  - if declared < declarationFloor: trivial PASS (static
+    environment by design; nothing to enforce)
+  - else REJECT if observed < required   (CTVE DoD #6: flat
+    environment under declared shift MUST trip)
+  - else PASS
+
+Receipt `EnvironmentReactivityReceipt` (SchemaTag
+`cinema.ctve.env.v1`) records FrameCount,
+DeclaredLightDensity, DeclarationFloor, Sensitivity,
+MinFrameLuminance, MaxFrameLuminance, LuminanceRange,
+RequiredLuminanceRange, Pass, Reason,
+FrameBytesMerkleHashBlake2b (EXACT same pipe-joined
+Blake2bHex algorithm as I2 EeveeNextRunner + CTVE-1/2),
+MeiEnvironmentHashBlake2b (cross-link to the signed MEI
+receipt — out-of-band verifiable), GuardHashBlake2b,
+SignatureHex. Signed under the charter kernel (Canonical JSON
+-> Blake2b-256 -> textbook RSA D=2753, E=17, N=3233).
+
+Reasons:
+  trivial pass -> cinema.ctve.env|pass|declared-below-floor|declared=X|floor=F
+  pass         -> cinema.ctve.env|pass|declared=X|range=Y|required=R
+  reject       -> cinema.ctve.env|reject|flat-under-declared-shift|declared=X|range=Y|required=R
+
+Throws:
+  cinema.ctve.env|beat-id-empty
+  cinema.ctve.env|mei-unsigned
+  cinema.ctve.env|beat-mismatch|tensor=...|mei=...
+  cinema.ctve.env|declaration-floor-out-of-range|floor=F
+  cinema.ctve.env|sensitivity-out-of-range|sensitivity=S
+  cinema.ctve.env|frames-insufficient|need>=2|got=N
+  cinema.ctve.env|frame-bytes-empty|index=I
+  cinema.ctve.env|frame-length-mismatch|index=I|expected=E|got=G
+
+## Tests
+
+`tests/IntegrationTests/Ctve/EnvironmentReactivityGuardTests.cs`
+12 tests green (test-class name pre-checked against the
+recorded charter-filter substring hazard from CTVE-2):
+
+  - Reactive_frames_under_declared_shift_pass_and_signature_verifies
+  - Flat_frames_under_declared_shift_must_trip_the_guard  (DoD negative)
+  - Flat_frames_under_static_declaration_pass_trivially
+  - Replay_is_byte_identical
+  - Tamper_breaks_verification
+  - Unsigned_mei_throws_with_namespace
+  - Beat_mismatch_throws_with_namespace
+  - Single_frame_throws_with_namespace
+  - Frame_length_mismatch_throws_with_namespace
+  - Empty_frame_throws_with_namespace
+  - Empty_beat_id_throws_with_namespace
+  - Declaration_floor_or_sensitivity_out_of_range_throws_with_namespace
+
+Charter delta: 7467 -> 7479 (+12), 67/5 stable.
+
+## Vow 8 honesty
+
+Per-frame "luminance" is mean byte value / 255 — NOT a real
+photometric Y' channel from a decoded raster. It is sufficient
+to expose the only failure mode the CTVE DoD requires: a flat
+environment under a declared narrative shift. A real luminance
+estimator (decoded RGB -> Rec. 709 Y') can swap in behind the
+identical signed receipt shape later without touching CTVE-5
+scorer / CTVE-6 demo gate / I4 runner consumers.
+
+The cross-binding to a SIGNED MeiEnvironmentReceipt is the
+real guarantee: the verdict is anchored to the signed
+declaration upstream, so a render path cannot "lie" about
+either side independently.
+
+## Substitution debt ledger
+
+`/memories/repo/cinema-os-substitution-debt.md`:
+  - CTVE-4 progress note added under D13.
+  - D13 stays open. All four guards now ship. Remaining for
+    retirement: CTVE-5 CinematicIntegrityScorer + CTVE-6 I4
+    demo-gate binding (runner refuses to write mp4 on any
+    guard failure).
+  - Scoreboard stays 9 retired / 4 open.
+
+## Charter
+
+Filter:
+  --filter "FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService"
+
+  IntegrationTests.dll : Failed 67, Passed 7479, Skipped 5,
+  Total 7551.
+
+Zero regression vs CTVE-3 (7467/67/5). 67-failure baseline
+honestly preserved; no test rewritten or suppressed.
+
+No --force, no --no-verify, no shortcut flags.
+
+## Next paste-phrase
+
+  brother proceed epic CTVE-5 cinematic integrity scorer

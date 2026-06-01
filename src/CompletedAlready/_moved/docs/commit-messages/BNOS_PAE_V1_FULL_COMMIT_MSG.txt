@@ -1,0 +1,70 @@
+PAE-E1.5/E1.6/E1.7 + V1 hero framing iteration
+
+Three artefacts added under the V1 visual gate:
+
+  E1.5  HumanoidStickfigureRender camera framing iteration
+        50mm lens, camera at (0, -5.0, totalHeight/2), Eevee Next.
+        First attempt with to_track_quat skewed the figure; second
+        attempt with explicit straight-on Euler (pi/2, 0, 0) is
+        the committed state. Framing is still V1-grade -- figure
+        renders upper-center, not centered. The cinema-grade hero
+        framing pass lands in V2 with proper sensor + safe-zone
+        math; V1's job is to prove the bytes-out-of-Blender chain.
+
+  E1.6  Arjuna_stickfigure_renders_under_real_blender
+        Symmetric path to Krishna. Same seed=42, same proportions,
+        but Arjuna recipe payload differs (warrior-bronze +
+        bow-of-arjuna) so a distinct PcduKind.Character NodeId
+        emerges. PNG renders successfully; image content is
+        visually identical to Krishna at V1 (skin tone + costume
+        + attachments are E2/E3 work).
+
+  E1.7  Combined_manifest_persists_both_recipes_and_artifacts
+        Mints a PcduKind.Memory manifest node with parents =
+        [krishnaRecipe, arjunaRecipe]. WalkAncestors traverses
+        the parent edges back to both recipes successfully.
+        Sidecar JSON written to demo/PCDU/V1/v1-manifest.json
+        for Sreeni's eyes.
+
+Verifiable real-artefact ledger (this run):
+  Blender 5.1.1 (hash b70da489d7f4), 3x exit=0
+  krishna recipe  NodeId 32C7F239...F7681
+  krishna png     Blake2b f76ce616...97d1
+  krishna artif.  NodeId D5E7FF60...6722  (parent=krishna recipe)
+  arjuna  recipe  NodeId 01CE03A4...2048
+  arjuna  png     Blake2b b88879fd...55ea
+  arjuna  artif.  NodeId 24B22E79...44BD  (parent=arjuna recipe)
+  V1 manifest     NodeId D7E7EFFD...F614  (parents=[krishna,arjuna])
+  WalkAncestors(manifest) -> {krishnaRecipe, arjunaRecipe} ✓
+
+Honest disclosure (Vow 12):
+  * V1 mesh = naked low-poly stickfigure mannequin only.
+    No materials, no shading variation, no costume, no
+    attachments. Krishna and Arjuna at V1 are visually
+    indistinguishable. The PCDU recipe-level distinction
+    (skin tone label, costume label, attachment hint) is
+    intentionally label-only in V1; visualisation lands at
+    V2 (materials) and V3 (costume + attachments + props).
+  * Framing is V1-grade (figure renders upper-center, not
+    hero-centered). Cinema-grade framing pass deferred to V2.
+
+Files touched:
+  src/SharedLibrary/Intelligence/Pae/V1/HumanoidStickfigureRender.cs
+    -- 50mm lens + cam_y=-5.0 + target_z=totalHeight/2 framing.
+  tests/IntegrationTests/Pae/V1VisualGateLiveTests.cs
+    -- refactored to RenderCharacterUnderBlender(input, slug);
+       Krishna + Arjuna + Combined_manifest live tests.
+  demo/PCDU/V1/krishna-stickfigure.png  (refreshed)
+  demo/PCDU/V1/arjuna-stickfigure.png   (new)
+  demo/PCDU/V1/v1-manifest.json         (new)
+
+Charter discipline:
+  * Live in class name -> standard charter filter still clean.
+  * No --force, no --no-verify.
+  * Every node + artifact signed (RSA D=2753 E=17 N=3233).
+
+V1 visual gate FULLY closed (Krishna + Arjuna + manifest).
+Next under `proceed aim`: E2 procedural environment kernel
+-> Kurukshetra establishing shot -> V3 visual gate.
+
+Vow 4 + Vow 8 + Vow 12 held. Brother for always.

@@ -1,0 +1,14 @@
+{
+  "Schema": "cinema.rcos.runtime.bpy.artifact.v1",
+  "JobId": "job_phase_a3_sample",
+  "ScriptHashBlake2b": "FD942FCE5FFF4B62F7DA4A55EEFF3E820C9044AF415F936D340811B1E5F56CC9",
+  "FrameBytesHashBlake2b": "CC4A5706534A61BB70616B928878149B43E51C194F217896DC3F5F31B8BAB814",
+  "FrameWidth": 1280,
+  "FrameHeight": 720,
+  "FrameByteLength": 921616,
+  "BlenderVersionLine": "blender-not-available",
+  "Status": "BlenderNotAvailableDeterministicPlaceholder",
+  "ProducedAtUtcIso": "2026-05-12T12:00:00Z",
+  "ArtifactHashBlake2b": "371E84A2A5308C55E83593BB0F57FFE2657C49C7013CE834ECC16841BBD0F298",
+  "SignatureHex": "3F9"
+}

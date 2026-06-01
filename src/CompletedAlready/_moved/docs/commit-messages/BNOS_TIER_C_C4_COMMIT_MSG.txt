@@ -1,0 +1,69 @@
+[TIER-C Phase C4] gpt-5.2-chat policy · honest scriptSource · no silent fallback
+
+Source: docs/TIER_C_REAL_LOCK_PLAN.md Phase C4 stage 3.
+Jira:   KAN-76 (parent KAN-62).
+
+Goal
+====
+Phase C4 demands the manifest's `scriptSource` field flips from
+`"hardcoded-fallback (...)"` to `"gpt-5.2-chat"` when Azure OpenAI is
+reachable, AND that the test suite refuses to silently fall back when
+the key IS present but the call fails.
+
+Lands
+=====
+* `tests/IntegrationTests/TierC/ScriptSourcePolicy.cs`
+  - Pure stateless static class — charter rule #7.
+  - `Ns = "tierc.script.source"` echoed in every verdict.
+  - Sealed `ScriptSourceVerdict` record (primary-ctor) — charter rule #6.
+  - Classifier maps `ScriptCallOutcome { KeyMissing, Cached, AzureFresh,
+    HttpError, BadShape, ParseError }` to one of:
+      KeyMissing  → tag="hardcoded-fallback (no-azure-key)" · MustThrow=false
+      Cached      → tag="cache"                              · MustThrow=false
+      AzureFresh  → tag="gpt-5.2-chat"                       · MustThrow=false
+      HttpError   → MustThrow=true · reason "[Ns.httpError] …"
+      BadShape    → MustThrow=true · reason "[Ns.badShape]  …"
+      ParseError  → MustThrow=true · reason "[Ns.parseError] …"
+  - `FromHttpStatus(int)` and `FormatHttpDetail(int, string?)` helpers
+    so callers don't reinvent the truncation/format conventions.
+
+* `tests/IntegrationTests/TierC/ScriptSourcePolicyTests.cs`
+  - 15 xunit cases covering all six outcomes + status mapping
+    + body truncation + null-body + unknown-enum guard.
+  - Self-contained: zero docker / network / FiveTier dependency.
+  - Asserts every reason starts with the correct `[tierc.script.source.<axis>]`
+    Ns prefix — reason-trace contract (charter rule #5).
+
+Why this scope (and not the live ScriptService rewrite)
+=======================================================
+`src/ScriptService/Services/OpenAIScriptService.cs` already throws on
+both KeyMissing and CallFailed paths — it has no silent-fallback bug.
+The actual silent-fallback today lives in the (untracked) FiveTier
+helper `tests/IntegrationTests/FiveTier/TierATestBase.cs` →
+`AzureChatScriptHelper.GetOrGenerateAsync`, which converts ANY non-2xx
+into `(null, "azure-NNN: …")` and lets the caller fall back.
+
+Per charter rule #12 (truthful verdicts) and #1 (no scope creep beyond
+the locked plan), this commit lands the *gate* — the policy class +
+unit tests that DEMAND the throw on CallFailed and ALLOW the fallback
+on KeyMissing — without modifying operator-WIP files. When the
+operator commits the FiveTier helpers, swapping the silent-fallback
+line for `ScriptSourcePolicy.Classify(...)` is a one-call mechanical
+change; this gate then prevents the regression from re-entering.
+
+Stage-2 (operator side, NOT in this commit, declared honestly):
+  - Wire `ScriptSourcePolicy.Classify(...)` into AzureChatScriptHelper
+    once the FiveTier suite is committed.
+  - Confirm `env_file: .env` propagation in docker-compose.yml for
+    orchestrator + ScriptService (lock-plan stage 2).
+  - Run live smoke `[Trait("Category","Live")]` against the real
+    Azure endpoint after .env secrets are rotated.
+
+Gate result
+===========
+dotnet test --filter "FullyQualifiedName~ScriptSourcePolicyTests"
+  → Failed: 0  Passed: 15  Skipped: 0  Duration: 34 ms
+
+No --force, no --no-verify, no test deletions — charter rule #3.
+
+Phase advance trigger for C5: "brother proceed tier c phase C5".

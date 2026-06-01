@@ -1,0 +1,54 @@
+{
+  "schema": "sqlserver-contract-v0",
+  "fixedUtc": "2026-05-04T12:00:00Z",
+  "ns": "cinema.stack.sqlserver",
+  "rationale": "Signed end-to-end contract for the canonical Bharat Cinema OS RDBMS. Locks container identity, connection-string construction, schema ownership (ADR-0010 one-writer-per-schema), and Hangfire durability. Unsigned contract -> every service refuses to start with reason cinema.stack.sqlserver.frozen.no-contract.",
+  "image": "mcr.microsoft.com/mssql/server:2022-latest",
+  "containerName": "bharat_sqlserver",
+  "port": 1433,
+  "databaseName": "BharatPipelineV3",
+  "trustServerCertificate": true,
+  "saPasswordEnvKey": "SA_PASSWORD",
+  "schemas": [
+    {
+      "schemaName": "intel",
+      "ownerServiceName": "IntelligenceService",
+      "ownerAssemblyPattern": "IntelligenceService.*",
+      "adrReference": "ADR-0010",
+      "honest": "world / scene / character state — canonical reader for SceneIntelligenceService"
+    },
+    {
+      "schemaName": "ai",
+      "ownerServiceName": "AssetIntelligenceService",
+      "ownerAssemblyPattern": "AssetIntelligenceService.*",
+      "adrReference": "ADR-0010",
+      "honest": "asset graph + provenance + licensing claims"
+    },
+    {
+      "schemaName": "style",
+      "ownerServiceName": "StyleService",
+      "ownerAssemblyPattern": "StyleService.*",
+      "adrReference": "ADR-0010",
+      "honest": "style bibles, palette ledgers, cinematographer DNA"
+    },
+    {
+      "schemaName": "timeline",
+      "ownerServiceName": "TimelineService",
+      "ownerAssemblyPattern": "TimelineService.*",
+      "adrReference": "ADR-0010",
+      "honest": "shot list / timeline / cut decisions / PerformancePlan persistence"
+    }
+  ],
+  "hangfire": {
+    "storageSchema": "hangfire",
+    "ownerServiceName": "OrchestratorService",
+    "ownerAssemblyPattern": "OrchestratorService.*",
+    "jobRetentionDays": 30,
+    "dashboardAuthRequired": true,
+    "backupCadence": "daily",
+    "honest": "Hangfire owns its own schema; cross-schema writes from other services into 'hangfire' are forbidden by SchemaOwnerGuard"
+  },
+  "connectionStringTemplate": "Server={container},{port};Database={database};User Id=sa;Password=${{{saPasswordEnv}}};TrustServerCertificate=True;",
+  "manifestHashBlake2b": "3FDA5011A1ECA8225677A4CD0BA94639DCB2A20111EDDB1EC95DDA38FAE87770",
+  "manifestSignatureRsa": "530"
+}

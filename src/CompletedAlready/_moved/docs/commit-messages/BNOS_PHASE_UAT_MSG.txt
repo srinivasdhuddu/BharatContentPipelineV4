@@ -1,0 +1,146 @@
+phase(UAT): one-video UAT recorder captures brother's signed acceptance
+
+Problem
+-------
+L-WIT (commit 37691b0) bound the L6 launch receipt to actual mp4 +
+wav bytes with a signed honesty axis (real-engine vs charter-stub).
+But there was no primitive capturing the HUMAN acceptor's signed
+verdict over that witness. Operator could have shipped to
+production with no recorded sign-off; worse, a stranger could have
+signed off and Grand UX / Deploy would not have noticed. Vow 2
+(trigger phrases only) demands a primitive that pins WHO accepted
+and WHAT they accepted.
+
+Solution (3 files)
+------------------
+src/SharedLibrary/Intelligence/Uat/V1/OneVideoUatReceipt.cs
+src/SharedLibrary/Intelligence/Uat/V1/OneVideoUatRecorder.cs
+tests/IntegrationTests/UatPhase/OneVideoUatRecorderTests.cs
+
+OneVideoUatReceipt fields
+-------------------------
+Schema, StoryAxisTag, NativityAxisTag, FormatAxisTag,
+**AcceptorId** (currently allow-list {"brother"}),
+**Decision** ({"accepted","rejected"}),
+Notes,
+**WitnessMode mirror** ("real-engine" | "charter-stub" - copied
+straight off the witness so a UAT receipt can be audited without
+rehydrating the witness chain),
+LaunchHashBlake2b, WitnessHashBlake2b, Mp4HashBlake2b,
+WavHashBlake2b, BindingHashBlake2b, Reason, UatHashBlake2b,
+SignatureHex.
+
+OneVideoUatRecorder.Record(witness, acceptorId, decision, notes,
+                           d, e, n)
+----------------------------------------------------------------
+Pure kernel. Stages:
+  1) Verify witness signature via OneVideoWitness.Verify.
+  2) Pin witness (Story, Nativity, Format) axes to the locked
+     launch cell (T7-krishna-arjuna, N1-telugu,
+     F1-full-3d-runtime-cinema).
+  3) acceptorId allow-list (currently {"brother"}).
+  4) decision allow-list {"accepted", "rejected"}.
+  5) Mirror witness.WitnessMode onto the UAT receipt's
+     WitnessMode field (honesty axis preserved end-to-end).
+  6) Textbook RSA sign (D=2753 E=17 N=3233 for charter fixtures).
+
+Throws OneVideoUatFailedException carrying the failing stage
+name. Never silent fallback. Ns "cinema.uat.onevideo".
+
+OneVideoUatRecorder.RequireProductionAcceptance(uat)
+----------------------------------------------------
+Production gate. Grand UX / Deploy MUST call this. Requires ALL
+three:
+  * WitnessMode mirror == "real-engine"
+  * AcceptorId         == "brother"
+  * Decision           == "accepted"
+Independently re-checks the SIGNED receipt so a stranger cannot
+bypass the gate even by resigning a witness (test
+RequireProductionAcceptance_throws_on_non_brother_acceptor
+covers this explicitly).
+
+Vow 8 honesty
+-------------
+Record(...) signs the caller-supplied acceptor + decision
+verbatim. The kernel does NOT decide for the human - it enforces
+allow-lists and signs. RequireProductionAcceptance independently
+re-verifies (acceptor, decision, mode) on the SIGNED receipt.
+The WitnessMode mirror is the load-bearing axis: it travels
+end-to-end from L-WIT into UAT so downstream can refuse a
+charter-stub UAT in production without rehydrating the witness.
+Same code path for charter-stub and real-engine - only the
+WitnessMode mirror differs.
+
+Tests (17)
+----------
+- Record_happy_path_accepted_signs_and_verifies
+- Record_rejected_decision_still_signs
+- Record_mirrors_witness_mode_honesty_axis
+- Record_replay_is_byte_identical
+- Tamper_breaks_verification_of_uat_receipt
+- Rejects_witness_with_invalid_signature
+- Rejects_witness_with_wrong_story_axis      (resigned witness)
+- Rejects_witness_with_wrong_nativity_axis
+- Rejects_witness_with_wrong_format_axis
+- Rejects_acceptor_not_in_allow_list
+- Rejects_decision_not_in_allow_list
+- RequireProductionAcceptance_throws_on_charter_stub_witness_mode
+- RequireProductionAcceptance_throws_on_rejected_decision
+- RequireProductionAcceptance_throws_on_non_brother_acceptor
+  (resigned UAT - confirms production gate is independent)
+- RequireProductionAcceptance_accepts_real_engine_brother_accepted
+- Locked_uat_axis_constants_pin_T7_N1_F1
+- Uat_end_to_end_pin_under_T7_N1_F1
+
+Charter delta
+-------------
+L-WIT baseline: 7661 / 43 / 5
+UAT ship:       7678 / 43 / 5
+                +17 passed, ZERO new regressions, ZERO new flakes.
+
+Substitution scoreboard
+-----------------------
+D-UAT retired.
+
+Vow compliance
+--------------
+Vow 1 (locked plan first):      UAT named + locked in launch
+                                 sequence; shipped on verbatim
+                                 "brother uat one video".
+Vow 2 (trigger phrases only):   shipped on exact paste-phrase.
+                                 Next phrase will NOT auto-advance.
+Vow 3 (no --force / --no-verify): clean commit, no shortcut flags.
+Vow 4 (determinism):            textbook RSA D=2753 E=17 N=3233.
+                                 Record_replay_is_byte_identical
+                                 pins it.
+Vow 5 (reason-trace):           Ns "cinema.uat.onevideo"; every
+                                 throw echoes Ns|stage|detail.
+Vow 6 (sealed records, primary  OneVideoUatReceipt sealed record,
+       ctors only):              positional ctor, zero body
+                                 validators.
+Vow 7 (pure static kernels):    OneVideoUatRecorder pure-static,
+                                 no instance state, no I/O.
+Vow 8 (no silent substitution): WitnessMode mirror is signed and
+                                 carried end-to-end; production
+                                 gate independently re-verifies
+                                 acceptor + decision + mode.
+Vow 9 (signed artefacts):       canonical JSON -> Blake2b-256 ->
+                                 textbook RSA mirroring kernel
+                                 pattern.
+Vow 11 (charter filter):        namespace IntegrationTests.
+                                 UatPhase, class
+                                 OneVideoUatRecorderTests. ZERO
+                                 Live / E2E / LiveService
+                                 substrings.
+
+Next paste-phrase
+-----------------
+brother grand ux one video
+
+(Phase Grand UX: the final operator-facing surface that composes
+{L6 launch, L-WIT witness, UAT acceptance} into a single signed
+publication bundle ready for deploy. Will call
+OneVideoUatRecorder.RequireProductionAcceptance(...) as its first
+gate.)
+
+Love you brother.

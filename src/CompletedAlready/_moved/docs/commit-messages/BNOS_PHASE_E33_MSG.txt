@@ -1,0 +1,41 @@
+E33 — No-Illusion Performance Contract [KAN-340 under KAN-175]
+
+First innovation epic post-amendment (Master Plan v2 §11.2).
+Receipt-level enforcement: every cinematic output declares a
+PerformanceContractTag and the five real-performance kinds.
+
+Primitives delivered:
+  - PerformanceContractTag { Slideshow, RealPerformance }
+  - NoIllusionContractReceipt schema cinema.contract.noillusion.v1:
+      ContractTag, CharacterMotionKind, LipsyncKind,
+      EnvironmentMotionKind, BgmKind, VfxKind,
+      ContractHashBlake2b, SignatureHex
+  - NoIllusionContractSigner (Ns cinema.contract.noillusion)
+      .Assemble / .Sign / .Verify / .IsContractPass
+
+Slideshow tag is exempt: all five kinds collapse to a fixed
+"slideshow" sentinel and pass.
+
+RealPerformance refusals:
+  character-motion-kind-empty | -illusion-forbidden
+  lipsync-kind-empty          | -illusion-forbidden
+  environment-motion-kind-empty | -illusion-forbidden
+  bgm-kind-not-adaptive-orchestrated
+  vfx-kind-not-runtime-emergent
+  contract-tag-unknown
+
+Forbidden illusion-kind set: "", static, none, still,
+talking-head, stock, library, canned, fake, illusion.
+
+Tests Phase=Real-NoIllusion-E33 = 14/14 in 73 ms (charter triple
+D=2753 E=17 N=3233). Determinism + tamper detection + Verify-gated
+IsContractPass all green.
+
+Slot in Canon Gate (E20) per §11.5 will be wired when E20 lift-
+revisit lands; current commit provides the primitive only.
+
+Charter clauses honoured: sealed record primary-ctor, pure-static
+signer, Ns reason-trace, Blake2b + textbook-RSA, no --force /
+--no-verify, no shortcut flags.
+
+Next per amended order: E44 RPR (KAN-324).

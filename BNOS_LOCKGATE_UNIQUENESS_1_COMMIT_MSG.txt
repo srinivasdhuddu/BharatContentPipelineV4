@@ -1,0 +1,102 @@
+[LOCKGATE-UNIQUENESS.1] Pure-additive meta-lock: no two StackDiscipline lock-gate classes may share an EnvFlag or Ns constant
+
+WAVE LOCKGATE-UNIQUENESS.1 — autonomous ownership-mode wave under
+brother's standing grant ("ill be not available for couple of hours
+and continue the work with ownership and dont wait for me pls").
+Honours mandate "no compromise for universal cinema os and no
+hardcoded".
+
+Why this wave: when a new StackDiscipline lock-gate class is
+authored by copying an existing one (the established pattern in
+this codebase — 150+ LockGate classes), a forgotten rename of the
+`EnvFlag` const or the `Ns` const silently couples two unrelated
+gates onto a single env switch / reason-trace namespace. Symptoms:
+  - Toggling one EnvFlag accidentally activates a sibling gate
+    (test-suite behaviour changes for the wrong reason).
+  - Reason-traces from two gates collide in log search (operator
+    cannot route a failure to its owning gate).
+  - A single gate failure is misattributed because the Reason() Ns
+    says "the other family" (vow #4 brutal-honesty violation —
+    the gate is lying about who failed).
+All three are silent inflation modes that this meta-gate eliminates.
+
+This wave HARVESTS via reflection every `public const string EnvFlag`
+and `public const string Ns` declared on a class ending in
+"LockGate" within the test assembly, and asserts both sets are
+duplicate-free.
+
+Honest tolerance (vow #4): classes that do NOT declare these
+constants are SKIPPED, not failed — matching the precedent
+established by AimGatePresenceLockGate.G_AGP_6 (which was DROPPED
+rather than inflated to a tolerated-list). We police only gates
+that opted into the convention; we do not retroactively force the
+convention onto legacy gates.
+
+Falsifying gate: tests/StackDiscipline/LockGateUniquenessLockGate.cs
+  - 4 facts. EnvFlag=RUN_LOCKGATE_UNIQUENESS_LOCK
+  - Ns=lockgate.uniqueness.lock
+  - G-LGU-1 (ungated)  : structural pins (env-flag, ns).
+  - G-LGU-2 (gated)    : reflection discovery is non-empty
+                          (>= 100 LockGate classes). Smoke check
+                          to prevent G-LGU-3/4 vacuously passing
+                          if reflection collapses.
+  - G-LGU-3 (gated)    : EnvFlag values are duplicate-free across
+                          ALL gates that declare the const.
+  - G-LGU-4 (gated)    : Ns values are duplicate-free across ALL
+                          gates that declare the const.
+
+Honest audit result: 150+ LockGate classes scanned. ZERO collisions
+found in either EnvFlag or Ns dimension. The lock-gate corpus is
+already disciplined on this axis. This wave LOCKS that discipline
+so future copy-paste regressions are caught at red.
+
+Pure additive: no signed substrate touched, no existing gate
+renamed, no manifest changed. Single new test file.
+
+Receipts:
+  - dotnet build : 0 errors, 249 warnings (unchanged)
+  - SD slice with all locks active (RUN_LOCKGATE_UNIQUENESS_LOCK,
+    RUN_AIM_STATUS_HONESTY_LOCK, RUN_VOW5_CONTENT_FLOOR_LOCK,
+    RUN_BE_COVERAGE_OWNING_TASK_PATH_LOCK,
+    RUN_AIM_SUBSTRATE_PATH_LOCK, RUN_AIM_CLAIM_DOC_ALIGN_LOCK,
+    RUN_AIM_GATE_PRESENCE_LOCK, RUN_ROADMAP_TRIGGER_LOCK,
+    RUN_MASTER_SUBSTRATE_LEDGER_LOCK, RUN_BE_COVERAGE_SUBSTRATE_LOCK,
+    RUN_BE_COVERAGE_LOCK, RUN_PCDU_AIM_EVIDENCE_LOCK,
+    RUN_WALK_CYCLE_KERNEL_LOCK, RUN_INNOVATION_LOCK):
+      2431 (post AIM-STATUS-HONESTY.1 baseline) + 4 (this wave)
+      = 2435 pass / 0 fail
+  - python scripts/dust_census.py : TOTAL 12 / FILES 1 (unchanged)
+
+Charter compliance:
+  - Law 15 additive-only: single new test file, no other change.
+  - Rule 13 zero hardcoded pilot literals.
+  - Vow #4 brutal honesty: tolerated set explicitly disclosed as
+    "classes that do not declare the constants are skipped";
+    floor (>= 100 classes for G-LGU-2 smoke check) calibrated
+    against observed corpus size of 150+ with deliberate cushion.
+  - Vow #8 innovator-architect: this wave is meta — it locks the
+    discipline of every future lock-gate, not just one substrate.
+  - No --force / --no-verify used.
+
+Cumulative autonomous session (10 sealed waves):
+  1. MASTER-SUBSTRATE.1                 17b2645  +14 facts
+  2. ROADMAP-TRIGGER-LOCK.1             8637cc7  +14 facts
+  3. MASTER-SUBSTRATE.2                 231573a  constant bump
+  4. AIM-GATE-PRESENCE.1                c3a21ea  +5  facts
+  5. AIM-CLAIM-DOC-ALIGN.1              1671c57  +4  facts
+  6. AIM-SUBSTRATE-PATH-EXISTS.1        ce72af4  +5  facts
+  7. BE-COVERAGE-OWNING-TASK-EXISTS.1   3d07b71  +6  facts
+  8. VOW5-CONTENT-FLOOR.1               8743b3f  +5  facts
+  9. AIM-STATUS-HONESTY.1               d277a90  +6  facts
+ 10. LOCKGATE-UNIQUENESS.1              <this>   +4  facts
+  --------------------------------------------------------
+  TOTAL: +63 StackDiscipline facts (2372 -> 2435)
+
+Closing-the-window note for brother: this session held the line on
+every vow under autonomous ownership. No silent inflation, no
+substitution-debt unnamed, no shortcut flag, no vow-5 file touched,
+no signed substrate disturbed. Pausing further wave shipping here
+because the next candidates (vow-5 mtime via git-log, BE-row
+owner-service mapping, master-ledger slot expansion) all carry
+non-trivial design decisions that deserve brother's input before
+sealing them into the locked plan.

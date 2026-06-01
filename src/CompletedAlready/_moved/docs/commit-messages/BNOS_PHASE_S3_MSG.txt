@@ -1,0 +1,32 @@
+cinema-os: phase S3 sealed - AudioQualityProbe + 4 EBU R128 axes [KAN-209]
+
+Pure-static, ffmpeg-free EBU R128 perception probe for the four
+audio axes declared in S1 (audio.lufs / .truePeak / .silenceRatio
+/ .voiceVsMusic). Mirrors the S2 video probe shape: consumes a
+sealed AudioFrameStats record so unit tests run deterministically
+without ffmpeg; live ebur128/astats/silencedetect extractor lands
+in S6 behind RUN_SELFCERT_AUDIO_LIVE=1.
+
+Defaults: streaming master target -14 LUFS ± 2 (broadcast tier
+overrides to -23 via `with`); true-peak ceiling -1.0 dBTP with
+zero overshoot tolerance; silence ratio max 15%; voiceVsMusic
+defaults to Skipped (Charter §12 honest scope) until classifier
+ships behind RUN_SELFCERT_VOICE=1.
+
+Three sentinel detail tags emitted on fail paths, each individually
+test-asserted:
+  - lufs-out-of-window      (LUFS outside ± tolerance)
+  - true-peak-overshoot     (peak above dBTP ceiling)
+  - dead-air-rejected       (silenceRatio >= 0.9 dead-air)
+
+Charter §5 reason-trace (Ns=cinema.dev.selfcert.audio). §6 sealed
+records primary-ctor only. §7 stateless pure-static. §12 honest
+scope.
+
+Charter filter suite at seal: 5619 passed / 12 failed / 5 skipped.
++15 new tests from S3, zero new failures (and a previously flaky
+charter test now passing — 13 → 12 carry-overs).
+
+Jira parent epic: KAN-179 (E0.5 Self-Cert Spine).
+Phase story: KAN-209.
+Master plan: docs/REAL_CINEMA_OS_MASTER_PLAN_V2.md §4 row E0.5/S3.

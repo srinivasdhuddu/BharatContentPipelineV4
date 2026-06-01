@@ -1,0 +1,53 @@
+[COGNITIVE-LOCK Phase 9.1-9.5 + Playwright 62] Intent Bus
+
+— IntentVector(Pace, Tone, Audience): validated enums (3x3x3 = 27 combos),
+  no free-form strings. CanonicalJson() emits sorted-key JSON for stable
+  hashing. Default = balanced/neutral/family.
+
+— IntentSeedDerivation.WithIntent(baseSeed, intent):
+  · Blake2b-128 over (baseSeed || canonicalJson) -> first 8 bytes folded
+    to non-negative long. Pure function; same (baseSeed, intent) yields
+    byte-equal derived seed across runs.
+  · IntentDigest = Blake2b-128 over canonicalJson alone, so the digest is
+    stable across baseSeeds (a property the tests assert).
+  · Reason: VL.cog.cil.intent.seed base=... intent={...} digest=... derived=...
+
+— IntentTranslator.Translate(intent) -> bounded deltas:
+  · ParallaxPaceBias    in [-0.4, +0.4]  (slow / balanced / fast)
+  · ShotLanguageWarmth  in [-0.3, +0.3]  (warm / neutral / urgent)
+  · DwellTimeMultiplier in [ 0.7,  1.3]  (slow / balanced / fast)
+  · AudienceTag = intent.Audience (forwarded to OutcomePredictor).
+  Bounds chosen so existing Phase 1-6 quality gates remain satisfied.
+  Three reason lines: pace, tone, audience.
+
+— OrchestratorService.Controllers.IntentController:
+  GET  /api/cil/intent/options -> 3x3x3 + default
+  POST /api/cil/intent/apply   -> { intent, canonicalJson, intentDigest,
+                                    baseSeed, derivedSeed, deltas, reasons }
+  Invalid pace/tone/audience -> 400.
+
+— Tests (xUnit, 11 new):
+  · Default validates.
+  · 4 invalid-intent cases throw ArgumentException.
+  · Canonical JSON has sorted keys.
+  · Same (baseSeed, intent) -> same derivedSeed + digest.
+  · Different intent same base -> different derivedSeed + different digest.
+  · Different base same intent -> different derivedSeed but SAME digest.
+  · Translator deltas always within bounds across all 27 combos.
+  · slow/warm -> long dwell + warm shift.
+  · fast/urgent -> short dwell + cold shift.
+  · Reason chain cites intent digest + derived seed.
+  · 27 unique combinations -> 27 unique derived seeds for a given base.
+
+— Playwright 62-intent-bus.spec.ts (4 specs, gated RUN_INNOVATION_LOCK=1):
+  options enumeration; identical (baseSeed,intent) replay; different intent
+  with bounded deltas; 400 on invalid input.
+
+— Ledger: Phase 9 -> gate-ready. Suite 4277/0/5 -> 4291/0/5 (+14).
+
+Note: per minimal-change discipline, JobContract was NOT mutated this phase.
+The intent envelope is carried as a sidecar via IntentSeedDerivation +
+controller payload; sagas can consume the derived seed without breaking
+existing positional-record callers. JobContract.Intent integration deferred
+until a saga actually consumes it (Phase 10/11) so the change lands with a
+test that exercises it.

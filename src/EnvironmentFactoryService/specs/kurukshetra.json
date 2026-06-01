@@ -1,0 +1,24 @@
+{
+  "id": "kurukshetra",
+  "displayName": "Kurukshetra Battlefield",
+  "description": "The dharma kshetra where Krishna delivered the Gita. Vast dusty plain, distant Himalayan silhouette, war debris.",
+  "scale": "epic",
+  "sky":   { "fallback_rgb": [0.55, 0.45, 0.35], "strength": 0.7 },
+  "sun":   { "loc": [10, -5, 8], "rotation_deg": [55, 0, 30], "energy": 5.5, "color": [1.0, 0.85, 0.6] },
+  "ground":{ "kind": "plane", "size": 200, "color": [0.5, 0.42, 0.32], "roughness": 0.95 },
+  "geometry_hints": [
+    { "name": "Mountain", "kind": "cone", "count": 5, "loc": [-30, 60, 0], "spacing": [15, 0, 0], "size": [30, 30, 25], "color": [0.45, 0.4, 0.45] },
+    { "name": "Rock",     "kind": "cube",  "count": 6, "loc": [-15, -8, 0.5], "spacing": [6, 0, 0], "size": [1.5, 1.5, 1.0], "color": [0.4, 0.35, 0.3] },
+    { "name": "Banner",   "kind": "cylinder", "count": 3, "loc": [10, 5, 2], "spacing": [4, 0, 0], "size": [0.2, 0.2, 4.0], "color": [0.7, 0.15, 0.15] }
+  ],
+  "camera":{ "loc": [0, -8, 1.7], "rotation_deg": [85, 0, 0], "focal_mm": 35 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/qwantani_dusk_2_2k.exr",
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/spruit_sunrise_2k.exr"
+  ],
+  "mattePrompts": [
+    "wide cinematic matte painting of Kurukshetra battlefield at dawn, vast dusty plain, distant Himalayan silhouette, scattered war debris, golden mist, epic mythological scale",
+    "Kurukshetra battlefield at dusk, war banners, smoke, ominous orange sky, painterly Indian classical art",
+    "aftermath of Mahabharata battle, broken chariots, pale moonlight, hauntingly empty plain"
+  ]
+}

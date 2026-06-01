@@ -1,0 +1,124 @@
+/* ============================================================================
+ * UX.A.0 — Design Tokens
+ * ----------------------------------------------------------------------------
+ * Single source of truth for colour, spacing, type, motion, elevation.
+ * Tailwind config consumes these via CSS custom properties (see tailwind.config.js).
+ * RULE: no magic numbers in component templates — always reference tokens.
+ *
+ * Theme switching (UX.A.6) flips the light/dark variants by toggling
+ * `data-theme="light"` / `data-theme="dark"` on <html>.
+ * ============================================================================ */
+
+:root,
+:root[data-theme='dark'] {
+  /* ── Colour · brand ──────────────────────────────────────────────────── */
+  --bharat-saffron-50:  #fff7ed;
+  --bharat-saffron-100: #ffedd5;
+  --bharat-saffron-200: #fed7aa;
+  --bharat-saffron-300: #fdba74;
+  --bharat-saffron-400: #fb923c;
+  --bharat-saffron-500: #f97316;
+  --bharat-saffron-600: #ea580c;
+  --bharat-saffron-700: #c2410c;
+  --bharat-saffron-800: #9a3412;
+  --bharat-saffron-900: #7c2d12;
+
+  /* ── Colour · neutral (dark theme baseline) ──────────────────────────── */
+  --bharat-bg-canvas:    #0f172a;
+  --bharat-bg-surface:   #1e293b;
+  --bharat-bg-elevated:  #334155;
+  --bharat-bg-overlay:   rgba(15, 23, 42, 0.72);
+  --bharat-text-primary: #f1f5f9;
+  --bharat-text-muted:   #94a3b8;
+  --bharat-text-subtle:  #64748b;
+  --bharat-border:       #334155;
+  --bharat-border-strong:#475569;
+
+  /* ── Colour · semantic ───────────────────────────────────────────────── */
+  --bharat-success: #22c55e;
+  --bharat-warning: #f59e0b;
+  --bharat-danger:  #ef4444;
+  --bharat-info:    #38bdf8;
+
+  /* ── Spacing scale (4 px base) ───────────────────────────────────────── */
+  --bharat-space-0: 0;
+  --bharat-space-1: 4px;
+  --bharat-space-2: 8px;
+  --bharat-space-3: 12px;
+  --bharat-space-4: 16px;
+  --bharat-space-5: 20px;
+  --bharat-space-6: 24px;
+  --bharat-space-8: 32px;
+  --bharat-space-10: 40px;
+  --bharat-space-12: 48px;
+  --bharat-space-16: 64px;
+
+  /* ── Typography ──────────────────────────────────────────────────────── */
+  --bharat-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --bharat-font-mono: ui-monospace, 'JetBrains Mono', Consolas, monospace;
+  --bharat-font-size-xs: 0.75rem;
+  --bharat-font-size-sm: 0.875rem;
+  --bharat-font-size-md: 1rem;
+  --bharat-font-size-lg: 1.125rem;
+  --bharat-font-size-xl: 1.25rem;
+  --bharat-font-size-2xl: 1.5rem;
+  --bharat-font-size-3xl: 1.875rem;
+  --bharat-font-line-tight: 1.2;
+  --bharat-font-line-base:  1.5;
+  --bharat-font-line-loose: 1.75;
+
+  /* ── Radii ───────────────────────────────────────────────────────────── */
+  --bharat-radius-sm: 4px;
+  --bharat-radius-md: 8px;
+  --bharat-radius-lg: 12px;
+  --bharat-radius-pill: 9999px;
+
+  /* ── Elevation (dark theme — translucent dark glow) ──────────────────── */
+  --bharat-shadow-sm: 0 1px 2px rgba(0,0,0,0.25);
+  --bharat-shadow-md: 0 4px 12px rgba(0,0,0,0.35);
+  --bharat-shadow-lg: 0 12px 32px rgba(0,0,0,0.45);
+
+  /* ── Motion ──────────────────────────────────────────────────────────── */
+  --bharat-motion-fast:   120ms;
+  --bharat-motion-base:   200ms;
+  --bharat-motion-slow:   320ms;
+  --bharat-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --bharat-easing-emphasis: cubic-bezier(0.3, 0, 0.1, 1);
+
+  /* ── Layout ──────────────────────────────────────────────────────────── */
+  --bharat-shell-topbar-h:    56px;
+  --bharat-shell-leftrail-w:  240px;
+  --bharat-shell-rightrail-w: 320px;
+  --bharat-z-shell:    10;
+  --bharat-z-toast:    100;
+  --bharat-z-dialog:   200;
+}
+
+/* ── Light theme overrides ─────────────────────────────────────────────── */
+:root[data-theme='light'] {
+  --bharat-bg-canvas:    #f8fafc;
+  --bharat-bg-surface:   #ffffff;
+  --bharat-bg-elevated:  #f1f5f9;
+  --bharat-bg-overlay:   rgba(15, 23, 42, 0.36);
+  --bharat-text-primary: #0f172a;
+  --bharat-text-muted:   #475569;
+  --bharat-text-subtle:  #64748b;
+  --bharat-border:       #e2e8f0;
+  --bharat-border-strong:#cbd5e1;
+
+  --bharat-shadow-sm: 0 1px 2px rgba(15,23,42,0.06);
+  --bharat-shadow-md: 0 4px 12px rgba(15,23,42,0.08);
+  --bharat-shadow-lg: 0 12px 32px rgba(15,23,42,0.12);
+}
+
+/* Honour system preference when no explicit data-theme is set */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bharat-bg-canvas:    #f8fafc;
+    --bharat-bg-surface:   #ffffff;
+    --bharat-bg-elevated:  #f1f5f9;
+    --bharat-text-primary: #0f172a;
+    --bharat-text-muted:   #475569;
+    --bharat-border:       #e2e8f0;
+  }
+}

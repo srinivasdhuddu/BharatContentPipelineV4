@@ -1,0 +1,100 @@
+# DEPLOY.2 — Local-dev compose overlay.
+#
+# Loaded automatically by `docker compose up` alongside `docker-compose.yml`.
+# In CI / production the overlay is bypassed via `docker compose -f docker-compose.yml ...`
+# (no `-f docker-compose.override.yml`).
+#
+# Adds:
+#   • bind-mounts of `./bharat_media` for hot media iteration (cinematic renderers,
+#     asset factories, lab edits) so artefacts survive container restarts.
+#   • bind-mount of every service's published output for `dotnet watch`-style
+#     hot-reload without rebuilding the image.  Per-service overrides only kick in
+#     when the host has the service's `bin/Debug/net10.0/` populated (no-op
+#     otherwise).  Comment in/out as needed.
+#   • port re-bindings for direct-to-service curl during dev (gateway is still
+#     the canonical entry point but skipping it speeds debugging).
+
+services:
+
+  orchestratorservice:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+    volumes:
+      - ./bharat_media:/app/bharat_media
+      - ./src/OrchestratorService/bin/Debug/net10.0:/app/_hostbin:ro
+    ports:
+      - "5101:8080"
+
+  contentservice:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    volumes:
+      - ./bharat_media:/app/bharat_media
+    ports:
+      - "5102:8080"
+
+  scriptservice:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "5103:8080"
+
+  assetfactoryservice:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    volumes:
+      - ./bharat_media:/app/bharat_media
+    ports:
+      - "5104:8080"
+
+  cinematicrenderservice:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    volumes:
+      - ./bharat_media:/app/bharat_media
+      # Bug #9 — share BGM library so ffmpeg can read the music track path
+      # selected by BgmService. Same target path as bgmservice keeps the path
+      # returned by /api/bgmselect/track resolvable inside this container.
+      - "C:/BharatPipeline/media/bgm/library:/app/bgm-library:ro"
+    ports:
+      - "5105:8080"
+
+  labservice:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    volumes:
+      - ./bharat_media:/app/bharat_media
+    ports:
+      - "5106:8080"
+
+  apigateway:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "5000:8080"
+
+  # ─── DEPLOY.3 — BGM library bind from host (populated by C:\Projects\ConsoleApp1) ─
+  # The host folder C:\BharatPipeline\media\bgm\library has 49 pre-downloaded
+  # tracks. Bind it side-by-side with the named volume (avoids /app/media mount
+  # conflict) and point BgmService at the bind path via configuration.
+  bgmservice:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      MediaStorage__BgmLibraryPath: /app/bgm-library
+    volumes:
+      - "C:/BharatPipeline/media/bgm/library:/app/bgm-library:ro"
+
+  # --- KAN-344 (RCOS-L0) -------------------------------------------------
+  # rcos-client: brand-new Real Cinema OS UX surface. Runs in parallel with
+  # the POC client on a separate host port (5180). POC client untouched.
+  rcos-client:
+    build:
+      context: ./src/rcos-client
+      dockerfile: Dockerfile
+    container_name: rcos-client
+    ports:
+      - "5180:80"
+    depends_on:
+      - apigateway
+    restart: unless-stopped

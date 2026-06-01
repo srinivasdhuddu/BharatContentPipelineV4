@@ -1,0 +1,30 @@
+E10.M5 — Matrix aggregate receipt [KAN-321 under KAN-193]
+
+Ns `cinema.matrix.221.aggregate`. Pure-static
+MatrixAggregateReceiptSigner.
+
+Record schema cinema.matrix.221.aggregate.v1:
+  MatrixAggregateReceipt(
+    Schema, BundleHashBlake2b, ReceiptsMerkleHashBlake2b,
+    CellCount:int, AllSelfCertPass:bool,
+    AggregateHashBlake2b, SignatureHex)
+
+Merkle = Blake2b over pipe-joined ReceiptHashBlake2b sequence
+preserving runner order (story-major × nativity).
+
+Refusals (Ns-tagged): receipts-default, receipts-empty,
+count-not-221, receipt-unsigned, any-not-pass, bundle-unsigned.
+
+Tests Phase=Real-Matrix-M5 = 9/9 in 212 ms:
+  - Sign + verify round-trip
+  - 221-count enforced
+  - Empty / default / unsigned receipt refusals
+  - Tamper CellCount breaks Verify
+  - Tamper merkle hash breaks Verify
+  - Determinism: merkle + aggregate hash equal across two runner runs
+  - Different master seed -> different aggregate
+
+Charter triple D=2753 E=17 N=3233. Sealed records primary-ctor,
+pure-static, Ns reason-trace, Blake2b+textbook-RSA.
+
+Next: M6 end-to-end reseal closes KAN-193.

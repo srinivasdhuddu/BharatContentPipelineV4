@@ -1,0 +1,30 @@
+E3.C4 — Tier-C lighting + camera rig receipt [KAN-241][KAN-177]
+
+Files (src/SharedLibrary/Intelligence/Tiers/C/V1/Rig/):
+- TierCLight.cs           sealed record (Index, KindTag, Pos*Micro,
+                          ColorR/G/B [0..65535], IntensityMicro)
+- TierCCameraRig.cs       sealed record (Pos*Micro, Yaw/Pitch/Roll
+                          Micro, FovDegMicro)
+- TierCRigReceipt.cs      schema cinema.tier.c.real.rig.receipt.v1.
+                          Chains SceneRequestHashBlake2b + ShotId +
+                          Lights + Camera.
+- TierCRigReceiptSigner.cs Ns cinema.tier.c.real.rig. Refusals:
+                          scene-request-unsigned / lights-default /
+                          lights-empty / light-index-non-sequential /
+                          light-color-out-of-range /
+                          light-intensity-negative /
+                          camera-fov-non-positive.
+
+Tests (tests/IntegrationTests/Tiers/C/):
+- TierCRigReceiptTests.cs Trait("Phase","Real-C4") 11/11 in 78 ms.
+
+Coverage: sign/verify round-trip, refuse unsigned scene,
+refuse default/empty/non-sequential/out-of-range/negative-intensity
+lights, refuse non-positive camera FOV, divergence by lights,
+divergence by camera, post-sign tampering of lights+camera breaks
+verify.
+
+Honest scope: schema + signer + refusal surface. Microunit fixed-point
+preserves canonical JSON determinism.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

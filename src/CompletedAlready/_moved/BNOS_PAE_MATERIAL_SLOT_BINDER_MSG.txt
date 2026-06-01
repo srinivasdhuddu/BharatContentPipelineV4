@@ -1,0 +1,123 @@
+BNOS-PAE-MATERIAL-SLOT-BINDER: per-object material slot binder closes the visual-identity loop (§3.2 + §3.3 join).
+
+Adds the third and final pure-static bpy emitter on the §3 axis,
+joining the existing pair:
+
+   1. MaterialRecipePythonEmitter    (rcos.mat.emit)  - builds NG.<packet> group
+   2. SceneSpecPythonEmitter         (rcos.scene.emit) - builds char.<role> EMPTYs
+   3. MaterialSlotBinderPythonEmitter (rcos.mat.slot)  - binds (2) to (1)   <-- NEW
+
+The runner concatenates these three scripts in order. The slot
+binder is the missing link that takes the focal character EMPTY
+(named char.<role>, tagged with the asset_request_hash by the
+scene emitter) and assigns it a Material that wraps the
+NG.<packet> shader group built by the recipe emitter. Without
+this, the two prior emitters produced isolated scaffolds; with
+this, a verified (SceneSpec, MaterialBinding, MaterialRecipe)
+triple emits a closed visual-identity graph.
+
+  src/SharedLibrary/Intelligence/Pae/V1/MaterialSlotBinderPythonEmitter.cs
+    Pure-static, deterministic, no I/O. Ns = "rcos.mat.slot".
+    Emit(scene, binding, recipe) -> byte[]:
+      C#-side cross-bind refusals BEFORE emitting:
+        * recipe-packet-mismatch        (recipe.Id != binding.PacketId)
+        * binding-recipe-hash-mismatch  (MaterialLibrary.RecipeHash
+                                         (packet) != binding.RecipeHash)
+        * scene-characters-empty
+        * binding-target-not-in-scene   (binding.RequestHash not in any
+                                         scene.Characters[i].
+                                         AssetRequestHashBlake2b)
+      Emitted Python:
+        header lines (Ns / Schema / PacketId / PacketName /
+          BindingHash / RecipeHash / FocalRole /
+          FocalAssetRequestHash)
+        GROUP_NAME    = "NG.<PacketName>"
+        MATERIAL_NAME = "MAT.<PacketName>.<role>"
+        OBJECT_NAME   = "char.<role>"
+        bind_material_slot():
+          runtime guards (Python-side, surfacing as RuntimeError):
+            * missing-node-group              (NG.<packet> not built)
+            * missing-char-object             (char.<role> absent)
+            * asset-request-hash-mismatch     (EMPTY tagged with a
+              different request hash than the binding targets)
+          create Material wrapping ShaderNodeGroup +
+          ShaderNodeOutputMaterial
+          ensure obj has at least one material slot (mesh data
+            created if necessary)
+          assign material_slots[0].material = mat
+          tag obj["material_binding_hash"] = <binding hash>
+    Hash(bytes) -> hex (Blake2b-256).
+
+  tests/IntegrationTests/Pae/MaterialSlotBinderPythonEmitterTests.cs (+14)
+    Determinism:
+      * Identical inputs -> byte-identical script + hash.
+      * Different focal role -> different hash.
+      * Different packet -> different hash.
+    Float-safety invariants (permanent guards):
+      * Script_IsAsciiOnly (every byte < 128).
+      * Script_HasNoBom (no UTF-8 BOM at byte 0).
+    API surface presence:
+      * import bpy, GROUP_NAME / MATERIAL_NAME / OBJECT_NAME constants.
+      * ShaderNodeGroup + ShaderNodeOutputMaterial creation.
+      * obj.material_slots / obj.data.materials.append branches.
+      * Runtime guard strings present: missing-node-group /
+        missing-char-object / asset-request-hash-mismatch.
+    Trace echo: Ns, PacketId, PacketName, BindingHash,
+      RecipeHash, FocalRole, FocalAssetRequestHash.
+    Refusals:
+      * null scene / null binding / null recipe -> ArgumentNullException.
+      * recipe-packet-mismatch.
+      * binding-recipe-hash-mismatch (tampered recipe hash).
+      * binding-target-not-in-scene (request hash not among
+        characters; reason echoes the offending hash).
+      * Hash(null) -> ArgumentNullException.
+
+Test deltas
+  MaterialSlotBinderPythonEmitterTests:    0 -> 14 passes
+  Pae namespace total:                   203 -> 217 (+14)
+  Full charter suite:                   9529 -> 9543 passes (+14)
+  Pre-existing failures:                  72 -> 72 (unchanged; PipelineApi axis)
+  Skipped:                                 5 -> 5 (unchanged)
+  Regressions:                             0
+
+Charter compliance
+  * Pure stateless static class for kernel primitive.
+  * Reason-trace Ns "rcos.mat.slot" echoed in every refusal AND
+    in every emitted Python RuntimeError (deterministic runtime
+    refusal vocabulary mirrors the C#-side vocabulary).
+  * Sealed records (MaterialBinding, MaterialRecipe, SceneSpec)
+    used unchanged, primary-ctor only.
+  * Determinism: integer-only hashing on the inputs; emitted
+    script contains no floats (it doesn't produce numeric values,
+    it produces NAME bindings and node-graph wiring).
+  * No --force, no --no-verify, no shortcut flags.
+
+What the §3 axis now provides as a closed loop
+  AssetRequest signed
+    -> ProceduralAssetEngine.Emit -> (PythonScript, AssetManifest signed)
+  MaterialBinding signed (binds RequestHash to MaterialPacketId
+    and resolved RecipeHash)
+  EnvironmentLibrary locked (5 archetypes, signed RecipeHash)
+  SceneComposer.Compose signed (composes camera/lights/blocking/
+    props from env + blocking input)
+  MaterialRecipePythonEmitter  -> NG.<packet>     (look)
+  SceneSpecPythonEmitter       -> char.<role> EMPTYs (contents)
+  MaterialSlotBinderPythonEmitter -> assigns Material wrapping
+    NG.<packet> onto the focal char.<role>      (link)         <-- NEW
+  PaeContractAuditor proves 8 No-Illusion attestations
+    per character.
+  ShotBundleAuditor proves the manifest+binding+scene graph
+    is internally consistent per shot.
+
+NOT IN SCOPE (intentionally deferred):
+  * Multi-character binding (one binding per shot for now; a
+    future schema could let one SceneSpec carry an indexed
+    MaterialBinding map per role, and the binder would emit a
+    bind_material_slot() call per role).
+  * Wiring the binder's Hash() into a new cross-bind audit step
+    that proves the emitted slot-binder script is byte-stable
+    against the signed MaterialBinding. Pickable next.
+  * Real Blender host execution + golden-image diff (Level-1
+    visual-validation concern; not a unit-determinism concern).
+  * Level-2 cognitive layer integration (LEVEL3_FUSION_PLAN.md;
+    NOT authorized in this run).

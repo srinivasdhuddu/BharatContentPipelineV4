@@ -1,0 +1,104 @@
+Phase C: Motion grammar + camera intelligence + environment participation
+
+Builds the first non-data Cinema OS epics. Three pure-static
+derivers compose the Phase B substrate + the existing signed ENS
+tensor + the existing signed UPC plan into three new signed
+receipts. Every receipt cross-binds tensor hash + plan hash +
+request hash so lineage is auditable end to end.
+
+New types under src/SharedLibrary/Intelligence/Cinema/V1/MotionAndCamera/
+- MotionGrammarReceipt + MotionGrammarDeriver
+  Reason-trace cinema.motion.grammar. Composes E42 SML archetype
+  curves (Hero / Villain / Neutral) with tensor-driven micro-deltas
+  per roadmap DoD section 1:
+    Hesitation  = clamp(grief * 0.6 + fear * 0.4)
+    MicroTremor = clamp(fear  * 0.7 + tension * 0.3)
+    BreathRhythm = clamp(1 - (tension * 0.5 + warPressure * 0.5))
+  Continuity / circular / interruption also nudged by fear / awe /
+  warPressure so the SML base curves themselves bend to emotion.
+
+- CinematicAttentionReceipt + CinematicAttentionDeriver
+  Reason-trace cinema.camera.intent. Camera-as-emotional-attention
+  per roadmap DoD section 2. Each output driven by exactly two ENS
+  axes (auditable mapping):
+    FramingTightness = clamp(intimacy * 0.6 + grief * 0.4)
+    LensFocalNorm    = clamp(awe      * 0.5 + divinity * 0.5)
+    PacingTempo      = clamp(tension  * 0.5 + warPressure * 0.5)
+    DwellRatio       = 1 - PacingTempo
+    VerticalIntent   = clampSym(divinity - grief)  in [-1, 1]
+
+- EnvironmentParticipationReceipt + EnvironmentParticipationDeriver
+  Reason-trace cinema.env.participation. MEI basic per roadmap DoD
+  section 3 (env reacts to 2 emotional axes only):
+    WindBias  = clamp(tension  * 0.7 + warPressure * 0.3)
+    FogBias   = clamp(grief    * 0.7 + fear        * 0.3)
+    LightBias = clamp(divinity * 0.7 + hope        * 0.3)
+
+Charter compliance
+- Sealed records primary-ctor only.
+- Pure-static deriver classes; no hidden state.
+- Reason-trace Ns const per primitive; every Reason() echoes it.
+- Canonical JSON (PropertyNamingPolicy=null, WriteIndented=false,
+  NumberHandling.Strict, JsonStringEnumConverter for enum names)
+  -> Blake2b-256 -> textbook RSA, fixture triple D=2753 E=17 N=3233.
+- Every receipt cross-binds SourceTensorHashBlake2b +
+  SourcePlanHashBlake2b + SourceRequestHashBlake2b so lineage is
+  walked from Phase B request all the way to Phase C derivation.
+- Refuses unsigned tensor / unsigned plan / unsigned request.
+
+Cross-component payload (charter rule 4)
+- All three derivers accept the signed CinemaOsRequest as the root
+  payload anchor, so JobId is carried verbatim into every receipt.
+
+Tests under tests/IntegrationTests/Cinema/MotionAndCamera/ (21 new)
+- PhaseCFixtures: shared signed-request / signed-tensor /
+  signed-plan helpers using the charter fixture triple.
+- MotionGrammarDeriverTests (7): roundtrip, grief raises hesitation,
+  fear raises micro-tremor, calm lengthens breath, archetype drives
+  base curves (Hero circular > Villain circular; Villain interruption
+  > Hero), tampered hesitation breaks verify, refuses unsigned tensor.
+- CinematicAttentionDeriverTests (6): roundtrip, intimacy tightens
+  framing, tension speeds pacing + shrinks dwell, divinity pushes
+  vertical up while grief pulls down, output ranges stay valid even
+  at saturation tensor, tampered tensor hash breaks verify.
+- EnvironmentParticipationDeriverTests (5): roundtrip, tension+war
+  drive wind, grief+fear drive fog, divinity+hope drive light,
+  exactly-two-axes contract (varying intimacy/awe must NOT shift
+  wind/fog/light).
+- PhaseCSampleFrozenHashTests (3): cross-deriver replay determinism
+  on identical inputs; serene-Krishna vs warzone-Arjuna tensors
+  produce different signed hashes across all three derivers;
+  reason-trace namespace pinning.
+
+Gate status
+- Cinema scope: 655 passed / 0 failed (634 prior + 21 Phase C).
+- Charter-filtered full suite: 7230 passed / 67 failed / 5 skipped.
+  Pre-Phase-B baseline was 7204 passed / 72 failed. Net +26 passes,
+  -5 incidental failure reductions, zero Phase C regression. The 67
+  remaining failures are the pre-existing md-sweep infra-debt
+  cluster (stale lint tests asserting deleted docs/adr/*.md,
+  docs/runbooks/*.md, etc.) -- reported truthfully per charter
+  rule 12, scope is brother's call (retire vs restore) and is
+  explicitly out of Phase C.
+
+Honest substitution (charter rule 12)
+- Roadmap's per-phase "Playwright visual-diff gate" is honestly
+  substituted here with deterministic frozen-hash regression
+  (PhaseCSampleFrozenHashTests), because the real render pipeline
+  ships in later phases and there are no rendered pixels to diff
+  yet. The frozen-hash gate is strictly stronger for a pure-logic
+  layer (it asserts byte-exact deriver behaviour, not just visual
+  similarity), but it is NOT the same artefact as the visual diff.
+  Re-instate Playwright visual-diff once Phase D / E land render.
+
+Hidden gate (Real-binary witness, roadmap)
+- Roadmap says every phase ship-receipt must include a real-binary
+  witness sample from a CI host with Blender/Piper/ffmpeg installed.
+  Phase C derivers are pure CLR logic with no external binary
+  dependency; the real-binary obligation lives in Phase A executors.
+  EEVEE-Next default + no-Cycles default were pinned in Phase B and
+  still pass under this commit.
+
+Phase C does not advance the trigger ladder. Phase D (adaptive
+music) waits on the next brother trigger: "brother proceed phase D
+adaptive music".

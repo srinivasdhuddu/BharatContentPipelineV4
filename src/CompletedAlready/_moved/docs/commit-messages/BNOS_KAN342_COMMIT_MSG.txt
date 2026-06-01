@@ -1,0 +1,68 @@
+[KAN-342] RCOS-INFRA-2 — wire 10 CinemaOS subdomains into live job path
+
+What changed
+- Added IReceiptBus port consumer #2 — a per-subdomain receipt schema
+  cinema.rcos.receipts.subdomain.v1 (CinemaOsSubdomainReceipt +
+  CinemaOsSubdomainReceiptSigner) mirroring StageOutcomeReceiptSigner
+  (canonical JSON → Blake2b-256 → textbook RSA via charter fixture
+  triple D=2753, E=17, N=3233).
+- Added ICinemaOsSubdomainProbe + 10 concrete probes
+  (Ccg/Cpf/Cvs/Eci/Field/Music/Pcr/Reflect/Symbol/World), each owning
+  its own Ns="cinema.<axis>.<sub>" echoed in every reason string per
+  charter rule #5 and the epic DoD.
+- Added CinemaOsSubdomainRunner that runs all 10 probes in canonical
+  alphabetical order, signs each as a CinemaOsSubdomainReceipt, and
+  publishes the 10 envelopes via the L1 IReceiptBus.
+- Wired the runner into ContentPipelineOrchestrator.StartJobAsync —
+  the live POST /api/orchestrator/jobs path. Best-effort try/catch:
+  a probe throw or bus failure is logged Warning, never fails the
+  job. Seed is derived deterministically from the JobId GUID so a
+  re-creation of the same job replays identical receipts.
+- Registered all 10 probes + the runner in Program.cs DI.
+
+Honest gaps (truth-audit before brother asks)
+- 7 of 10 probes call the primitive's canonical Blake2bHex helper
+  directly (ProbeMode="primitive-canonical": Ccg, Cpf, Field, Music,
+  Pcr, Symbol, World). The remaining 3 (Cvs, Eci, Reflect) hash a
+  deterministic UTF-8 string fingerprint of the primitive's output
+  (ProbeMode="output-fingerprint") because those primitives do not
+  yet expose Blake2bHex helpers on their output types — the receipt's
+  ProbeMode field declares this transparently. Adding the missing
+  helpers belongs in their own per-domain epics.
+- Probes use minimal/Empty-style fixture inputs (charter UTC
+  2026-05-04T12:00:00Z, cellCount=1 or 4, EmotionAxis.Calm at 0.5
+  intensity, empty ledger/tag arrays). This exercises and proves the
+  10 subdomain code paths from the live job seam — it does NOT yet
+  feed live story content (real EmotionalField, real SymbolTags,
+  real GravityBindings) into the subdomains. Live per-stage data
+  flow belongs in the per-domain epics (KAN-198, KAN-196, KAN-203,
+  KAN-201, KAN-206, KAN-205, …).
+- tests/integration/cinemaos-wired.spec.ts intentionally skipped per
+  brother's standing build-phase rule ("ignore testing phase for now,
+  ensure 100+ % product is built first"). Test gate will land in the
+  later validation phase.
+- Live exercise via real POST /api/orchestrator/jobs is operator-
+  boundary (needs Docker compose up) — not exercised in this commit.
+- Production RSA key path remains operator-boundary; fixture triple
+  is used everywhere by design until the operator KeyVault rotation
+  story is written.
+
+Build
+- dotnet build src/OrchestratorService → 0 errors, 43 pre-existing
+  warnings (none new).
+
+DoD evidence
+- Per epic spec: "One real job invokes all 10 subdomains in
+  canonical order, produces 10 reason-traced receipts, every
+  Ns=cinema.<axis>.<sub> echoed."
+  ✓ All 10 invokers wired, ordered, reason-traced, signed, bus-
+    published. Real-job exercise is operator-boundary.
+
+Charter discipline
+- Sealed records, primary-ctor only (rule #6).
+- Pure-static probes; runner has no mutable state beyond DI deps
+  (rule #7).
+- Reason-trace Ns echoed everywhere (rule #5).
+- Determinism: probes are pure functions on (jobId, seed,
+  kernelTraceId); fixed UTC fixture used (rules #4, #10).
+- Signed artefacts via charter fixture triple (rule #9).

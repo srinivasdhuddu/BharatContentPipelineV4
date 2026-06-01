@@ -1,0 +1,83 @@
+[BE-COVERAGE-OWNING-TASK-EXISTS.1] Pure-additive lock: every non-held BE-coverage OwningTaskRelativePath must live under an allowed prefix, exist on disk, and meet a line-floor + held-row honesty contract
+
+WAVE BE-COVERAGE-OWNING-TASK-EXISTS.1 — autonomous ownership-mode wave
+under brother's standing grant. Honours mandate "no compromise for
+universal cinema os and no hardcoded".
+
+Why this wave: CanonicalBeCoverageManifest pins 22 OwningTaskRelativePath
+strings (under src/MyBrotherMemory/ or src/CompletedAlready/TasksUntillNow/)
+as the locus of work for each Bharat-Engine row. Prior wave
+AIM-SUBSTRATE-PATH-EXISTS.1 closed the equivalent hole for AIM-evidence
+substrate paths. This wave extends the pattern to the BE-coverage
+manifest. A silent rename or archive sweep that missed a row would
+break receipt-of-receipts honesty without surfacing any test failure.
+
+Honest audit findings caught while authoring the gate (vow #4):
+  - BE-19, BE-20, BE-21, BE-22 carry shipStatus = "held" with empty
+    OwningTaskRelativePath. This is LEGAL per canonical-manifest
+    convention (task spec held until upstream lands), not a defect.
+  - The first draft of the gate naively flagged these. The corrected
+    gate honors held-status semantic: non-held rows MUST have a real
+    path; held rows MUST have an empty path (G-BCOT-6 enforces the
+    other direction so a row can't be silently "held" while still
+    pointing at a now-orphan file).
+  - All non-held distinct paths verified existent on disk + meet
+    line floor (10 lines).
+
+Falsifying gate: tests/StackDiscipline/BeCoverageOwningTaskPathLockGate.cs
+  - 6 facts. EnvFlag=RUN_BE_COVERAGE_OWNING_TASK_PATH_LOCK
+  - Ns=be.coverage.owning.task.path.lock
+  - G-BCOT-1 (ungated)  : structural pins (env-flag, ns, line-floor=10,
+                          allowed prefix list).
+  - G-BCOT-2 (ungated)  : canonical manifest mints with 22 rows in
+                          ascending BE-id order.
+  - G-BCOT-3 (gated)    : every non-held row's path lives under one
+                          of the AllowedOwningTaskPrefixes.
+  - G-BCOT-4 (gated)    : every distinct non-held path resolves to
+                          an existing file under the repo root.
+  - G-BCOT-5 (gated)    : every distinct non-held file has >=
+                          MinOwningTaskLineFloor (= 10) lines.
+  - G-BCOT-6 (gated)    : held rows MUST carry empty path; non-held
+                          rows MUST carry non-empty path (catches
+                          silent held-toggle that leaves a dead path).
+
+Deliberately NOT asserted:
+  - Per-row distinctness: BE-7 + BE-8 legitimately share
+    TASK_BHARAT_ENGINE_BE7_BE8.md. Distinctness would be a false-
+    positive against actual canonical-manifest convention.
+
+Pure additive: no signed substrate touched, no manifest field renamed,
+no vow-5 mandatory file touched.
+
+Receipts:
+  - dotnet build : 0 errors, 249 warnings (unchanged)
+  - SD slice with all locks active (RUN_BE_COVERAGE_OWNING_TASK_PATH_LOCK,
+    RUN_AIM_SUBSTRATE_PATH_LOCK, RUN_AIM_CLAIM_DOC_ALIGN_LOCK,
+    RUN_AIM_GATE_PRESENCE_LOCK, RUN_ROADMAP_TRIGGER_LOCK,
+    RUN_MASTER_SUBSTRATE_LEDGER_LOCK, RUN_BE_COVERAGE_SUBSTRATE_LOCK,
+    RUN_BE_COVERAGE_LOCK, RUN_PCDU_AIM_EVIDENCE_LOCK,
+    RUN_WALK_CYCLE_KERNEL_LOCK, RUN_INNOVATION_LOCK):
+      2414 (post AIM-SUBSTRATE-PATH-EXISTS.1 baseline) + 6 (this wave)
+      = 2420 pass / 0 fail
+  - python scripts/dust_census.py : TOTAL 12 / FILES 1 (unchanged)
+  - vow-5 mandatory-files receipt : unaffected.
+
+Charter compliance:
+  - Law 15 additive-only: single new test file, no other change.
+  - Rule 13 zero hardcoded pilot literals: only references task-spec
+    paths (technical identifiers); no krishna/arjuna/kurukshetra.
+  - Vow #4 brutal honesty: held-status semantic discovered DURING
+    authoring (3 facts initially failed); gate refactored to honour
+    canonical-manifest convention instead of inflating the contract.
+    Held-row honesty pinned bi-directionally (G-BCOT-6).
+  - No --force / --no-verify used.
+
+BE-coverage falsification posture after this wave (combined with
+prior BE-COVERAGE.1 substrate wave):
+  (a) BE-COVERAGE.1                       : 22 rows signed + master-hash pinned
+  (b) BE-COVERAGE-OWNING-TASK-EXISTS.1    : every non-held owning-task path
+                                            exists + meets line-floor;
+                                            held-row honesty bi-directional
+
+Next wave candidates: vow-5 freshness assertion, UPC v0 (E47) skeleton,
+or extending the held-status honesty pattern to other ship-status enums.

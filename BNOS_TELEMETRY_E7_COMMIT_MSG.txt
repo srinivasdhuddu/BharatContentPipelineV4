@@ -1,0 +1,63 @@
+BNOS TELEMETRY-E7.1 + E7.2: signed telemetry observations + sibling-render branch query.
+
+WHAT
+====
+Closes E7 of the AIM roadmap: post-render telemetry is a
+first-class signed PCDU citizen, and the PCDU store now supports
+sibling-render branch queries (find all children of a parent
+node, optionally filtered by PcduKind).
+
+E7.1 - TELEMETRY OBSERVATIONS
+=============================
+* TelemetryObservation (sealed record): artifactNodeId, formatTag,
+  byteLength, encodeMillis, predictedEngagementScore,
+  observedEngagementScore. Payload schema:
+     rcos.telemetry.observation.v1
+* TelemetryObservationKernel.Mint piggy-backs on existing
+  PcduKind.CritiqueReport (kind 8) - no PCDU enum schema change.
+  Reason-trace Ns = "rcos.telemetry.observation".
+* Pure-static. Deterministic for identical inputs.
+* Charter RSA signed (D=2753 E=17 N=3233 in test fixtures).
+
+E7.2 - SIBLING-RENDER BRANCH QUERY
+==================================
+* PcduStore.FindChildren(parentNodeId, kindFilter?) scans the
+  content-addressed store and returns all NodeIds whose
+  ParentIds contain parentNodeId, in deterministic Ordinal
+  ascending order. Re-verifies each child's signature.
+* Enables: "give me every RenderArtifact PCDU child of this
+  Performance" -> the F1/F4/F18/F25 sibling-render branch set.
+* Enables: "give me every CritiqueReport child of this
+  RenderArtifact" -> the telemetry observations for one mp4.
+
+PROOF
+=====
+tests/IntegrationTests/Telemetry/TelemetryAndSiblingBranchTests.cs (7/7):
+  * TelemetryObservation canonical JSON byte-identical.
+  * Telemetry kernel mints signed CritiqueReport under artifact.
+  * Telemetry mint deterministic for identical inputs.
+  * Four sibling RenderArtifacts queryable under one Performance.
+  * Telemetry node queryable under its artifact + round-trips.
+  * FindChildren returns Ordinal-sorted node ids.
+  * FindChildren on unknown parent yields empty.
+
+CHARTER FACTS
+=============
+* No new PcduKind values (charter-locked).
+* Sealed records + primary ctors only.
+* Pure-static kernel. Invariant-culture "R" round-trip floats.
+* RSA signing reuses existing PcduSigner.
+* No platform RNG. No timestamps.
+
+CUMULATIVE CHARTER GREEN
+========================
+  RCOS suites: 88/88 charter green
+  (PAE / PENV / PPERF / PINTERP F1-F4-F18-F25 /
+   Engagement / Policy / Telemetry+Sibling)
+
+NEXT
+====
+Roadmap V4 live mp4 gate: render same Krishna+Arjuna+
+Kurukshetra PCDU set through F1+F4+F18+F25, mint 4 RenderArtifact
+PCDU children under the same Performance NodeId, plus 4 telemetry
+CritiqueReport children. Sreeni eyeballs.

@@ -1,0 +1,27 @@
+E39 — Cinematic Memory Residue (CMR) [KAN-336 under KAN-175]
+
+After each beat a signed residue carries into the next scene's
+ENS bias per Master Plan v2 §11.4 and Jira KAN-336.
+
+Primitives delivered:
+  - CmrResidueReceipt schema cinema.cmr.residue.v1:
+      SourceBeatId, StoryAxisTag, NativityAxisTag,
+      PacingSlowdown, PaletteDesaturation,
+      MusicRestraint, BiasMagnitude,
+      SourceTensorHashBlake2b, ResidueHashBlake2b, SignatureHex
+  - CmrResidueSigner (Ns cinema.cmr.residue):
+      PacingSlowdown      = grief·0.5 + fear·0.3 + war·0.2
+      PaletteDesaturation = grief·0.5 + (1-divinity)·0.3 + (1-hope)·0.2
+      MusicRestraint      = grief·0.4 + (1-tension)·0.3 + intimacy·0.3
+      BiasMagnitude       = (grief + fear + war) / 3
+
+Refusals: beat-id-empty | story-axis-empty | nativity-axis-empty
+          | source-tensor-unsigned.
+
+Tests Phase=Real-Cmr-E39 = 11/11 in 72 ms. Verify, determinism,
+axis-clamp, distinct-story branching, source chain-back, tamper
+detection, post-tragedy ⇒ slow pacing + desaturated palette,
+calm beat ⇒ zero bias-magnitude. Charter triple D=2753 E=17
+N=3233.
+
+Next per amended order: E40.

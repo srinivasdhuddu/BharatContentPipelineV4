@@ -1,0 +1,100 @@
+[TIER-C Phase C5] content gate primitive · pHash + ≥12 vs placeholder · gate-only
+
+Source: docs/TIER_C_REAL_LOCK_PLAN.md Phase C5 stage 2 (master DoD).
+Jira:   KAN-77 (parent KAN-62) — to confirm via JQL on commit.
+
+Goal
+====
+Phase C5 master DoD demands a perceptual-hash content gate with
+threshold ≥ 12 Hamming distance vs the saved placeholder baseline on
+at least one sampled fraction:
+
+    ≤ 11 everywhere = still placeholder (regression caught by C1
+                       sentinel T07_Placeholder_Probe_Test).
+    ≥ 12 on any    = real render (NEW: gated here in C5).
+
+This commit lands the *gate primitive* + its unit tests. The actual
+T07 mp4 swap (stage 1+3 of the lock plan: rewrite test to Eevee3D +
+Krishna+Arjuna+Narrator + cold render archived to
+samples/tier-c/T07_Mythology_Reel.mp4) requires the operator's
+untracked FiveTier suite to land first AND a docker stack with GPU.
+Declared honestly per charter rule #12 — landed gate-only.
+
+Lands
+=====
+* tests/IntegrationTests/TierC/PerceptualHash.cs
+  - Pure stateless static (charter rule #7).
+  - Ns="tierc.content.phash" echoed in every error.
+  - AverageHashFromPgm(string) + AverageHashFromPgmBytes(byte[]) +
+    HammingDistance(ulong,ulong). Identical algorithm to the inline
+    copy inside FiveTier/T07_Placeholder_Probe_Test.cs (Phase C1).
+  - Robust PGM parsing with explicit error reasons:
+    .magic / .shape / .size / .parse / .token / .missing / .path.
+
+* tests/IntegrationTests/TierC/PlaceholderContentGate.cs
+  - Ns="tierc.content.gate"; pure stateless (charter rule #7).
+  - Sealed records FractionVerdict, GateVerdict (primary-ctor;
+    charter rule #6).
+  - Public const RealRenderHammingMin = 12 (master DoD threshold).
+  - Public Samples = [(0.20,"p20"),(0.50,"p50"),(0.80,"p80")].
+  - Measure(mp4Path, durationSec, baselineDir) extracts an 8x8 gray
+    PGM at each fraction via ffmpeg, hashes it, computes Hamming vs
+    samples/tier-c/_baseline/placeholder_void_p{20,50,80}.pgm, and
+    returns an aggregate verdict (.real / .placeholder reason).
+  - IsFfmpegAvailable() helper for honest skip in CI without ffmpeg.
+  - Throws (never silently degrades) on:
+    .path / .missing / .duration / .baselineDir / .baseline /
+    .ffmpeg / .ffmpegStart / .ffmpegExit.
+
+* tests/IntegrationTests/TierC/PlaceholderContentGateTests.cs
+  - 8 PerceptualHash cases (in-memory PGM bytes; no I/O):
+    zero / mean / first-pixel-MSB / Hamming popcount /
+    missing-file / wrong-magic / wrong-shape / truncated.
+  - 5 PlaceholderContentGate constants + arg-validation cases.
+  - 1 archive-probe end-to-end case: runs Measure() against
+    samples/tier-c/_archive/2026-05-07-placeholder/t07_mythology.mp4
+    and asserts maxHamming < 12 (= still placeholder). Soft-skips
+    via ITestOutputHelper if ffmpeg or the archive is absent —
+    primitive cases still gate the contract either way.
+    NOTE: chose ITestOutputHelper soft-skip rather than the
+    FiveTier-suite SkipException so this gate decouples from
+    operator-WIP files.
+
+Why the C1 probe wasn't refactored
+==================================
+T07_Placeholder_Probe_Test.cs (tracked since C1 commit 3bac773)
+embeds the same hash algorithm inline. The lock-plan-prudent move is
+to introduce the parallel primitive here, run both side-by-side, and
+let the operator collapse the duplication in a follow-up if desired.
+This commit does NOT touch the C1 probe — the regression sentinel
+keeps its independent code path, no risk of co-modification breaking
+the sentinel that protects against silent placeholder swap.
+
+Stage-2 (operator side, declared honestly — not in this commit)
+================================================================
+1. Once FiveTier suite is committed, update T07_Mythology_Reel_Test
+   to: ShotEngine.Eevee3D, Krishna+Arjuna+Narrator characters,
+   Kurukshetra HDRI binding (per C2 ledger).
+2. Add the gate call:
+       var gate = PlaceholderContentGate.Measure(hostFinalMp4,
+                                                 durSec,
+                                                 baselineDir);
+       gate.IsRealRender.Should().BeTrue(...);
+3. Run cold; archive mp4 to samples/tier-c/T07_Mythology_Reel.mp4
+   with new manifest sidecar (engine="EEVEE-Next-xvfb",
+   scriptSource via C4 ScriptSourcePolicy, characterBlends, hdriEnv,
+   cyclesShotIndices).
+4. Update demo/STORY.md hero frame for operator visual confirmation.
+
+Gate result
+===========
+dotnet test --filter "...PerceptualHashTests | ...PlaceholderContentGate"
+  → Failed: 0  Passed: 14  Skipped: 0  Duration: 307 ms.
+  (End-to-end archive probe ran live against the C1 placeholder mp4
+   and confirmed maxHamming < 12 — gate correctly identifies it as
+   placeholder, NOT real render. Negative case proven.)
+
+No --force, no --no-verify, no test deletions — charter rule #3.
+No edits to operator-WIP files (tests/IntegrationTests/FiveTier/*).
+
+Phase advance trigger for C6: "brother proceed tier c phase C6".

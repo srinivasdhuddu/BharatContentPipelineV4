@@ -1,0 +1,32 @@
+E12 — Innovation Pillars 1..5 [KAN-198 under KAN-175]
+
+Router 5/5, hash-keyed reuse, short-circuit planner, cohort
+learner, op-zero — all proven on the 221-sample run.
+
+Primitives delivered:
+  - InnovationPillarKind enum: RouterFiveOfFive,
+    HashKeyedReuse, ShortCircuitPlanner, CohortLearner, OpZero.
+  - InnovationPillarProof schema cinema.innovation.pillar.v1:
+      Pillar, SamplesEvaluated, SamplesPassed,
+      EvidenceBundleHashBlake2b, PillarProofHashBlake2b, Sig.
+  - InnovationPillarsAttestation schema cinema.innovation.pillars.v1:
+      TotalSamples, Pillars[5], PillarsMerkleHashBlake2b,
+      AttestationHashBlake2b, Sig.
+  - Signers Ns cinema.innovation.pillar +
+    cinema.innovation.pillars. Canonical pillar order enforced;
+    all pillars must share TotalSamples; duplicates refused.
+
+Refusals: samples-evaluated-non-positive |
+          samples-passed-negative |
+          samples-passed-exceeds-evaluated |
+          evidence-hash-empty |
+          total-samples-non-positive | pillars-default |
+          pillars-not-five | pillar-unsigned | pillar-duplicate |
+          pillar-sample-count-mismatch | pillar-order-non-canonical.
+
+Tests Phase=Real-InnovationPillars-E12 = 12/12 in 97 ms.
+Five pillars at 221/221 samples each, merkle hash deterministic,
+tamper detected.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E49 ERSE.

@@ -1,0 +1,52 @@
+E7.M6 — D6.music composition reseal (KAN-225, closes KAN-178)
+
+Composition reseal proving the four signed music layers (motif →
+arrangement → stems → mix → audio + receipt v1) compose
+end-to-end into a single signed bundle. Mirrors the D6.real
+asset-ledger reseal pattern from KAN-219.
+
+Files
+- tests/IntegrationTests/Music/D6MusicCompositionResealTests.cs
+  Trait Real-M6. Helper `BuildBundle(seed)` walks the full chain:
+  MotifIdentity (signed) → MotifArrangement (signed) → StemBuffers
+  → StemRenderReceipt (signed) → MixPolicy (signed) → MixedBuffer
+  → MusicCompositionReceipt (signed).
+
+Tests (Trait Real-M6): 6/6 passed (188 ms)
+1. FullChain_AllLayersVerify — every signer Verify true (5 layers).
+2. Composition_Is_Deterministic_BySeed — same seed produces equal
+   ReceiptHashBlake2b and MixedAudioHashBlake2b.
+3. Different_Seeds_Produce_Different_Receipts — receipts diverge.
+4. Tamper_AudioBytes_PostMix_BreaksReassemble — flipping one int16
+   sample yields a different MixedAudioHashBlake2b at the next
+   Assemble.
+5. Tamper_AnyLayer_Breaks_CompositionVerify — zeroing any of the
+   five chained hashes (motif/arrangement/stemReceipt/mixPolicy/
+   mixedAudio) on the signed receipt makes Verify return false.
+6. Receipt_Bookkeeping_Matches_RenderedAudio — receipt rate +
+   sampleCount + motifId match the rendered MixedBuffer.
+
+Honest scope: composition test only. No source-side wiring into
+the production pipeline; that is operator-boundary work explicitly
+deferred. The "D6.music" surface in CI is the closing capstone for
+E7 — exactly mirroring how D6.real asset reseal closed E6.
+
+Charter rules honoured
+- §3 no shortcut flags.
+- §5 reason-trace surfaces inherited via every upstream layer.
+- §6 sealed records primary-ctor only (test fixtures included).
+- §7 pure-static composition.
+- §9 signed artefacts at every layer (charter triple D=2753,
+  E=17, N=3233).
+- §12 honest scope: closes E7 (Owned-IP Music Brain) at the
+  composition layer; production wiring deferred.
+
+DoD
+- ≥4 tests proving composition + tamper detection (delivered 6) ✔.
+- E7 epic KAN-178 ready to close.
+- Charter triple D=2753, E=17, N=3233 throughout.
+- No new failures.
+
+**Closes epic KAN-178 (E7 Owned-IP Music Brain).**
+
+[KAN-175] [KAN-178] [KAN-225]

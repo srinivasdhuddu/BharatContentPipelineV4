@@ -1,0 +1,18 @@
+E17.C5 — Canon proposal emission [KAN-284][KAN-186]
+
+Surface (`src/SharedLibrary/Intelligence/Canon/V1/Proposal/`):
+
+* `CanonProposal(Schema, CorpusHashBlake2b, EntryId,
+  AffinityMicro:long, CounterfactualReason,
+  NeverGatesDeterminism:bool=true, ProposalHashBlake2b,
+  SignatureHex)` schema `cinema.canon.proposal.v1`.
+* Pure-static `CanonProposer.Propose(corpus, archetypeTag, d, e, n)`
+  Ns `cinema.canon.proposal`. For each matched entry computes
+  affinity = Σ incoming-link AffinityMicro. Counterfactual format
+  `cinema.canon.proposal|entry:<id>|affinity:<a>|alt:<best-other-or-none>`.
+
+CIL #1 `NeverGatesDeterminism=true` enforced — `Verify` rejects
+false. CIL #3 counterfactual present on every proposal. Corpus
+re-verification delegated through `CanonLookup`.
+
+Tests `Phase=Real-Canon-C5` — 10/10 in 74 ms with charter triple.

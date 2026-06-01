@@ -1,0 +1,17 @@
+E14.W5 — Run timeline [KAN-266][KAN-194]
+
+Surface (`src/SharedLibrary/Intelligence/WorldSim/V1/Run/`):
+
+* `WorldRunTimelineReceipt(Schema, RunId, FromTick, ToTick,
+  TicksMerkleHashBlake2b, TickCount, ReceiptHashBlake2b,
+  SignatureHex)` schema `cinema.world.sim.run.v1`.
+* `WorldRunTimelineSigner` Ns `cinema.world.sim.run`. Merkle =
+  `Blake2b("world-ticks:"+count+"|"+concat-by-pipe-of-tick-hash)`.
+  Validates unbroken chain `tick[i+1].FromTick==tick[i].ToTick`.
+
+Refusals (7): run-id-empty, ticks-default, ticks-empty,
+tick-unsigned, tick-runid-mismatch, tick-from-greater-than-to,
+tick-chain-broken.
+
+Tests `Phase=Real-World-W5` — 12/12 in 95 ms with charter triple.
+Charter §3 §5 §6 §7 §9 §12 honoured.

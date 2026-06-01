@@ -1,0 +1,15 @@
+E19.K3 — Casting pool aggregate [KAN-295][KAN-185]
+
+Surface (`src/SharedLibrary/Intelligence/Cast/V1/Pool/`):
+
+* `CastingPool(Schema, Candidates, PoolHashBlake2b, SignatureHex)`
+  schema `cinema.cast.pool.v1`.
+* `CastingPoolSigner` Ns `cinema.cast.pool`. `Assemble` sorts by
+  CandidateId ordinal; verifies each candidate signature; rejects
+  duplicates.
+
+Refusals (4): candidates-default, candidates-empty,
+candidate-id-duplicate, candidate-unsigned.
+
+Tests `Phase=Real-Cast-K3` — 8/8 in 94 ms charter triple. Charter
+§3 §5 §6 §7 §9 §12 honoured.

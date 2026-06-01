@@ -1,0 +1,14 @@
+E19.K4 — Casting matcher [KAN-296][KAN-185]
+
+Surface (`src/SharedLibrary/Intelligence/Cast/V1/Matcher/`):
+
+* Pure-static `CastingMatcher.Match(pool, query, e, n) →
+  ImmutableArray<CastingCandidate>` Ns `cinema.cast.matcher`.
+* Score = sum micros (1_000_000 per matching axis: morph/voice/
+  temperament). Return candidates with score≥1, ordered score desc
+  then CandidateId asc.
+
+Refusals (2): pool-unsigned, query-unsigned.
+
+Tests `Phase=Real-Cast-K4` — 8/8 in 75 ms charter triple. Charter
+§3 §5 §6 §7 §9 §12 honoured.

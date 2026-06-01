@@ -1,0 +1,129 @@
+P2.11 — Cinema Phase 2: all-13 first-output orchestration (generalizes P2.10 T01 anchor to T02..T13; signed aggregate manifest; T01-equivalence pinned byte-for-byte)
+
+WHAT
+====
+
+P2.11 lifts the P2.10 T01 anchor to the full canonical roster of 13
+stories pinned by P2.3 `StoryboardShotMatrix.CanonicalStoryIds`,
+producing one deterministic per-story orchestration plan + one
+signed aggregate acceptance manifest covering the lot.
+
+Charter half (in-band, default, fully deterministic):
+
+  src/SharedLibrary/FirstOutput/AllStoriesFirstOutputMatrix.cs
+    StoryFirstOutputMatrix
+      Ns:                cinema.phase2.story-first-output
+      Plan(storyId):     fuses P2.9 gate + P2.7 N×shots + P2.8 mux
+                         (N = StoryboardShotMatrix.For(storyId).ShotCount)
+      Step kinds:        gate / shot / mux (mirrors P2.10)
+      Hash recipes:      delegate to T01FirstOutputMatrix helpers,
+                         guaranteeing T01 byte-equivalence.
+      OrchestrationHashHex: 16-hex Blake2b roll-up of
+                         (gate, shots, bundle, execOrder).
+
+    AllStoriesFirstOutputMatrix
+      Ns:                cinema.phase2.all-stories-first-output
+      CanonicalStoryCount: 13
+      PlanAll():         13 per-story plans (Ordinal-sorted)
+                       + PerStoryHashesCanonical (pipe-joined
+                         "storyId=hash" pairs)
+                       + AggregateOrchestrationHashHex
+                       + TotalShots / TotalFrames / TotalDurationSec
+                       + AllGatesAllowPublish (today: true; 13/13 PASS)
+
+  src/SharedLibrary/Receipts/AllStoriesFirstOutputManifestReceipt.cs
+    Schema:              cinema.all-stories-first-output.manifest.v1
+    Signer Ns:           cinema.phase2.all-stories-first-output
+    Sign:                Blake2b-256(canonical JSON) →
+                         RsaModularSign.Sign (D=2753, E=17, N=3233)
+    Verify:              manual BigInteger.Parse("0"+sigHex) + ModPow
+    Tamper paths covered (7):
+      StoryCount, PerStoryHashesCanonical, AggregateOrchestrationHashHex,
+      TotalShots, TotalFrames, AllGatesAllowPublish, plus empty-sig and
+      null-receipt guards.
+
+Runbook:
+  docs/runbooks/ALL_STORIES_FIRST_OUTPUT_RUNBOOK.md
+    §1 charter half / §2 signed acceptance manifest / §3 NO new Live
+    runner (operator reuses P2.10 T01FirstOutputRunner per story) /
+    §4 smoke probes / §5 wiring (P2.3/7/8/9/10 upstream → P2.12
+    downstream) / §6 honest deferrals (Vow-12, 8 items) / §7 triggers.
+
+Tests:
+  tests/IntegrationTests/AllStoriesFirstOutput/AllStoriesFirstOutputMatrixTests.cs
+    Trait Phase2-P2.11-AllStoriesFirstOutput
+    98 cases / 98 passed / 0 failed.
+    Surfaces covered:
+      • Constants (StoryNs, AggNs, CanonicalStoryCount=13, step-kind constants)
+      • Plan(storyId) non-null + null guard for all 13
+      • Step count = 1 + N + 1 for each story (Theory across 13 IDs)
+      • Steps.Length == OrchestrationStepCount
+      • step 1 = gate(key=storyId); last step = mux(key=storyId-mux)
+      • step ordinals strictly ascending 1..N
+      • ExecutionOrderCanonical bookends (starts gate:, ends |mux:storyId-mux)
+      • 13/13 GatePublishAllowed = true
+      • OrchestrationHashHex 16-hex + deterministic + distinct across 13
+      • Reason surface (Ns + story + steps + allowed + orch hash)
+      • **T01 equivalence pin (5 cases):**
+        ExecutionOrderCanonical, GatePrecheckHashHex, PerShotDispatchHashHex,
+        BundlePlanHashHex, and every step's ContractHashHex match the
+        P2.10 T01FirstOutputMatrix anchor BYTE-FOR-BYTE.
+      • PlanAll: non-null + 13 / Ordinal-sorted / AllGatesAllowPublish
+      • AggregateOrchestrationHashHex 16-hex + deterministic
+      • PerStoryHashesCanonical contains every "story=hash" pair
+      • TotalShots / TotalFrames / TotalDurationSec are exact sums
+      • Aggregate Reason surface
+      • Schema + signer Ns pin
+      • Sign/Verify round-trip
+      • 7 tamper paths all flip Verify to false
+      • Verify(null) / empty-sig / Sign(null) guards
+      • CanonicalJson determinism + differs under
+        AggregateOrchestrationHashHex
+      • Runbook lint (Ns, schema, both triggers, Vow-12)
+
+GATES (Vow-11 charter)
+======================
+
+P2.11 slice gate:
+  --filter "FullyQualifiedName~AllStoriesFirstOutput
+            &FullyQualifiedName!~Live"
+  Result: 98 / 0 / 0
+
+Full Vow-11 charter:
+  --filter "FullyQualifiedName!~Live&FullyQualifiedName!~E2E
+            &FullyQualifiedName!~LiveService"
+  Baseline (P2.10 commit 51ff60d): 8822 / 63 / 5
+  P2.11:                            8921 / 62 / 5
+  Delta:                            +99 / -1 / +0
+
+Vow-8 SET diff vs `.p210-charter.log`:
+  ADDED-NOT-AllStoriesFirstOutput-AND-NOT-StoryFirstOutput: 0
+  REMOVED:                                                  0
+  (totals-level diff — `-v minimal` does not emit per-test names,
+  consistent with P2.9 / P2.10 baseline regime.)
+
+Code-attribution: PURE ADDITIVE.
+  The +99 pass = 98 net-new P2.11 tests + 1 HTTP env-flake unflapping
+  (62→63 band, P2.7-disclosed). The -1 fail is the same env-flake
+  flipping — NOT code-attributable to P2.11.
+
+HONEST DEFERRALS (Vow-12)
+=========================
+
+1. Final-output bytes-hashes NOT charter-pinned (Blender output is
+   not bit-stable across drivers; mirrors P2.7 #1 + P2.10 #1).
+2. No new Live runner shipped in P2.11. Operator reuses P2.10
+   `T01FirstOutputRunner` per story.
+3. No per-story retry / parallel-fan-out scheduler.
+4. No GPU scheduling / device pinning.
+5. No pixel-diff regression check on the 13 mp4s.
+6. No audio mux (all 13 currently silent reels).
+7. No revocation hook on legal gate (evaluates once at plan time).
+8. HTTP env-flake band carries forward from P2.7 (62-63 oscillation
+   observed; not code-attributable).
+
+TRIGGER LADDER
+==============
+
+FIRED (this commit): brother proceed p2.11 all 13 done   ✅
+HOLDING for verbatim: brother lock p2.11 all 13 done

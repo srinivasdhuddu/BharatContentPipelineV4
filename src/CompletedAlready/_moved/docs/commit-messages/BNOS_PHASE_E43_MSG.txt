@@ -1,0 +1,29 @@
+E43 — Narrative Energy Simulation (NES) [KAN-338 under KAN-175]
+
+Sequel of E13 thermodynamics per Master Plan v2 §11.4 and Jira
+KAN-338. Tension / mythology / symbolic-gravity accumulators
+continuously update from ENS tensor; new scenes emerge when
+thresholds cross (0.75 by default).
+
+Primitives delivered:
+  - NesEnergyReceipt schema cinema.nes.energy.v1
+      Priors (T,M,S) · Increments (ΔT,ΔM,ΔS) · Posteriors (T,M,S)
+      · ThresholdCrossed flags · EmergentSceneTriggered flag.
+  - NesEnergySigner (Ns cinema.nes.energy):
+      ΔTension   = (tension·0.4 + fear·0.3 + war·0.3)        · 0.1
+      ΔMythology = (divinity·0.5 + awe·0.5)                  · 0.1
+      ΔSymbolic  = (grief·0.4 + intimacy·0.3 + hope·0.3)     · 0.1
+      Posterior = clamp(prior + Δ, 0, 1)
+      Crossed   = (prior < 0.75) ∧ (posterior ≥ 0.75)
+      Emergent  = any axis crossed.
+
+Refusals: beat-id-empty | story/nativity-axis-empty
+          | source-tensor-unsigned | <axis>-prior-out-of-range
+          | <axis>-prior-non-finite.
+
+Tests Phase=Real-Nes-E43 = 12/12 in 64 ms. Threshold crossing
+triggers emergence; "already above" does not (idempotent on
+re-tick); per-axis bounded increments; tamper detection.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E47.

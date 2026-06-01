@@ -1,0 +1,32 @@
+E25 — Story DSL [KAN-204 under KAN-175]
+
+Small declarative language: "<seconds>s <mood> <character>
+<virtue> <language>" → sealed PlanIntent. Pure-static parser,
+deterministic, whitespace-/case-insensitive. Per Master Plan v2
+§11.4 and Jira KAN-204.
+
+Primitive delivered:
+  - StoryDslPlanIntent schema cinema.dsl.plan.v1:
+      NormalizedSource, DurationSeconds, MoodTag, CharacterTag,
+      VirtueTag, LanguageTag, SourceHashBlake2b, PlanHash, Sig.
+  - StoryDslParser (Ns cinema.dsl.plan):
+      Whitelists:
+        moods      = reflective | intense | joyful | somber | heroic
+        characters = karna | arjuna | krishna | draupadi | bhishma
+        virtues    = loyalty | courage | devotion | wisdom | sacrifice
+        languages  = tamil | hindi | sanskrit | english | telugu
+      Duration: positive int with 's' suffix.
+      Normalization: lowercase + collapse-whitespace; canonical
+      source = "<dur>s <mood> <character> <virtue> <language>".
+
+Refusals: source-text-empty | token-count-mismatch | duration-malformed
+        | duration-non-positive | mood-unknown | character-unknown
+        | virtue-unknown | language-unknown.
+
+Tests Phase=Real-Dsl-E25 = 13/13 in 73 ms. Canonical example
+"30s reflective Karna loyalty Tamil" parses + signs + verifies;
+whitespace/case variants produce identical plan hash; all eight
+refusals covered; tamper detected.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E26 Plugin Contract.

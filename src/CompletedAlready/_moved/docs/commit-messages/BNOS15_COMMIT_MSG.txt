@@ -1,0 +1,36 @@
+BNOS C15 — Narrative Memory Graph (closes critic gap G3)
+
+Implements the §G Commit 15 spec end-to-end:
+
+  • SharedLibrary
+      - Narrative/Memory/MemoryThread.cs            sealed record + locked tag keys
+      - Narrative/Memory/MemoryGraphAnalyzer.cs     pure Kahn topo walk → ledger
+      - Narrative/Vm/MemoryClosureValidator.cs      soft-fail · "unresolved-thread"
+      - Narrative/Vm/DanglingForeshadowValidator.cs soft-fail · "dangling-foreshadow"
+      - Narrative/Mutation/InjectPayoffNodeMutator.cs   structural payoff insert
+      - Narrative/Mutation/ValidatorLabelMapper.cs  +2 labels, locked 11-entry priority
+      - Narrative/Mutation/DefaultMutationStrategy.cs   6-link chain
+
+  • IntelligenceService (single-writer per ADR-0010)
+      - Data/Entities/MemoryThreadEntity.cs
+      - Data/Migrations/BNOS06_MemoryThreads.sql    idempotent schema
+      - Data/IntelDbContext.cs                       DbSet + indices
+      - Services/IMemoryThreadRepository.cs + impl  Append/Batch/GetByPlan/GetByJob
+      - Controllers/MemoryThreadsController.cs      api/intel/memory-threads
+      - Program.cs / IntelligenceService.csproj     DI + migration registration
+
+  • Angular client
+      - lenses/thread-lens.component.ts             real bcp-thread-lens
+      - cinematic-ide-shell.component.ts            replaces placeholder + signals
+
+Tests: +44 new (1784 → 1828), 0 failed, 5 skipped.
+Prod LOC: 687 / 700 cap (§K rule #5).
+
+Locks honoured:
+  • §I-2 — validators / mutator / analyzer pure (no clock / random / IO)
+  • §I-3 — mutator inserts a structural payoff node only (no content)
+  • §I-4 / ADR-0010 — intel.MemoryThreads written ONLY through HTTP surface
+  • ADR-0012 — validators / mutator below ICinematicConductor
+
+Closes critic-response gap G3:
+  "No memory of unresolved threads. Setups can be silently abandoned."

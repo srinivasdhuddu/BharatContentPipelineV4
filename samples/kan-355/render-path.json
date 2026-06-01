@@ -1,0 +1,71 @@
+{
+  "Schema": "cinema.rcos.renderpath.realtime.v1",
+  "JobId": "job_kan_355_kurukshetra",
+  "WorldId": "kurukshetra",
+  "ShotId": "S001",
+  "Backend": "EeveeNextVulkan",
+  "EnginePinVersion": "blender-4.5",
+  "Color": {
+    "ViewTransform": "AgX",
+    "Look": "AgX - Base Contrast",
+    "DisplayDevice": "Rec709",
+    "ExposureEvThousandths": 0,
+    "GammaThousandths": 1000
+  },
+  "Lights": [
+    {
+      "Tag": "hero_key",
+      "Role": "Key",
+      "TemperatureKelvin": 4800,
+      "ExposureEvThousandths": 1500,
+      "Normalize": true,
+      "HeroCollectionTag": "hero_arjuna",
+      "ShadowLinked": true
+    },
+    {
+      "Tag": "hero_fill",
+      "Role": "Fill",
+      "TemperatureKelvin": 6500,
+      "ExposureEvThousandths": -500,
+      "Normalize": true,
+      "HeroCollectionTag": "hero_arjuna",
+      "ShadowLinked": false
+    },
+    {
+      "Tag": "hero_rim",
+      "Role": "Rim",
+      "TemperatureKelvin": 3200,
+      "ExposureEvThousandths": 750,
+      "Normalize": true,
+      "HeroCollectionTag": "hero_arjuna",
+      "ShadowLinked": true
+    },
+    {
+      "Tag": "world_hdri",
+      "Role": "Hdri",
+      "TemperatureKelvin": 0,
+      "ExposureEvThousandths": 0,
+      "Normalize": false,
+      "HeroCollectionTag": "world",
+      "ShadowLinked": false
+    }
+  ],
+  "LookDev": {
+    "Lookdev": "npr-mythology",
+    "MultiScatterSss": true,
+    "ThinFilmThicknessNm": 600,
+    "RaycastNprContour": true
+  },
+  "Budget": {
+    "TargetFps": 30,
+    "TargetFrameMillis": 33,
+    "ColdStartBudgetMillis": 12000,
+    "WarmCacheFrameMillis": 28,
+    "MeetsRealtime": true
+  },
+  "RealtimeAccepted": true,
+  "RenderScriptHashBlake2b": "3F8EE36A057EF6EAACC0465AF8C28258E6C3723438BCC6137A608A901CEBE6A2",
+  "ComposedAtUtcIso": "2026-05-12T12:00:00Z",
+  "PathHashBlake2b": "70D0F725A621D4BBBA3148D2A239411E813EA290F8F46E94039A05F8C4663573",
+  "SignatureHex": "09CB"
+}

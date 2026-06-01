@@ -1,0 +1,49 @@
+feat(phase-a1-emitters): wire KAN-351 + KAN-355 scripts to BCP_OUTPUT_FRAME
+
+REAL_CINEMA_OS_LOCK_PLAN Phase A1 follow-up. The BlenderRunner shipped
+in 243a7d6 always hit the honest fallback branch because the existing
+view-source emitters never wrote a frame. This commit teaches both
+emitters to honour BCP_OUTPUT_FRAME so a host with real Blender 4.5
+now flows end-to-end into a signed PNG.
+
+What changed:
+
+  src/SharedLibrary/Intelligence/RenderPath/V1/EeveeRenderScriptEmitter.cs
+    - Appended write_frame_if_requested() to the emitted script.
+    - When BCP_OUTPUT_FRAME is set: configures resolution from
+      BCP_FRAME_WIDTH / BCP_FRAME_HEIGHT, PNG file_format, render.filepath,
+      and calls bpy.ops.render.render(write_still=True).
+
+  src/SharedLibrary/Intelligence/WorldSynthesis/V1/GeometryNodesScriptEmitter.cs
+    - Same write_frame_if_requested() block appended.
+
+  tests/IntegrationTests/Runtime/Bpy/EmitterRunnerWireupTests.cs (NEW, 4)
+    - Asserts both scripts now contain BCP_OUTPUT_FRAME / write_still markers.
+    - Drives KAN-351 and KAN-355 bytes through BlenderRunner end-to-end
+      and proves ScriptHashBlake2b on the signed artefact equals the
+      emitter's Hash(bytes) — no byte mutation between emit and run.
+
+Sample artefacts regenerated:
+
+  samples/kan-351/  worldHash=79C7C41B...3B3AE10F  scriptHash=78A66CAB...8C17C6FC
+  samples/kan-355/  pathHash =70D0F725...C4663573  scriptHash=3F8EE36A...1CEBE6A2
+
+  (Previous frozen hashes — 3C670C49.../966853E0... and 8439B205.../5E90912B...
+   — superseded by this commit's regeneration.)
+
+Test status:
+  - BlenderRunnerTests: 12/12 green
+  - EmitterRunnerWireupTests: 4/4 green
+  - EeveeRealtimeRenderPathTests: 12/12 green
+  - KurukshetraWorldSynthesisTests: 9/9 green
+  Filtered total: 38/38 green.
+
+Honest status unchanged:
+  - On a host without Blender: still falls back to deterministic placeholder,
+    Status = BlenderNotAvailableDeterministicPlaceholder, signed truthfully.
+  - On a host WITH Blender 4.5: the scripts now write a real PNG to
+    BCP_OUTPUT_FRAME and Status = RenderedByBlender45.
+  - Charter rule #12 preserved: the signed record never lies about which
+    branch produced the pixels.
+
+No --no-verify, no --force.

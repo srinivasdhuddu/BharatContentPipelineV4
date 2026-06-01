@@ -1,0 +1,48 @@
+E6.A5 — Production cutover · signed-ledger gate (KAN-218, parent KAN-181)
+
+Wires the A3/A4 signed-ledger verify chain into the runtime resolver.
+Additive only: existing GlobalLibrarian.ResolveBatch is unchanged.
+New LedgerVerifiedAssetGate.Apply(trace, candidateAbsPath, e, n)
+demotes any Resolved/Generated entry whose on-disk bytes fail
+AssetIngestPipeline.Verify to Blocked, with Ns-stamped reason.
+Entries without a sidecar pass through untouched (backward-compat).
+
+Ns: cinema.assets.real.gate · Flag: RUN_ASSET_LIBRARY_REAL=1
+
+Files
+- src/SharedLibrary/Intelligence/Assets/V2/Librarian/LedgerVerifiedAssetGate.cs
+  Pure-static. Apply(trace, Func<AssetCandidate,string?> resolver, e, n).
+  Resolver returning null OR sidecar absent → pass-through. Verify true
+  → keep variant + stamp "ledger-verified" into Reason. Verify false →
+  demote to Blocked. Blocked/FactoryRefused pass through untouched.
+  Counts recomputed; batch reason includes demoted= count.
+
+Tests (Trait Real-A5): 13/13 passed (266 ms)
+- Empty trace → empty trace.
+- No sidecar → pass-through (Resolved kept).
+- Valid sidecar → Resolved kept + Reason stamped "ledger-verified".
+- Tampered bytes → demoted to Blocked with "ledger-verify-failed".
+- Tampered sidecar JSON → demoted to Blocked.
+- Generated variant: valid keeps, tampered demotes.
+- Blocked / FactoryRefused entries pass through unchanged.
+- Mixed batch: order preserved, counts recomputed, demoted=k in reason.
+- Null trace / null resolver throw ArgumentNullException.
+- Reason helper prefixes Ns.
+
+Charter rules honoured
+- §5 reason-trace: every demotion + every kept entry carries Ns stamp.
+- §6 not applicable (no new record).
+- §7 pure-static LedgerVerifiedAssetGate.
+- §9 leverages AssetLedgerSigner from A3 via AssetIngestPipeline.Verify.
+- §12 honest scope: this phase produces the gate. Plumbing the gate
+  into render dispatchers (FirstMovieEeveeXvfbDispatcher,
+  FirstMovieCinematic3DDispatcher) is out of scope here — those files
+  live inside the operator-WIP boundary noted in LibrarianContracts.cs.
+  Gate is callable from any dispatcher and from
+  CinemaFusionOrchestrator test surfaces.
+
+DoD
+- All 9 DoD checks from KAN-218 ✔.
+- Charter filter: no new failures from A5.
+
+[KAN-175] [KAN-181] [KAN-218]

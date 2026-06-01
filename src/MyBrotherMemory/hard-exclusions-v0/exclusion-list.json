@@ -1,0 +1,100 @@
+{
+  "schema": "hard-exclusions-v0",
+  "fixedUtc": "2026-05-04T12:00:00Z",
+  "ns": "cinema.stack.law6",
+  "rationale": "Signed Law 6 hard-exclusion list. Eight categories, each with regex patterns, scope globs, allow-list globs, and optional fallback/obsolete markers. HardExclusionGate refuses unsigned list with reason cinema.stack.law6.frozen.no-manifest.",
+  "categories": [
+    {
+      "id": "ai-music-gen",
+      "law": "Law 6 — BE-10 BSE owns music; scene-blind autoregressive music erases the moat",
+      "patterns": [
+        "(?i)\\bsuno\\b",
+        "(?i)\\budio\\b",
+        "(?i)\\bmusicgen\\b",
+        "(?i)\\baudiocraft\\b",
+        "(?i)\\bstable[- ]?audio\\b",
+        "(?i)\\briffusion\\b"
+      ],
+      "scope": ["src/**/*.cs", "src/**/*.py", "*.yml", "docker-compose*.yml"],
+      "allowList": ["BharatCinemaOSAIM/**", "src/MyBrotherMemory/**", "docs/**", "R&D/**", "AuditResearchBySreeni/**", "src/SharedLibrary/Intelligence/EmergentScore/**", "src/SharedLibrary/Intelligence/StackSsot/V1/HardExclusion/**"]
+    },
+    {
+      "id": "saas-final-video",
+      "law": "Law 6 — IP sovereignty + determinism; SaaS final-video is non-replayable + IP-leaking",
+      "patterns": [
+        "(?i)\\brunway[- ]?ml\\b",
+        "(?i)\\bpika[- ]?labs\\b",
+        "(?i)openai\\.?sora\\b",
+        "(?i)\\bkling[- ]?ai\\b",
+        "(?i)\\bhailuo\\b"
+      ],
+      "scope": ["src/**/*.cs", "src/**/*.py"],
+      "allowList": ["BharatCinemaOSAIM/**", "src/MyBrotherMemory/**", "docs/**", "R&D/**", "AuditResearchBySreeni/**"]
+    },
+    {
+      "id": "cloud-tts-primary",
+      "law": "Law 6 — 11-language Bharat priority + offline determinism; cloud TTS allowed only as named fallback",
+      "patterns": [
+        "(?i)\\beleven[- ]?labs\\b",
+        "(?i)openai.*tts",
+        "(?i)cloud.*tts"
+      ],
+      "scope": ["src/**/*.cs", "src/**/*.py"],
+      "allowList": ["BharatCinemaOSAIM/**", "src/MyBrotherMemory/**", "docs/**", "R&D/**", "src/SharedLibrary/Intelligence/StackSsot/V1/HardExclusion/**"],
+      "namedFallbackOk": true,
+      "fallbackMarker": "LAW-6-FALLBACK-OK"
+    },
+    {
+      "id": "llm-as-decider",
+      "law": "Law A12 — LLMs narrate, never decide; deciders must be deterministic kernels",
+      "patterns": [
+        "(?i)\\b(OpenAi|Claude|Llama|Gpt|Ollama)\\b\\s*\\.\\s*\\w*(decide|gate|score|rank|choose|pick)\\b"
+      ],
+      "scope": ["src/**/*.cs"],
+      "allowList": ["src/**/Narrator/**", "src/**/Narration/**", "src/CompletedAlready/**", "BharatCinemaOSAIM/**", "src/MyBrotherMemory/**"]
+    },
+    {
+      "id": "blackbox-vision-decider",
+      "law": "Law 6 — BE-11 CCL is the cinematic-comprehension layer; black-box vision may inform, never gate",
+      "patterns": [
+        "(?i)\\b(GeminiVision|SigLip|Clip|VideoMae|VJepa)\\b\\s*\\.\\s*\\w*(decide|gate|approve|reject)\\b"
+      ],
+      "scope": ["src/**/*.cs", "src/**/*.py"],
+      "allowList": ["src/CompletedAlready/**", "BharatCinemaOSAIM/**", "src/MyBrotherMemory/**"]
+    },
+    {
+      "id": "retired-upscalers",
+      "law": "Law 6 — Topaz / Real-ESRGAN retired by BE-4 BU",
+      "patterns": [
+        "(?i)\\btopaz[- ]?video[- ]?ai\\b",
+        "(?i)\\breal[- ]?esrgan\\b"
+      ],
+      "scope": ["src/**/*.cs", "src/**/*.py"],
+      "allowList": ["src/CompletedAlready/**", "BharatCinemaOSAIM/**", "src/MyBrotherMemory/**"],
+      "obsoleteMarker": "[Obsolete(\"retired by BE-4 BU\")]"
+    },
+    {
+      "id": "live-audience-telemetry",
+      "law": "BE-14 — compile-time Audience Twin only; live viewer signals leak privacy + feed the engine in real time",
+      "patterns": [
+        "(?i)live[- ]?audience[- ]?telemetry",
+        "(?i)real[- ]?viewer[- ]?signal"
+      ],
+      "scope": ["src/**/*.cs"],
+      "allowList": ["src/CompletedAlready/**", "BharatCinemaOSAIM/**", "src/MyBrotherMemory/**"]
+    },
+    {
+      "id": "force-flags",
+      "law": "Charter Rule 3 — no --force, no --no-verify, no --allow-empty shortcut flags ever",
+      "patterns": [
+        "--force(?![a-zA-Z])",
+        "--no-verify\\b",
+        "--allow-empty\\b"
+      ],
+      "scope": ["**/*.ps1", "**/*.sh", "Makefile", "*.yml"],
+      "allowList": ["**/node_modules/**", "**/.venv/**", "BharatCinemaOSAIM/**", "src/MyBrotherMemory/**", "docs/**"]
+    }
+  ],
+  "manifestHashBlake2b": "B1673E1BDF20952B720A2E25932AFB3FBA26461551CAD71F22D90AFFFF11058D",
+  "manifestSignatureRsa": "763"
+}

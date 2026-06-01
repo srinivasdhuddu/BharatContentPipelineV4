@@ -1,0 +1,70 @@
+E7.M3 — Procedural stem renderer (KAN-222, parent KAN-178)
+
+Deterministic procedural stem renderer. Given a SIGNED
+MotifArrangement (output of ProceduralOrchestrator), renders four
+canonical 16-bit PCM mono stems via pure additive synthesis:
+  lead → sine                  (freq = 220 * 2^(deg/12))
+  pad  → 0.7 sine + 0.3 sine·2x  (gentle dyad)
+  perc → square gated by short linear decay
+  bass → triangle, one octave down
+
+All maths pure float64. Same inputs → byte-equal short[] output.
+Refuses unsigned/tampered arrangement (verified via
+MotifArrangementSigner). Linear ADSR (5% attack / 75% sustain /
+20% release) per note. Mix clamped to [-1, +1] then quantised to
+int16.
+
+Each rendered buffer is hashed (Blake2b-256 over little-endian
+int16 bytes); a `StemRenderReceipt` (schema
+`cinema.music.stem.receipt.v1`) carries per-stem
+{stemTag, sampleCount, sampleRateHz, stemHashBlake2b} plus
+motifId + arrangementHash and is signed via
+`StemRenderReceiptSigner` (mirrors all existing signers).
+
+Ns: cinema.music.real.stem (renderer)
+    cinema.music.real.stem.sign (signer)
+
+Files
+- src/SharedLibrary/Intelligence/Music/V1/Stem/StemBuffer.cs
+  Sealed record (StemTag, SampleRateHz, Channels, Samples16).
+- src/SharedLibrary/Intelligence/Music/V1/Stem/StemRenderer.cs
+  Pure-static. Render(arrangement, e, n, sampleRateHz=22050).
+- src/SharedLibrary/Intelligence/Music/V1/Stem/StemRenderReceipt.cs
+  Sealed record + StemEntry per-stem provenance.
+- src/SharedLibrary/Intelligence/Music/V1/Stem/StemRenderReceiptSigner.cs
+  Pure-static. Sign/Verify mirror MotifArrangementSigner pattern,
+  Assemble() helper hashes each stem's int16 LE bytes.
+
+Tests (Trait Real-M3): 16/16 passed (207 ms)
+- Produces all four canonical stems with correct rate/channels.
+- Deterministic (byte-equal samples on repeated calls).
+- All four buffers have equal length (matches arrangement tail).
+- At least one stem contains non-zero audio.
+- Different seeds yield different stem mixes.
+- Refuses unsigned / tampered / null arrangement.
+- Refuses non-positive sample rate.
+- Samples within int16 range.
+- Receipt assemble produces 4 stem entries with 64-hex hashes.
+- Receipt sign/verify roundtrip.
+- Tamper StemHashBlake2b or MotifId → Verify false.
+- Null-arg signer throws.
+- Reason helpers prefix Ns on both surfaces.
+
+Charter rules honoured
+- §3 no shortcut flags.
+- §5 reason-trace Ns on every refusal + Reason helper.
+- §6 sealed records primary-ctor only.
+- §7 pure-static renderer + signer.
+- §9 signed artefacts via Blake2b-256 + textbook RSA (D=2753,
+  E=17, N=3233).
+- §12 honest scope: no ML, no third-party DSP, no real instrument
+  samples — owned-IP procedural synth only. Mixer (M4), full music
+  receipt v1 with mixHash (M5), and D6.music composition reseal
+  (M6) still pending.
+
+DoD
+- 15+ tests covering renderer + receipt signer (delivered 16) ✔.
+- Charter triple D=2753, E=17, N=3233 throughout.
+- No new failures.
+
+[KAN-175] [KAN-178] [KAN-222]

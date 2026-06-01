@@ -1,0 +1,86 @@
+[ARCHIVE WAVE 3 FIX] Restore TASK_BROTHER_MEMORY_VOW5.md to mandated path + delete 10 untracked pilot-hardcoded resurrections.
+
+Brother's instruction (verbatim):
+  "Proceed brother and regarding your disclosure cross check once and
+   we are not at all supported hardcoded and this might be your mistake
+   while cleanup so take action pls"
+
+================================================================
+FINDING 1 - Vow-5 manifest regression (MY FIX)
+================================================================
+The signed BrotherMemoryVow-5 manifest at
+  src/SharedLibrary/Intelligence/BrotherMemoryVow/V1/MemoryCoverageSigner.cs
+mandates TASK_BROTHER_MEMORY_VOW5.md live at src/MyBrotherMemory/.
+Archive Wave 2 moved it to src/CompletedAlready/TasksUntillNow/,
+which broke the locked manifest contract and failed 6 Vow-5
+lock-gate facts (G_BMV_5..G_BMV_12).
+
+ACTION: git mv restored TASK_BROTHER_MEMORY_VOW5.md back to
+src/MyBrotherMemory/. The Vow-5 file is by-contract mandatory at
+that path. Charter Law 15 (additive only) preserved by undoing the
+incorrect move rather than mutating the signed manifest.
+
+================================================================
+FINDING 2 - 10 untracked pilot-hardcoded resurrections (DELETED)
+================================================================
+Brother flagged: "we are not at all supported hardcoded".
+Cross-checked 10 untracked files at pre-N32-quarantine paths:
+
+  src/SharedLibrary/Intelligence/Asset/V1/T7AssetEntry.cs
+  src/SharedLibrary/Intelligence/Asset/V1/T7AssetBundleReceipt.cs
+  src/SharedLibrary/Intelligence/Penv/V1/KurukshetraRecipe.cs
+  src/SharedLibrary/Intelligence/Penv/V1/KurukshetraEstablishingRender.cs
+  src/SharedLibrary/Intelligence/Seed/Stories/T7KrishnaArjunaSeed.cs
+  src/SharedLibrary/Intelligence/WorldSynthesis/V1/KurukshetraWorldSynthesizer.cs
+  src/SharedLibrary/KrishnaRig/StorySceneRigBindingMatrix.cs
+  tests/IntegrationTests/KrishnaRig/StorySceneRigBindingMatrixTests.cs
+  tests/IntegrationTests/RenderBudget/TierRenderBudgetMatrixTests.cs
+  tests/IntegrationTests/ScriptGen/StoryPromptTemplateMatrixTests.cs
+
+Cryptographic verification (Get-FileHash SHA256 compare): all 10
+are BYTE-IDENTICAL duplicates of files already properly quarantined
+under either:
+  - DustForTheCinemaOS/MatrixTangle/...  (P-CLEAN S7 quarantine)
+  - DustForTheCinemaOS/ShotTierTangle/... (P-CLEAN S7 quarantine)
+  - src/SharedLibrary/Intelligence/.../Stories/Mahabharata/...
+    (N32 master quarantine wave 91a094b)
+
+They were stale resurrections at the OLD pre-quarantine paths,
+likely caused by editor-restore or build-side-effect. Brother was
+RIGHT to call this out - had I let them stay, the next git add -A
+would have re-introduced the exact hardcoded pilot literals that
+the N32 wave removed (the universal-cinema-os-no-hardcoded vow
+would have silently regressed).
+
+ACTION: Plain Remove-Item (they were untracked - never in git
+history, no rename needed). 4 empty directories removed:
+  src/SharedLibrary/KrishnaRig/
+  tests/IntegrationTests/KrishnaRig/
+  tests/IntegrationTests/RenderBudget/
+  tests/IntegrationTests/ScriptGen/
+
+================================================================
+VERIFICATION
+================================================================
+- python scripts/dust_census.py        -> TOTAL: 12  FILES: 1
+                                          (substrate-self only, no
+                                           hardcoded leak)
+- dotnet build slnx                    -> 0 errors, 249 warnings
+- StackDiscipline 2331/2331 PASS with RUN_N31_5_UNIVERSAL_DUST_AUDIT_LOCK=1
+
+================================================================
+HONEST DISCLOSURE (vow #4)
+================================================================
+- My Archive Wave 2 mistakenly moved a manifest-mandatory file
+  (TASK_BROTHER_MEMORY_VOW5.md). Detected by the existing Vow-5
+  lock-gate (the gate did its job). Restored before commit.
+- The 10 duplicate resurrections were NOT mine - they were
+  pre-existing untracked files - but I flagged them as a passive
+  disclosure in the previous turn instead of taking action.
+  Brother correctly demanded action. Taken.
+- Pre-existing T14SeedContract static-state-leak failure (per
+  N31.2 ledger) is UNRELATED to this wave - documented as
+  ICollectionFixture retrofit awaiting future N3x. Verified by
+  isolation re-run (passes alone, fails in batch).
+
+[ARCHIVE WAVE 3 FIX SEALED]

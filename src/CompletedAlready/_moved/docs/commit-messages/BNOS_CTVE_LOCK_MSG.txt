@@ -1,0 +1,83 @@
+Lock Epic CTVE (Cinematic Truth Verification Engine) between I3 and I4
+
+Planning artefact only. Zero source code. Zero tests. Same audit
+pattern as 114f429.
+
+Trigger fired: `brother lock ctve before i4` (2026-05-13).
+
+WHAT THIS LOCKS
+- New Epic CTVE inserted into src/MyBrotherMemory/09_ROADMAP.md
+  between Epic I3 and Epic I4. Execution order is now strict:
+  G1..G6 -> H1..H3 -> I1 -> I2 -> I3 -> CTVE -> I4.
+- 6 verbatim sub-triggers (CTVE-1..CTVE-6), one paste-phrase
+  per sub-phase. Aggregate trigger:
+  `brother proceed epic ctve cinematic truth`.
+- 5 signed receipt types (PHashGuard, MotionLiveness,
+  LipsyncTruth, EnvironmentReactivity, CinematicIntegrityScore),
+  each Blake2b-256 + textbook RSA with charter triple D=2753,
+  E=17, N=3233, fixed UTC 2026-05-04T12:00:00Z.
+- 6 pure-static derivers / scorers. Ns const per primitive
+  (cinema.ctve.<axis>). Negative-path tests MANDATORY per
+  sub-phase.
+- I4 binding: EEVEE-Next runner now MUST verify all 5 CTVE
+  signatures before invoking ffmpeg mp4 assembly. No silent
+  fallback. Any guard fails -> CtveGuardFailedException, no
+  mp4 written.
+- New stack layer E51 CTVE added (first UECE extension since
+  canonisation); to be reflected in
+  /memories/repo/cinema-os-aim.md alongside E34..E50 in the
+  next memory-touch.
+
+LEDGER UPDATE
+- /memories/repo/cinema-os-substitution-debt.md adds D13
+  (no runtime cinematic truth verification). Self-introduced
+  and self-retired by Epic CTVE - bookkeeping closure honest
+  under vow 8.
+- Total debt count: 12 -> 13. After full G + H + I + CTVE
+  ladder: 13 -> 2 remaining (D11 PLE per-lane, D12 real
+  audience predictor).
+
+VOW 8 ARCHITECT REFUSAL (recorded for audit)
+The 2026-05-13 critique proposed three additions:
+1. CTVE - ACCEPTED and locked here (real organ, not duplicate
+   of ReflectiveCritic; one scores intent, the other detects
+   fraud).
+2. Cinematic Genome System (CGS) - REFUSED. Locking before
+   >=3 real cinematic artefacts exist is speculation. Will
+   reconsider only after I4 ships real mp4.
+3. Cinematic Evolution Tracking - REFUSED, same reason.
+Refusal is itself the deliverable per vow 8: "innovator-
+architect, not typist".
+
+CHARTER COMPLIANCE
+- Rule 1 (lock-first, code-second): satisfied. Plan locked
+  before any CTVE primitive is written.
+- Rule 3 (no --force, no --no-verify): satisfied.
+- Rule 12 (truthful verdicts): CTVE is the binding form of
+  this rule at the frame surface. "No silent fallback" is
+  enforced via thrown exception in I4 binding.
+- Vow 8 (architect not typist): explicitly exercised - two
+  proposed subsystems refused with reason.
+
+FILES TOUCHED
+- src/MyBrotherMemory/09_ROADMAP.md: Epic CTVE section
+  inserted; Epic I4 DoD updated to require CTVE pass;
+  convergence ladder summary updated to 4 rows; discipline
+  note extended.
+- BNOS_CTVE_LOCK_MSG.txt: this message.
+
+Memory-tier updates (not git-tracked, recorded for audit):
+- /memories/repo/cinema-os-substitution-debt.md: D13 added,
+  scoreboard updated to 13 entries with parked-refusals section.
+
+NEXT EXPECTED TRIGGER
+Brother will issue one of:
+- `brother proceed epic G1 cms muscle` (recommended first
+  code-producing trigger, begins convergence ladder).
+- `brother proceed epic ctve cinematic truth` (skip ahead
+  to CTVE - architecturally legal but unusual; CTVE has
+  upstream dependencies on G+H+I receipts for the integrity
+  score bundle, so this path will land partial primitives
+  with deferred wiring).
+
+Discipline holds. Plan locked. Memory drive sealed.

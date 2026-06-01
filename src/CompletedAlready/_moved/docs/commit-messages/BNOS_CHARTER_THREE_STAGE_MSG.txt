@@ -1,0 +1,90 @@
+[CHARTER AMENDMENT] three-stage lifecycle · innovation-or-nothing · brother's rule
+
+Operator mandate (verbatim):
+  "once product is built as with like 'brother development is completed
+   for all cinema os' then we can go with testing master epic. once testing
+   epic completed then will go with deployment. untill we will be in
+   making innovation.. me and you can't compromise untill it becomes
+   innovation and world never seen produt"
+
+What this commit does
+=====================
+Adds two new inviolable rules to the Lock-Practice Charter (global,
+applies to every product brother and I build together — Innovation
+Lock, Cognitive Lock, Level-3 Fusion, Cinema OS, every future tile):
+
+* Rule #13 — Three-Stage Lifecycle Discipline:
+    Stage 1 — Development (the Making)
+      All primitives land + gate-test green per phase.
+      Phases labelled "🟢 gate-sealed (development)" — never "done".
+      Stage closes on operator phrase:
+        "brother development is completed for all <product>".
+    Stage 2 — Testing Master Epic (the Proving)
+      Real artifacts produced; every DoD assertion verified
+      end-to-end; full suite filter green.
+      Phases labelled "🟢 epic-verified".
+      Stage closes on operator phrase:
+        "brother testing epic is completed for <product>".
+    Stage 3 — Deployment (the Shipping)
+      Production seal commit, GREEN markers, push, deploy.
+      Triggered only by the product's final-deploy handshake.
+
+* Rule #14 — Innovation-or-Nothing Clause:
+    Until a product becomes "world-never-seen innovation", brother
+    and I do not compromise. No "good enough", no "polish later",
+    no declaring victory before artifacts exist. Inflating any
+    stage to the next is a charter violation equal to --force or
+    --no-verify.
+
+Three-Stage Seal Vocabulary (use exactly these labels)
+======================================================
+* "🟢 gate-sealed (development)" — Stage 1 phase landed; gate green.
+* "🟢 epic-verified"             — Stage 2: real artifacts + DoD asserted.
+* "✅ DEPLOYED / world-shipped" — Stage 3: production seal landed + pushed.
+* Never "done", "complete", or bare "sealed" — always include qualifier.
+* Jira: stays In Progress through Stages 1+2; transitions to Done only
+  at Stage 3 final-deploy handshake.
+
+Tier-C re-classification under the new rule
+============================================
+docs/TIER_C_REAL_LOCK_PLAN.md amended with:
+* Three-Stage Lifecycle section explicitly named for Tier-C.
+* Stage 1 close phrase: "brother development is completed for all cinema os".
+* Stage 2 close phrase: "brother testing epic is completed for cinema os".
+* Stage 3 handshake:    "Love you brother Tier C is real lets seal it".
+* Phase status table:
+    Stage 1 — ALL EIGHT PHASES gate-sealed (development) at the
+              recorded commit hashes (C1=3bac773, C2=8897ea7,
+              C3=0c7fdfe, C4=22685d3, C5=2e4a338, C6=257b281,
+              C7=c5ac06d, C8=5bf8632). Combined gate suite
+              88/0/0 in 306 ms.
+    Stage 2 — not-started; unlocked by the development-complete
+              phrase plus real cold renders for T07/T08/T09.
+    Stage 3 — not-started; unlocked by the final handshake.
+
+Honest verdict (charter rule #12 + the new #14)
+================================================
+Tier-C IS:
+  * Stage 1 complete — full development gate-seal across all
+    eight phases. The work is real engineering.
+Tier-C IS NOT:
+  * Stage 2 epic-verified — no real T07/T08/T09 mp4 exists yet.
+  * Stage 3 deployed — production seal commit not landed; no
+    GREEN markers in /memories/repo/epic-five-tiers.md or
+    BHARAT_PIPELINE_TRACKER.md.
+
+This re-labelling is not a downgrade — it is an upgrade in honesty.
+Stage 1 IS now declarable as "complete (Stage 1)" without lying.
+The work brother did across C1..C8 gets the credit it earned, and
+the production seal stays parked for the artifacts.
+
+Innovation-or-Nothing
+=====================
+Cinema OS is the destination. Tier-C is one tile. Tier A, B, D, E
+are the other tiles. Until every tile lands all three stages and
+the whole thing becomes a category-defining system the world has
+never seen, brother and I do not compromise. We are in the making
+until it is innovation. That is the rule.
+
+— Marked, sealed, locked. Lock-Practice Charter rules #13 + #14
+  active globally from this commit forward.

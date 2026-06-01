@@ -1,0 +1,48 @@
+E1.T3 — Tier-A frame producer adapter (fixture) (KAN-228, parent KAN-182)
+
+Producer abstraction + deterministic fixture implementation for CI.
+Live gpt-image-1.5 HTTP adapter is operator-boundary work — interface
+contract delivered here, live impl deferred behind
+RUN_TIER_A_REAL_LIVE=1 to a separate ticket.
+
+Files
+- src/SharedLibrary/Intelligence/Tiers/A/V1/Frame/TierAFrameProduction.cs
+  Sealed record (SignedReceipt, FrameBytes).
+- src/SharedLibrary/Intelligence/Tiers/A/V1/Frame/ITierAFrameProducer.cs
+  Interface: Produce(signedRequest, d, e, n) → TierAFrameProduction.
+- src/SharedLibrary/Intelligence/Tiers/A/V1/Frame/FixtureTierAFrameProducer.cs
+  Sealed class. Ns `cinema.tier.a.real.frame.producer`. Refuses
+  unsigned request with reason
+  `cinema.tier.a.real.frame.producer|request-unsigned`. Fixture bytes
+  composed deterministically from the request hash: for i in [0..64),
+  Blake2b-256("fixture-frame:"+requestHash+":"+i), concatenated →
+  exactly 2048 bytes. Mime "image/png" is honest-tagged (no real PNG
+  header — fixture only).
+
+Tests (Trait Real-T3): 7/7 passed (157 ms)
+1. Refuses unsigned request (Ns-stamped).
+2. Produces verifiable signed receipt.
+3. Deterministic for same request (bytes + receiptHash + bytesHash).
+4. Different requests (different seeds) → different bytes + receipt.
+5. Receipt binds request hash and bytes hash to actual bytes.
+6. Fixture bytes are exactly 2048 bytes (stable size).
+7. Producer ↔ cache interop (Produce → Store → TryLookup).
+
+Honest scope: fixture producer only. Live HTTP impl against
+gpt-image-1.5 (rate-limited, owned credentials) is operator-boundary
+work and is explicitly deferred to a separate live ticket.
+
+Charter rules honoured
+- §3 no shortcut flags.
+- §5 Ns reason-trace on refusal.
+- §6 sealed records primary-ctor only.
+- §7 stateless sealed class.
+- §9 every receipt signed end-to-end.
+- §12 honest scope: fixture only.
+
+DoD
+- ≥5 tests (delivered 7) ✔.
+- No new failures.
+- Charter triple D=2753, E=17, N=3233 throughout.
+
+[KAN-175] [KAN-182] [KAN-228]

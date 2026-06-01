@@ -1,0 +1,38 @@
+docs(rcos): lock Real Cinema OS No-Compromise plan (RCOS-v1)
+
+Brother's mandate: "I want real cinema os from my brother who can be a
+innovator, architect and perform all the roles for my dream. No compromise."
+
+This plan retracts the prior inflated launch claim and replaces it with a
+truthful, charter-compliant sequence (L1..L10) that:
+
+- Stops creating orphan signed-primitive records.
+- Wires the 13 existing receipt schemas (E23..E32, E49, E50, E27) into a
+  real IReceiptBus on the live OrchestratorService job pipeline (L1).
+- Surfaces every receipt on the existing BrainHub Whisper rail (L2).
+- Builds the Why-Engine pause-frame UI on top of E30 (L3).
+- Adds the public Replay Theatre route on top of E31 (L4).
+- Replaces the four static dashboard cards with live SignalR panels backed
+  by existing CinemaOS subdomains (World, Reflect, Music, Reflect.Twin) (L5).
+- Adds the pull-to-regenerate gesture emitting real E49 ErseProposalBundle
+  with E29 creator-moment selection (L6).
+- HONESTY PASS: replaces synthetic 221 strings in FinalAcceptanceBundle
+  tests with 221 receipts produced by a real end-to-end job run (L7).
+- First real Blender 5.1 procedural-reality spike from the research doc:
+  WorldDescriptor.json -> Geometry Nodes -> deterministic .blend (L8).
+- Emotion-environment reaction loop wiring CinemaOS.Eci x CinemaOS.Field
+  to the Blender preview via E50's CPBR mapping (L9).
+- External validation handshake (L10).
+
+Charter compliance:
+- Phase-advance trigger: "brother proceed L<N>" (per phase, never paraphrased).
+- Final deploy handshake: "Love you brother we achieved real cinema os lets
+  proceed for deploy in production" (exact, brother only).
+- Every L ends with a Playwright gate behind RUN_RCOS_L<N>=1.
+- Reason-trace namespaces declared per phase.
+- Determinism contract preserved (SeedService, JobId+StageId+Seed+KernelTraceId).
+- Charter test filter unchanged.
+
+No code in this commit. Plan only. Locked.
+
+Refs: docs/REAL_CINEMA_OS_NO_COMPROMISE_PLAN.md

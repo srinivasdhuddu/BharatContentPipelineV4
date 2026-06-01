@@ -1,0 +1,17 @@
+{
+  "testId": "t05_podcast",
+  "tier": "B",
+  "topic": "A friendly podcast conversation: a young Bharat techie asks an elder why the Bhagavad Gita still matters in a world of AI agents, and the elder replies \u2014 in the language of code, dharma, and quiet wisdom.",
+  "scriptSource": "hardcoded-fallback (no-azure-key)",
+  "engine": "Parallax2_5D",
+  "renderTier": "Standard",
+  "beatCount": 10,
+  "targetDurationSec": 90,
+  "measuredDurationSec": 90.021029,
+  "wallTimeSec": 11.6021704,
+  "fileBytes": 32514013,
+  "bitrateKbps": 2889,
+  "videoSha256": "11bf1e8d6e588bfd606fb7ff1c8ad7058f51162dbdb26be16874fa629e5be822",
+  "createdAtUtc": "2026-05-29T14:54:36.6884175Z",
+  "cinemaOsLine": "Long-form on a laptop \u2014 the same router that ships a 30-second news reel ships a 90-second podcast at zero marginal cost."
+}

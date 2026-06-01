@@ -1,0 +1,38 @@
+﻿[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/OrchestratorService/Services/Core/IPipelineOrchestratorCore.cs|line=61",
+[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/OrchestratorService/Services/Core/PipelineOrchestratorCore.cs|line=97",
+[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Intelligence/Cost/StaticPricingTable.cs|line=19",
+[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Models/Database/CostTrackingEntity.cs|line=22",
+[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Models/Database/LanguageJobOutputEntity.cs|line=54",
+[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Models/Database/StageExecutionEntity.cs|line=54",
+[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Models/Nativity/Nativity.cs|line=4",
+[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Models/World/WorldState.cs|line=200",
+[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Persistence/SqlServerContract/SqlServerConnectionStringBuilder.cs|line=6",
+[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/ElevenLabsVoiceService.cs|line=113",
+[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/ElevenLabsVoiceService.cs|line=58",
+[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/ElevenLabsVoiceService.cs|line=61",
+[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/ElevenLabsVoiceService.cs|line=93",
+[xUnit.net 00:00:06.46]               Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/IVoiceService.cs|line=9",
+cinema.stack.law6.violation|category=cloud-tts-primary|file=src/OrchestratorService/Services/Core/IPipelineOrchestratorCore.cs|line=61
+cinema.stack.law6.violation|category=cloud-tts-primary|file=src/OrchestratorService/Services/Core/PipelineOrchestratorCore.cs|line=97
+cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Intelligence/Cost/StaticPricingTable.cs|line=19
+cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Models/Database/CostTrackingEntity.cs|line=22
+cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Models/Database/LanguageJobOutputEntity.cs|line=54, but found StackDiscipline.HardExclusions.HardExclusionGate+Violation
+cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/ElevenLabsVoiceService.cs|line=113
+cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/ElevenLabsVoiceService.cs|line=58
+cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/ElevenLabsVoiceService.cs|line=61
+cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/ElevenLabsVoiceService.cs|line=93
+cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/IVoiceService.cs|line=9
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/OrchestratorService/Services/Core/IPipelineOrchestratorCore.cs|line=61",
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/OrchestratorService/Services/Core/PipelineOrchestratorCore.cs|line=97",
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Intelligence/Cost/StaticPricingTable.cs|line=19",
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Models/Database/CostTrackingEntity.cs|line=22",
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Models/Database/LanguageJobOutputEntity.cs|line=54",
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Models/Database/StageExecutionEntity.cs|line=54",
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Models/Nativity/Nativity.cs|line=4",
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Models/World/WorldState.cs|line=200",
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/SharedLibrary/Persistence/SqlServerContract/SqlServerConnectionStringBuilder.cs|line=6",
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/ElevenLabsVoiceService.cs|line=113",
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/ElevenLabsVoiceService.cs|line=58",
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/ElevenLabsVoiceService.cs|line=61",
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/ElevenLabsVoiceService.cs|line=93",
+Reason = "cinema.stack.law6.violation|category=cloud-tts-primary|file=src/VoiceService/Services/IVoiceService.cs|line=9",

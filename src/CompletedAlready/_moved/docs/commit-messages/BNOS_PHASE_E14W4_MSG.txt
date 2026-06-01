@@ -1,0 +1,21 @@
+E14.W4 — Tick advance [KAN-265][KAN-194]
+
+Surface (`src/SharedLibrary/Intelligence/WorldSim/V1/Tick/`):
+
+* `WorldTickReceipt(Schema, RunId, FromTick, ToTick,
+  FromStateHashBlake2b, ToStateHashBlake2b,
+  EventsMerkleHashBlake2b, EventCount,
+  ReceiptHashBlake2b, SignatureHex)` schema
+  `cinema.world.sim.tick.v1`.
+* `WorldSimulator.Tick(snapshot, events, d, e, n) →
+  (nextSignedSnapshot, signedTickReceipt)` Ns
+  `cinema.world.sim.tick`. Per entity AgeMicro += 1_000_000;
+  for events targeting it, MoodMicro += sum(MoodDeltaMicro) and
+  memory appends payload-hash fragments. Weather rotates
+  deterministically from snapshot+events merkle (4-cycle).
+
+Refusals (6): snapshot-unsigned, events-default, event-unsigned,
+event-run-id-mismatch, event-tick-mismatch, event-target-missing.
+
+Tests `Phase=Real-World-W4` — 12/12 in 79 ms with charter triple.
+Charter §3 §5 §6 §7 §9 §12 honoured.

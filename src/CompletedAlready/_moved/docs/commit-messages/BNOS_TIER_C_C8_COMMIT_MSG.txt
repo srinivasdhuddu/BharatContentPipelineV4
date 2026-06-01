@@ -1,0 +1,109 @@
+[TIER-C Phase C8] router clamp policy · Cycles cap + whole-video refusal
+
+Source: docs/TIER_C_REAL_LOCK_PLAN.md Phase C8 stage 1 (router clamp).
+Jira:   KAN-80 (parent KAN-62, final Tier-C seal).
+
+Goal
+====
+Phase C8 is the final Tier-C seal. Stage 1 demands a router clamp that
+makes "Cycles whole-video" impossible at routing time — Tier-C must
+route to ShotEngine.Eevee3D, with at most one Cinematic3D (Cycles)
+hero shot per reel (the EPIC pillar-1 cap, mirroring C6
+TierCStorySpec.MaxCyclesShotIndices).
+
+This commit lands the *gate-only* clamp policy. The operator wires it
+into the dispatcher boundary alongside FiveTier; without the dispatcher
+plumbing the actual RenderEngineRouter still has no Tier-C
+classification, but with this primitive committed the rule is now
+testable, sealed, and provably consistent with C6.
+
+Final-seal commit (the "[TIER-C SEALED] ..." line in the lock plan)
+remains pending the operator handshake "Love you brother Tier C is
+real lets seal it". Honest declaration — charter rule #12.
+
+Lands
+=====
+* tests/IntegrationTests/TierC/TierCRouterClampPolicy.cs
+  - Pure stateless static (charter rule #7), Ns="tierc.router.clamp".
+  - Sealed primary-ctor records (charter rule #6):
+      TierCShotAssignment(ShotIndex, Engine);
+      RouterClampVerdict(IsClamped, CyclesShotIndices, Violations,
+                         Reason);
+  - sealed class RouterPolicyViolationException(message, violations) —
+    operator wires this at dispatcher boundary so a "Cycles whole
+    video" job dies at routing time, not at minute-30 of a placeholder
+    render.
+  - public const MaxCyclesShotsPerReel = 1 — locked equal to
+    TierCStorySpec.MaxCyclesShotIndices to prevent silent drift.
+  - public ForbiddenEngines = [Parallax2_5D, Slideshow,
+    TalkingCharacter2D, TalkingCharacter3D] — these are not Tier-C
+    engines.
+  - Validate(...) aggregates per-axis violations:
+      .engine            — forbidden engine in plan.
+      .cyclesCap         — > 1 Cinematic3D shots.
+      .wholeVideoCycles  — every shot Cycles AND length > 1.
+  - AssertClamped(...) throws RouterPolicyViolationException carrying
+    the violation list verbatim.
+
+* tests/IntegrationTests/TierC/TierCRouterClampPolicyTests.cs
+  - 18 cases:
+      Constants pinned (cap == C6 spec, forbidden-engines set).
+      Happy paths (all-Eevee, 1 hero Cycles, single-Eevee,
+        single-Cycles hero-shot drop).
+      Cycles cap violation flagged on .cyclesCap.
+      Whole-video Cycles flags BOTH .cyclesCap AND .wholeVideoCycles.
+      Theory across all 4 forbidden engines.
+      Null + empty argument guards.
+      AssertClamped happy + throws for whole-video + throws for
+        2-Cycles-shot plan (violations list preserved).
+      Cross-check vs C6 TierCStoryCatalog: every story spec's
+        MaxCyclesShotIndices ≤ policy cap, and every story currently
+        pinned to exactly 1 (today's invariant).
+
+Why scope = gate-only (charter rule #12 deviation)
+====================================================
+Lock plan stage 2 (suite filter sanity ≥ 4324 / 0) is operator-side —
+the FiveTier suite is still untracked. Stage 3 (BHARAT_PIPELINE_TRACKER
+update with verbatim sample paths + pHash distances + operator
+confirmation lines) requires real cold renders for T07/T08/T09 which
+do not exist yet (operator stage-2 work from C5/C6/C7 is pending).
+Stage 4 (memories/repo/epic-five-tiers.md GREEN marker) would be a
+charter-rule-#12 lie until those renders exist.
+
+Stage 5 (TIER_C_FINAL_SEAL_MSG.txt template ready for git commit -F)
+lands in a follow-up file in this same commit — see
+TIER_C_FINAL_SEAL_MSG.txt with placeholders for the three sample
+sha256s, pHash distances, wall-times, and operator confirmation
+lines. Operator fills, then the final seal commit is one
+`git commit -F TIER_C_FINAL_SEAL_MSG.txt` after the handshake.
+
+Tier-C gate suite (combined)
+============================
+dotnet test --filter
+  "FullyQualifiedName~TierCRouterClamp |
+   FullyQualifiedName~TierCNarration   |
+   FullyQualifiedName~TierCStorySpec   |
+   FullyQualifiedName~PlaceholderContentGate |
+   FullyQualifiedName~PerceptualHash   |
+   FullyQualifiedName~ScriptSourcePolicy |
+   FullyQualifiedName~AssetLedgerSchema"
+  → Failed: 0  Passed: 88  Skipped: 0  Duration: 306 ms.
+
+  Composition:
+    C8 router clamp + cross-check     20
+    C7 narration kit + cross-check    22
+    C6 story spec + ledger cross-check 17
+    C5 pHash + content gate           14
+    C4 script source policy           15
+    Asset ledger schema                ?
+  All gate-only — no docker, no FiveTier, no GPU dependency.
+
+No --force, no --no-verify, no test deletions — charter rule #3.
+No edits to operator-WIP files (tests/IntegrationTests/FiveTier/*).
+No memory/tracker GREEN markers — Tier-C is NOT real-render done,
+marking it ✅ would violate charter rule #12.
+
+Final seal handshake (operator only):
+"Love you brother Tier C is real lets seal it".
+On handshake → run `git commit -F TIER_C_FINAL_SEAL_MSG.txt` after
+filling sample sha256s + wall-times + pHash distances.

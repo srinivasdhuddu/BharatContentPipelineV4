@@ -1,0 +1,51 @@
+E6.A4a — Asset ingest pipeline scaffold (KAN-216, parent KAN-181)
+
+Deterministic, test-friendly half of A4. Given on-disk bytes, the
+pipeline computes sha → builds dedup key → signs an AssetLedgerEntry
+→ writes .ingest.json sidecar → returns AssetImportReceipt. A4b
+(live CC0 downloads) lands later behind RUN_ASSET_INGEST_LIVE=1.
+
+Ns: cinema.assets.real.ingest · Flag: RUN_ASSET_LIBRARY_REAL=1
+
+Files
+- src/SharedLibrary/Intelligence/Assets/V2/Ingest/AssetImportReceipt.cs
+  Sealed record schema v1 (cinema.assets.ingest.receipt.v1).
+  Carries FilePath + SidecarPath + full signed LedgerEntry + Reason.
+- src/SharedLibrary/Intelligence/Assets/V2/Ingest/AssetIngestPipeline.cs
+  Pure-static. Ingest / WriteSidecar / ReadSidecar / Verify /
+  SidecarPath. Refuses to write unsigned receipts; refuses to
+  overwrite sidecars unless flag set. Verify re-hashes bytes on
+  disk and validates ledger signature.
+
+Tests (Trait Real-A4a): 13/13 passed (275 ms)
+- Ingest computes sha + writes sidecar with correct fields.
+- Signed LedgerEntry verifies under charter triple (D=2753, E=17, N=3233).
+- Round-trip Write → Read → Verify true.
+- Same bytes + same metadata → identical signed entry (deterministic).
+- Tamper bytes on disk → Verify false.
+- Tamper sidecar JSON (LicenseTag) → Verify false.
+- Missing sidecar → Verify false.
+- WriteSidecar refuses unsigned (InvalidOperationException).
+- WriteSidecar refuses overwrite (IOException) without flag.
+- WriteSidecar allows overwrite with flag.
+- Ingest of missing file → FileNotFoundException.
+- Null/whitespace args → ArgumentException.
+- SidecarPath ends with .ingest.json.
+
+Charter rules honoured
+- §5 reason-trace: Ns echoed in every error message + Reason fields.
+- §6 sealed record AssetImportReceipt.
+- §7 pure-static AssetIngestPipeline.
+- §9 signed artefacts: leverages AssetLedgerSigner from A3 — one
+  Blake2b-256 + textbook RSA verifier code path across the product.
+- §12 honest scope: A4a is the deterministic test-friendly half.
+  No network downloads in this commit. A4b (live ingest of Poly Haven /
+  Kenney / OpenGameArt / Mozilla Common Voice Indic) is gated behind
+  RUN_ASSET_INGEST_LIVE=1 and will be PowerShell scripts that invoke
+  this same Ingest() entry point on already-downloaded bytes.
+
+DoD
+- All 7 DoD checks from KAN-216 ✔.
+- Charter filter: no new failures from A4a.
+
+[KAN-175] [KAN-181] [KAN-216]

@@ -1,0 +1,15 @@
+E15.T2 — Reflective score input v1 [KAN-269][KAN-195]
+
+Surface (`src/SharedLibrary/Intelligence/Taste/V1/Input/`):
+
+* `AxisScore(AxisTag, ScoreMicro)` ∈ [0..1_000_000].
+* `TasteScoreInput(Schema, ReceiptId, AxisScores,
+  InputHashBlake2b, SignatureHex)` schema `cinema.taste.input.v1`.
+* `TasteScoreInputSigner` Ns `cinema.taste.input`.
+
+Refusals (6): receipt-id-empty, axis-scores-default,
+axis-scores-empty, axis-tag-empty, score-out-of-range,
+duplicate-axis.
+
+Tests `Phase=Real-Taste-T2` — 12/12 in 58 ms with charter triple.
+Charter §3 §5 §6 §7 §9 §12 honoured.

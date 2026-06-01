@@ -1,0 +1,96 @@
+P1.10 — Real motif audio library: signed manifest + resolver
+
+Ships the asset-binding contract that pairs the 8 owned symbolic
+motifs from CinemaOS.Music.MotifLibrary.Default() (fear.tremor,
+hope.dawn, tension.coil, grief.still, wonder.arc, joy.bound,
+anger.brass, calm.river — pre-existing Bharat Master P0j heritage)
+with real on-disk audio assets via a signed MotifAssetManifestReceipt.
+
+Audit-before-draft (Rule 13): The symbolic MotifDna + MotifLibrary
+pure-static + PillarMusicProbe layer already shipped in P0j. The
+gap was the *real audio* layer: no manifest, no resolver, no
+operator handoff for the 8 owned audio loops. P1.10 fills exactly
+that gap with a signed contract + the operator runbook.
+
+Primitives (src/SharedLibrary):
+- MotifAssets/MotifAssetManifest.cs — sealed records
+  (MotifAssetEntry, MotifAssetManifest) + CanonicalMotifIds pin
+  mirroring MotifLibrary.Default() exactly. Schema tag
+  "cinema.bgm.motif-manifest.v1".
+- MotifAssets/IMotifAssetResolver.cs — TryResolve(motifId) +
+  ListMissing() + IsComplete default surface. Ns
+  "cinema.prelaunch.motif-library".
+- MotifAssets/StubMotifAssetResolver.cs — Development binding,
+  empty by design; surfaces every canonical id as missing so
+  charter lint can assert "real library wired" before deploy.
+- MotifAssets/FileSystemMotifAssetResolver.cs — Production
+  binding; reads manifest.json from disk, ordinal-key dictionary
+  for resolve, ListMissing() against the canonical pin.
+- MotifAssets/MotifAssetExtensions.cs — AddBharatMotifLibrary DI
+  helper; strict-prod ("cinema.prelaunch.motif-library|prod|
+  BHARAT_MOTIF_LIBRARY__MANIFEST_PATH-required") / lenient-dev
+  (stub) per charter pattern, mirrors AddBharatYouTubeMonitoring.
+- Receipts/MotifAssetManifestReceipt.cs — signed receipt +
+  MotifAssetManifestReceiptSigner (canonical JSON → Blake2b-256 →
+  textbook RSA, charter triple D=2753/E=17/N=3233). MotifIds
+  sorted Ordinal in canonical JSON so reordering does not break
+  the signature. Mirrors BackupAttestationReceiptSigner exactly.
+
+Wiring:
+- OrchestratorService/Program.cs — AddBharatMotifLibrary call
+  next to AddBharatYouTubeMonitoring. Honest comment that
+  playback/mixing lives downstream in BgmService/VideoLabService
+  (separate locked plan).
+
+Operator handoff:
+- assets/bgm/motifs/manifest.json — skeleton (entries=[],
+  version 1.0.0). Operator + musician fill this in.
+- assets/bgm/motifs/README.md — canonical motif table mirroring
+  MotifLibrary.Default() DNA (axis, tonality, tempo, dynamics);
+  operator workflow (author → normalise -16 LUFS → blake2b →
+  manifest entry → sign → set env var); schema example; honest
+  deferrals.
+
+Honest Deferrals (truthful-verdicts vow):
+1. Audio authoring deferred — the 8 .ogg files themselves are
+   musician deliverables, operator-bounded.
+2. Loudness/BPM measurement deferred — ffmpeg ebur128 + librosa
+   are the canonical operator-side path.
+3. License clearance deferred — licenseTag is operator-asserted
+   text; legal sign-off is P1.14, not P1.10.
+4. Downstream playback deferred — P1.10 locks the *resolution*
+   surface only; BgmService + VideoLabService own mixing.
+
+Tests (tests/IntegrationTests/MotifLibrary, 27 cases):
+- MotifAssetManifestReceiptTests (11):
+  schema pin, Ns pin, sign+verify round-trip, tampered
+  EntryCount/ManifestHash/OperatorId fail verify, MotifIds
+  reorder still verifies (Ordinal-sort canonical), null receipt
+  → false, empty signature → false, canonical-JSON determinism,
+  Sign(null) throws.
+- MotifAssetResolverTests (16):
+  stub TryResolve null, stub ListMissing all 8, canonical-ids
+  mirror Default() pin, fs TryResolve hit + miss, fs ListMissing
+  partial, fs IsComplete when all 8 wired, LoadManifest missing
+  file → FileNotFound with Ns-tag, LoadManifest empty path
+  throws ArgumentException, LoadManifest parses repo skeleton,
+  DI Dev binds stub, DI Prod without path throws Ns-prefixed,
+  DI Prod missing file throws "manifest-missing", DI Prod valid
+  manifest binds filesystem, repo manifest skeleton lint, repo
+  README lint (must contain every canonical id + schema tag +
+  Ns + config key + "musician deliverable"), README documents
+  Honest Deferrals + "operator-bounded".
+
+Gates:
+- Slice: 27/0/0 in 81 ms (filter ~MotifAssets).
+- Charter: 7923/43/5 (IntegrationTests 7921+43+5 +
+  Harness 2+0+0), filter
+  FullyQualifiedName!~Live&!~E2E&!~LiveService.
+- Vow-8: pre-P1.10 baseline 7896/43/5 → +27 passing,
+  0 new failures. Clean.
+
+Plan refs:
+- docs/runbooks/PHASE_1_PRELAUNCH_PLAN.md sub-item P1.10.
+- /memories/repo/PHASE_1_SUBPLAN.md P1.10.
+
+Trigger to ACK (verbatim required): brother lock p1.10 motif library done

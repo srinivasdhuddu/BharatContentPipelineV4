@@ -1,0 +1,15 @@
+E8.R3 — Regen chain aggregate [KAN-307][KAN-189]
+
+Surface (`src/SharedLibrary/Intelligence/Regen/V1/Chain/`):
+
+* `RegenChain(Schema, Axis, Requests, ChainHashBlake2b, SignatureHex)`
+  schema `cinema.reflect.regen.chain.v1`.
+* `RegenChainSigner` Ns `cinema.reflect.regen.chain`. Assemble
+  enforces same Axis, attempt monotonic 1..N, chain integrity
+  (request[i].PreviousReceiptHash == request[i-1].RequestHash).
+
+Refusals (6): requests-default, requests-empty, axis-mismatch,
+attempt-not-monotonic, chain-broken, request-unsigned.
+
+Tests `Phase=Real-Regen-R3` — 9/9 in 70 ms charter triple. Charter
+§3 §5 §6 §7 §9 §12 honoured.

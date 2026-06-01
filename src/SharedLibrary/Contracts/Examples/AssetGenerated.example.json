@@ -1,0 +1,24 @@
+{
+  "_comment": "DOC.6 — canonical example of an asset-generated event for an iconic image.",
+  "messageId": "1f4d6c3b-9c1a-4d7e-9f3b-2b14e8d7f8b1",
+  "correlationId": "5fa3a311-1c1a-4b21-9bb6-6b3f3bb9a7f1",
+  "causationId": "f0e1d2c3-4b5a-6978-8c9d-0a1b2c3d4e5f",
+  "occurredAtUtc": "2026-04-25T12:01:18Z",
+  "schemaVersion": 1,
+  "messageType": "asset.generated",
+  "headers": {
+    "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-77f067aa0ba902b7-01"
+  },
+  "payload": {
+    "jobId": "5fa3a311-1c1a-4b21-9bb6-6b3f3bb9a7f1",
+    "sceneIdx": 4,
+    "assetType": "iconic-image",
+    "assetId": "ast-2c1a4d7e9f3b",
+    "url": "/media/jobs/5fa3a311.../iconic/4.png",
+    "generator": "AssetFactoryService",
+    "generatorVersion": "1.0.0",
+    "costUsd": 0.024,
+    "promptHash": "sha256:9a1b2c3d4e5f6789a1b2c3d4e5f6789a1b2c3d4e5f6789a1b2c3d4e5f6789",
+    "renderMode": "iconic"
+  }
+}

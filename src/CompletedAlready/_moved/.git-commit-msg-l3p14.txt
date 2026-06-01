@@ -1,0 +1,29 @@
+[LEVEL3 Phase 14.1-14.4 + Playwright 69] Cognitive → Publish Gate
+
+DoD:
+- 14.1 PublishHold record (OutcomeScore, RetentionArea, DropOffCount, ProposeHold, Reason) + sentinel PublishHold.Frozen with NaN scores and reason "VL.fuse.publish.frozen".
+- 14.2 PublishGate.Evaluate pure static. Thresholds checked in priority order so the reason is deterministic when multiple triggers fire: low-outcome (< 0.30) > low-retention (< 0.20) > high-dropoff (>= 3) > allow. Non-finite inputs collapse to PublishHold.Frozen (mirrors CILBus frozen behaviour).
+- 14.3 CilExternalUserFlow.Run records PublishHold on the report after cil-simulate. When either predict or simulate is frozen, PublishHold = Frozen. Hold is RECORDED but NEVER auto-vetoes the saga: the deterministic safety predicate remains the verdict per the Level-3 inviolable contract.
+- 14.4 CilFlowController gains POST /api/cil/flow/publish-gate (pure evaluator returning thresholds for client introspection); /api/cil/flow/run response surfaces a publishHold {outcomeScore, retentionArea, dropOffCount, proposeHold, reason} object on every report.
+
+Scope:
+- src/SharedLibrary/Fusion/PublishGate.cs           (new — record + static evaluator)
+- src/SharedLibrary/Cognitive/CilExternalUserFlow.cs (CilFlowReport + Run additive)
+- src/OrchestratorService/Controllers/CilFlowController.cs (extended)
+- tests/IntegrationTests/Fusion/PublishGateTests.cs (12 facts)
+- tests/ux-audit/level3-fusion/69-publish-gate.spec.ts
+- docs/LEVEL3_FUSION_PLAN.md (Phase 14 ledger row flipped 🟢)
+
+Suite: 4337 → 4349 / 0 / 5 (+12 facts).
+Build: SharedLibrary 0/31, OrchestratorService 0/30.
+Determinism: same (outcomeScore, retentionArea, dropOffCount) ⇒ byte-equal PublishHold; replay across two flow runs yields equal holds.
+Privacy: no new privacy charges (PublishGate consumes already-charged cognitive outputs).
+Reason-trace: every reason string starts with "VL.fuse.publish.{allow,low-outcome,low-retention,high-dropoff,frozen}".
+
+Level-3 ledger:
+  Phase 13 🟢 (e45d48e)
+  Phase 14 🟢 (this commit)
+  Phase 15 ⚪ Provenance × Cognitive Binding
+  Phase 16 ⚪ ApiGateway + Observability
+  Phase 17 ⚪ Hardened Compose + Idempotency
+  Phase 18 ⚪ Level-3 Demo Storyboard

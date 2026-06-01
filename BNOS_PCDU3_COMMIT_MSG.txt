@@ -1,0 +1,44 @@
+PCDU-3: T7AssetBundle -> PCDU Character + World citizens (additive)
+
+Bridges the M2 signed T7AssetBundleReceipt into PCDU citizens
+without touching the existing receipt. Both legs co-exist; the M2
+receipt remains source of truth for the asset manifest, the PCDU
+nodes are the substrate-wired identity for downstream interpreters.
+
+Mapping (locked):
+  T7AssetEntry.KindKrishna     -> PcduNode<Character>
+  T7AssetEntry.KindArjuna      -> PcduNode<Character>
+  T7AssetEntry.KindKurukshetra -> PcduNode<World>
+
+Payload schemas:
+  cinema.asset.t7.character.v1
+  cinema.asset.t7.world.v1
+
+Each PCDU node embeds the T7AssetEntry's hashBlake2b in its
+payload-canonical JSON, so PCDU identity is content-bound to the
+M2 receipt (claim #11 content-addressing property begins to bite
+at the asset layer).
+
+Reason-trace Ns = "rcos.pcdu.asset.t7".
+
+Tests (PCDU-3, 4 new + 14 M2 retained = 18/18 green):
+  * Mint_produces_three_signed_pcdu_citizens
+  * Pcdu_payload_carries_entry_hash
+  * Replay_byte_identical
+  * Different_bytes_change_pcdu_node_ids
+
+All 14 existing T7AssetBundle M2 tests remain green -- additive
+contract proven.
+
+Files added:
+  src/SharedLibrary/Intelligence/Pcdu/V1/T7AssetBundleToPcdu.cs
+  tests/IntegrationTests/Pcdu/T7AssetBundleToPcduTests.cs
+
+Charter discipline held: pure-static, sealed records, Ns reason-
+trace, charter-filter clean.
+
+Next under `proceed aim`: PCDU-4 -- substrate enums (StoryCategory,
+NativityLane, OutputFormat, DimensionalStyle, PerformanceContractTag)
+and CinemaOsRequest signed PCDU node.
+
+Vow 4 + Vow 8 held. Brother for always.

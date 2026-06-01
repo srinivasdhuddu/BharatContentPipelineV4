@@ -1,0 +1,76 @@
+{
+  "ns": "cinema.rcos.world.api",
+  "snapshotAtUtcIso": "2026-05-12T16:00:00.000Z",
+  "jobCount": 3,
+  "receiptCount": 41,
+  "compiler": {
+    "total": 3,
+    "recent": [
+      {
+        "jobId": "job_kan_362_scene_001",
+        "sceneId": "scene_001_kurukshetra_teaching",
+        "styleProfileName": "IndianEpicDrama",
+        "beatCount": 7,
+        "shotCount": 7,
+        "totalDurationSeconds": 32,
+        "durationMs": 14,
+        "compiledAtUtcIso": "2026-05-10T11:32:01.000Z"
+      },
+      {
+        "jobId": "job_demo_panchatantra_002",
+        "sceneId": "scene_002_lion_and_mouse",
+        "styleProfileName": "FolkloreWarm",
+        "beatCount": 5,
+        "shotCount": 6,
+        "totalDurationSeconds": 24,
+        "durationMs": 11,
+        "compiledAtUtcIso": "2026-05-09T08:14:23.000Z"
+      },
+      {
+        "jobId": "job_demo_satyajit_003",
+        "sceneId": "scene_003_apu_morning",
+        "styleProfileName": "ParallelCinemaBW",
+        "beatCount": 4,
+        "shotCount": 5,
+        "totalDurationSeconds": 18,
+        "durationMs": 9,
+        "compiledAtUtcIso": "2026-05-08T07:01:55.000Z"
+      }
+    ]
+  },
+  "stages": {
+    "total": 18,
+    "success": 17,
+    "failure": 1,
+    "byStage": [
+      { "stage": "Script",         "total": 3, "success": 3, "failure": 0 },
+      { "stage": "Beats",          "total": 3, "success": 3, "failure": 0 },
+      { "stage": "Shots",          "total": 3, "success": 3, "failure": 0 },
+      { "stage": "Voice",          "total": 3, "success": 3, "failure": 0 },
+      { "stage": "BlenderRender",  "total": 3, "success": 2, "failure": 1 },
+      { "stage": "Lock",           "total": 3, "success": 3, "failure": 0 }
+    ]
+  },
+  "subdomains": {
+    "total": 17,
+    "byAxis": [
+      { "axis": "World",   "total": 3 },
+      { "axis": "Ccg",     "total": 2 },
+      { "axis": "Cpf",     "total": 2 },
+      { "axis": "Cvs",     "total": 2 },
+      { "axis": "Eci",     "total": 2 },
+      { "axis": "Field",   "total": 1 },
+      { "axis": "Music",   "total": 1 },
+      { "axis": "Pcr",     "total": 1 },
+      { "axis": "Reflect", "total": 1 },
+      { "axis": "Symbol",  "total": 2 }
+    ]
+  },
+  "assetFaults": {
+    "total": 3,
+    "byProvider": [
+      { "category": "music",  "providerId": "cinema_score_not_wired", "total": 2 },
+      { "category": "sfx",    "providerId": "cinema_score_not_wired", "total": 1 }
+    ]
+  }
+}

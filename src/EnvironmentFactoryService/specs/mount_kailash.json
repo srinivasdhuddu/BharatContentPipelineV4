@@ -1,0 +1,24 @@
+{
+  "id": "mount_kailash",
+  "displayName": "Mount Kailash",
+  "description": "Shiva's snowy abode. Crystalline peak, ice ridges, frozen Manasarovar lake below, blue mist.",
+  "scale": "epic",
+  "sky":   { "fallback_rgb": [0.55, 0.7, 0.85], "strength": 1.2 },
+  "sun":   { "loc": [8, -8, 12], "rotation_deg": [40, 0, 45], "energy": 5.0, "color": [1.0, 0.97, 0.95] },
+  "ground":{ "kind": "plane", "size": 200, "color": [0.85, 0.88, 0.92], "roughness": 0.4 },
+  "geometry_hints": [
+    { "name": "Peak",  "kind": "cone",   "count": 1, "loc": [0, 25, 8], "size": [20, 20, 18], "color": [0.92, 0.93, 0.95] },
+    { "name": "Ridge", "kind": "cone",   "count": 4, "loc": [-20, 30, 4], "spacing": [10, 0, 0], "size": [8, 8, 8], "color": [0.85, 0.88, 0.92] },
+    { "name": "Lake",  "kind": "cube",   "count": 1, "loc": [0, 0, -0.05], "size": [30, 12, 0.1], "color": [0.4, 0.6, 0.8] }
+  ],
+  "camera":{ "loc": [0, -12, 2.5], "rotation_deg": [82, 0, 0], "focal_mm": 35 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/snowy_field_2k.exr",
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/winter_evening_2k.exr"
+  ],
+  "mattePrompts": [
+    "Mount Kailash snowy peak at sunrise, crystalline ice, frozen Manasarovar lake below, blue mist, divine ethereal light, painterly Indian classical art",
+    "Shiva meditating on Kailash, third eye glow, snowfall, cosmic stillness",
+    "Kailash under aurora, Himalayan range stretches behind, magical evening sky"
+  ]
+}

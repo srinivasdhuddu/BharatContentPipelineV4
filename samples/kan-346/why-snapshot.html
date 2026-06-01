@@ -1,0 +1,106 @@
+<!doctype html>
+<!--
+  KAN-346 — /why offline snapshot artefact.
+
+  Self-contained, no-server, browser-side verifier. Open this file in any
+  browser; it loads the real KAN-362 signed CompilerPerformanceReceipt,
+  re-canonicalises it in pure JS, recomputes Blake2b-256, then verifies
+  the textbook RSA signature using the charter triple E=17 N=3233.
+
+  This file is the per-commit watchable artefact bar: open it, see the
+  green "verified" verdict, view-source to audit every byte of the
+  verifier. Pure HTML + vanilla JS, no deps.
+
+  Reason-trace: cinema.rcos.ux.why.snapshot
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>KAN-346 /why — browser-side signature verifier</title>
+  <style>
+    :root { --rcos-skin:#e7e5da; --rcos-pulse:#ffd34d; --rcos-bg:#0c0c0e; --ok:#5eff8a; --bad:#ff5e7a; }
+    html,body{margin:0;padding:0;background:var(--rcos-bg);color:var(--rcos-skin);font-family:ui-sans-serif,system-ui,sans-serif;}
+    main{max-width:64rem;margin:0 auto;padding:2.5rem 1.5rem;}
+    h1{font-size:2.25rem;font-weight:600;letter-spacing:-0.02em;margin:0 0 0.5rem;}
+    p.lede{color:rgba(231,229,218,0.7);max-width:42rem;margin:0 0 2rem;}
+    code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+    .verdict{border:1px solid;border-radius:0.5rem;padding:1.25rem;background:#000;}
+    .verdict.ok{border-color:var(--ok);}
+    .verdict.bad{border-color:var(--bad);}
+    .verdict h2{font-size:1.5rem;font-weight:600;margin:0 0 0.75rem;display:flex;align-items:center;gap:0.75rem;}
+    .verdict.ok h2 .label{color:var(--ok);}
+    .verdict.bad h2 .label{color:var(--bad);}
+    dl{display:grid;grid-template-columns:11rem 1fr;gap:0.25rem 0.75rem;font-size:0.875rem;margin:0;}
+    dt{color:rgba(231,229,218,0.5);}
+    dd{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;}
+    .badge{display:inline-block;padding:0.125rem 0.5rem;border-radius:999px;background:rgba(255,211,77,0.15);color:var(--rcos-pulse);font-size:0.7rem;}
+  </style>
+</head>
+<body>
+  <main data-rcos-surface="why" data-rcos-trace="cinema.rcos.ux.why.snapshot">
+    <h1>/why &mdash; prove it yourself <span class="badge">offline snapshot</span></h1>
+    <p class="lede">
+      Loads <code>kan-362-receipt.json</code>, re-canonicalises it in pure JS,
+      recomputes Blake2b-256, then verifies the textbook RSA signature with the
+      charter triple <code>E=17, N=3233</code>. Nothing leaves this tab. The
+      Angular <code>/why</code> surface ships the same algorithm.
+    </p>
+    <div id="verdict" class="verdict"><p class="lede">verifying&hellip;</p></div>
+  </main>
+  <script>
+    // ---- Blake2b-256 (RFC 7693), big-endian-output, byte-equal to C# Blake2bHash.cs ----
+    const MASK64=(1n<<64n)-1n;
+    const IV=[0x6A09E667F3BCC908n,0xBB67AE8584CAA73Bn,0x3C6EF372FE94F82Bn,0xA54FF53A5F1D36F1n,0x510E527FADE682D1n,0x9B05688C2B3E6C1Fn,0x1F83D9ABFB41BD6Bn,0x5BE0CD19137E2179n];
+    const SIGMA=[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],[14,10,4,8,9,15,13,6,1,12,0,2,11,7,5,3],[11,8,12,0,5,2,15,13,10,14,3,6,7,1,9,4],[7,9,3,1,13,12,11,14,2,6,5,10,4,0,15,8],[9,0,5,7,2,4,10,15,14,1,11,12,6,8,3,13],[2,12,6,10,0,11,8,3,4,13,7,5,15,14,1,9],[12,5,1,15,14,13,4,10,0,7,6,3,9,2,8,11],[13,11,7,14,12,1,3,9,5,0,15,4,8,6,2,10],[6,15,14,9,11,3,0,8,12,2,13,7,1,4,10,5],[10,2,8,4,7,6,1,5,15,11,9,14,3,12,13,0],[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],[14,10,4,8,9,15,13,6,1,12,0,2,11,7,5,3]];
+    const rotr64=(x,n)=>(((x>>n)|(x<<(64n-n)))&MASK64);
+    function G(v,a,b,c,d,x,y){v[a]=(v[a]+v[b]+x)&MASK64;v[d]=rotr64(v[d]^v[a],32n);v[c]=(v[c]+v[d])&MASK64;v[b]=rotr64(v[b]^v[c],24n);v[a]=(v[a]+v[b]+y)&MASK64;v[d]=rotr64(v[d]^v[a],16n);v[c]=(v[c]+v[d])&MASK64;v[b]=rotr64(v[b]^v[c],63n);}
+    function compress(h,blk,off,t,fin){const v=new Array(16);for(let i=0;i<8;i++){v[i]=h[i];v[i+8]=IV[i];}v[12]^=t;if(fin)v[14]^=0xFFFFFFFFFFFFFFFFn;const m=new Array(16);for(let i=0;i<16;i++){const o=off+i*8;m[i]=BigInt(blk[o])|(BigInt(blk[o+1])<<8n)|(BigInt(blk[o+2])<<16n)|(BigInt(blk[o+3])<<24n)|(BigInt(blk[o+4])<<32n)|(BigInt(blk[o+5])<<40n)|(BigInt(blk[o+6])<<48n)|(BigInt(blk[o+7])<<56n);}for(let r=0;r<12;r++){const s=SIGMA[r];G(v,0,4,8,12,m[s[0]],m[s[1]]);G(v,1,5,9,13,m[s[2]],m[s[3]]);G(v,2,6,10,14,m[s[4]],m[s[5]]);G(v,3,7,11,15,m[s[6]],m[s[7]]);G(v,0,5,10,15,m[s[8]],m[s[9]]);G(v,1,6,11,12,m[s[10]],m[s[11]]);G(v,2,7,8,13,m[s[12]],m[s[13]]);G(v,3,4,9,14,m[s[14]],m[s[15]]);}for(let i=0;i<8;i++)h[i]^=v[i]^v[i+8];}
+    function blake2b(data,n=32){const h=IV.slice();h[0]^=0x01010000n^BigInt(n);let t=0n,off=0;while(data.length-off>128){t+=128n;compress(h,data,off,t,false);off+=128;}const rem=data.length-off;const fb=new Uint8Array(128);if(rem>0)fb.set(data.subarray(off,off+rem));t+=BigInt(rem);compress(h,fb,0,t,true);const out=new Uint8Array(n);for(let i=0;i<n;i++)out[i]=Number((h[(i/8)|0]>>BigInt(8*(i%8)))&0xFFn);return out;}
+    const hex=b=>{let s="";for(const x of b)s+=x.toString(16).padStart(2,"0").toUpperCase();return s;};
+
+    // ---- Canonical JSON byte-equivalent to System.Text.Json + JavaScriptEncoder.Default ----
+    const EXTRA=new Set([0x3C,0x3E,0x26,0x27,0x2B,0x60]);
+    const escc=c=>"\\u"+c.toString(16).padStart(4,"0").toUpperCase();
+    function writeString(s,out){out.push('"');for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);if(c===0x22){out.push('\\"');continue;}if(c===0x5C){out.push("\\\\");continue;}if(c<0x20){if(c===0x08)out.push("\\b");else if(c===0x09)out.push("\\t");else if(c===0x0A)out.push("\\n");else if(c===0x0C)out.push("\\f");else if(c===0x0D)out.push("\\r");else out.push(escc(c));continue;}if(c>0x7E||EXTRA.has(c)){out.push(escc(c));continue;}out.push(s[i]);}out.push('"');}
+    function writeValue(v,out){if(v===null){out.push("null");return;}const t=typeof v;if(t==="string"){writeString(v,out);return;}if(t==="number"){out.push(Number.isInteger(v)?v.toString(10):v.toString());return;}if(t==="bigint"){out.push(v.toString(10));return;}if(t==="boolean"){out.push(v?"true":"false");return;}if(Array.isArray(v)){out.push("[");for(let i=0;i<v.length;i++){if(i>0)out.push(",");writeValue(v[i],out);}out.push("]");return;}if(t==="object"){out.push("{");let first=true;for(const k of Object.keys(v)){if(!first)out.push(",");first=false;writeString(k,out);out.push(":");writeValue(v[k],out);}out.push("}");return;}throw new TypeError("unsupported-type");}
+    const canonical=v=>{const p=[];writeValue(v,p);return new TextEncoder().encode(p.join(""));};
+
+    // ---- Textbook RSA verify ----
+    const bytesToBI=b=>{let n=0n;for(const x of b)n=(n<<8n)|BigInt(x);return n;};
+    function modPow(b,e,m){if(m===1n)return 0n;let r=1n;b=b%m;while(e>0n){if(e&1n)r=(r*b)%m;e>>=1n;b=(b*b)%m;}return r;}
+    function rebuild(r){return{schema:r.schema,jobId:r.jobId,planId:r.planId,sceneId:r.sceneId,styleProfileName:r.styleProfileName,seed:r.seed,beatCount:r.beatCount,shotCount:r.shotCount,totalDurationSeconds:r.totalDurationSeconds,compiledAtUtcIso:r.compiledAtUtcIso,durationMs:r.durationMs,passes:r.passes.map(p=>({passName:p.passName,order:p.order,inputCount:p.inputCount,outputCount:p.outputCount,outputDigestBlake2bHex:p.outputDigestBlake2bHex,reason:p.reason})),contentHashBlake2b:"",signatureHex:""};}
+
+    function render(receipt){
+      const bytes=canonical(rebuild(receipt));
+      const digest=blake2b(bytes,32);
+      const recomputed=hex(digest);
+      const hashMatch=recomputed.toUpperCase()===(receipt.contentHashBlake2b||"").toUpperCase();
+      const N=3233n,E=17n;
+      const exp=bytesToBI(digest)%N;
+      const sig=BigInt("0x"+(receipt.signatureHex||"0"));
+      const rec=modPow(sig,E,N);
+      const verified=hashMatch&&rec===exp;
+      const v=document.getElementById("verdict");
+      v.className="verdict "+(verified?"ok":"bad");
+      v.innerHTML=
+        '<h2><span class="label">'+(verified?"&check; verified":"&cross; not verified")+'</span>'+
+        '<code style="font-size:.75rem;color:rgba(231,229,218,.4)">cinema.rcos.ux.why.snapshot:'+(verified?"ok":"fail")+'</code></h2>'+
+        '<dl>'+
+        '<dt>schema</dt><dd>'+receipt.schema+'</dd>'+
+        '<dt>jobId</dt><dd>'+receipt.jobId+'</dd>'+
+        '<dt>receipt hash</dt><dd>'+receipt.contentHashBlake2b+'</dd>'+
+        '<dt>recomputed</dt><dd>'+recomputed+'</dd>'+
+        '<dt>expected msg</dt><dd>'+exp.toString()+'</dd>'+
+        '<dt>recovered msg</dt><dd>'+rec.toString()+'</dd>'+
+        '<dt>e, n</dt><dd>17, 3233 (charter fixture)</dd>'+
+        '<dt>canonical len</dt><dd>'+bytes.length+' bytes</dd>'+
+        '</dl>';
+    }
+
+    fetch("./kan-362-receipt.json")
+      .then(r=>r.json())
+      .then(render)
+      .catch(err=>{document.getElementById("verdict").innerHTML='<p style="color:var(--bad)">load failed: '+err+'</p>';});
+  </script>
+</body>
+</html>

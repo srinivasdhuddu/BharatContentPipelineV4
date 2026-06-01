@@ -1,0 +1,19 @@
+E10.M2 — Matrix seed bundle [KAN-318][KAN-193]
+
+Surface (`src/SharedLibrary/Intelligence/Matrix221/V1/Bundle/`):
+
+* `MatrixSeedBundle(Schema, MasterSeedMicro, StoryAxes, TierAxes,
+  BundleHashBlake2b, SignatureHex)` schema `cinema.matrix.221.bundle.v1`.
+* `MatrixSeedBundleSigner` Ns `cinema.matrix.221.bundle`.
+* `MatrixSeedBundleExpander.Expand` Ns
+  `cinema.matrix.221.bundle.expand` produces 17×13=221 signed cells
+  with Blake2b-derived per-cell seeds.
+
+Refusals (10): master-seed-non-positive, story-axes-default,
+story-axes-empty, tier-axes-default, tier-axes-empty,
+story-axis-duplicate, tier-axis-duplicate, story-count-not-17,
+tier-count-not-13, bundle-unsigned (on Expand).
+
+Tests `Phase=Real-Matrix-M2` — 9/9 in 72 ms charter triple.
+Determinism asserted; expand→221 signed cells, all distinct.
+Charter §3 §4 §5 §6 §7 §9 §12 honoured.

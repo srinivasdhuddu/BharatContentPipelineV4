@@ -1,0 +1,51 @@
+E6.A6 — D6.real asset reseal · E6 epic closure (KAN-219, parent KAN-181)
+
+Closes Epic E6 (Real Asset Library). Proves the two signed layers
+compose end-to-end over the real samples/tier-a/t02_devotional.mp4
+fixture, and that tampering EITHER layer breaks the combined chain
+truthfully.
+
+Ns: cinema.assets.real.d6
+
+Files
+- tests/IntegrationTests/AssetLibrary/D6RealAssetResealTests.cs
+  [Trait("Phase","Real-A6")] — 5 scenarios:
+   1. NoSidecar_BackwardCompat_ResolvedPassesThrough — gate is non-
+      invasive when no asset sidecar present.
+   2. ComposedChain_AssetLedger_Plus_SelfCert_BothVerify — ingest
+      mp4, build Resolved trace, gate stamps "ledger-verified",
+      run V/A/N probes over frozen-gradient stats, aggregator
+      emits AggregateRegenAxis(VideoMotionEnergy), assemble + sign
+      Self-Cert receipt, both sidecars verify true.
+   3. TamperMp4_BothLayersFail — flip a byte → asset-ledger gate
+      demotes to Blocked with "ledger-verify-failed", Self-Cert
+      sidecar Verify also false (mp4 sha mismatch).
+   4. TamperAssetSidecar_GateDemote_SelfCertSidecarIndependent —
+      mutate asset sidecar license tag → gate demotes, Self-Cert
+      sidecar in isolation still verifies (different artefact);
+      proves layers are independently signed and detect tamper at
+      their own scope.
+   5. ProceduralFallback_GeneratedEntryStaysGenerated_NoSidecar —
+      librarian-honest fallback: when an asset is procedurally
+      generated (no on-disk file, no sidecar), the gate passes the
+      Generated entry through unchanged.
+
+Tests (Trait Real-A6): 5/5 passed (649 ms).
+
+Charter rules honoured
+- §5 reason-trace: Ns cinema.assets.real.d6 echoed throughout.
+- §7 pure-static: gate + asset pipeline + Self-Cert spine are all
+  pure-static; this phase adds NO new types — only test surface.
+- §9 signed artefacts: asset receipt (Blake2b-256 + textbook RSA)
+  AND Self-Cert receipt (SHA-256 + textbook RSA) over the same mp4.
+- §12 honest scope: frozen-gradient stats are synthesized (live
+  ffmpeg extraction remains behind RUN_SELFCERT_VIDEO_LIVE=1, S6
+  honest scope inherited). Production dispatcher wiring remains
+  operator-boundary work (§A5 deferral).
+
+DoD
+- All 5 DoD scenarios from KAN-219 ✔.
+- Charter triple D=2753, E=17, N=3233 used throughout.
+- No new failures from A6.
+
+[KAN-175] [KAN-181] [KAN-219]

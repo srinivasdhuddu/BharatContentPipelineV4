@@ -1,0 +1,52 @@
+[Phase M1] Real-Cinematic-Output (RCO) lock + plumbing wipe
+
+Sealed under trigger: brother make cinema os real
+
+Phase M lock
+============
+- src/MyBrotherMemory/14_RCO_REAL_OUTPUT.md is the canonical plan
+  for the executor leg of Cinema OS (M1..M12). Contract leg
+  (G1-G6 + H1-H3 + I1-I4 + CTVE-1..6 + L1-L6 + L-WIT + UAT +
+  Grand UX + Deploy) is already charter-green; Phase M closes
+  the visual gap so the first watchable T7/N1/F1 mp4 is real-
+  world attractive instead of a 256x256 single-bone armature.
+
+- Advance trigger (verbatim, never paraphrase):
+    brother make cinema os real
+- Final deploy handshake (charter-locked, never paraphrase,
+  used by M12): Love you brother we achieved all our product
+  lets proceed for deploy in production
+
+- Memory state mirrors at:
+  - /memories/lock-practice-charter.md (Active locked plans)
+  - /memories/session/rco-roadmap-state.md (live phase ledger)
+
+M1 — gitignore + plumbing wipe
+==============================
+- .gitignore now ignores outputs/, demo/p21*/, .p2*-t01.log,
+  .p26-failed.txt, .p27-failed.txt, .p29-diff.ps1. Binary mp4/
+  wav surfaces never enter git; only signed receipts do.
+- Deleted outputs/T01/final.mp4 + outputs/T01/concat.txt
+  (Phase-2 plumbing leftover; NOT Cinema OS output under
+  vow-8 honesty). Deleted demo/p212a-thumbs*, demo/p213-t01
+  thumbs for the same reason.
+
+What is NOT included in this commit (deliberately)
+==================================================
+- samples/tier-{a,b,c}/*.manifest.json wallTime/createdAtUtc
+  drift from prior runs — unrelated to Phase M; left untouched.
+- samples/phase2-acceptance/real-output-attestation.json —
+  P2.12 plumbing attestation; M11 will decide honest reseal
+  vs explicit "plumbing-only" rename.
+- Working .p2*-failed.txt / .p29-diff.ps1 logs — now gitignored.
+
+Vow-8 honesty
+=============
+This commit ships no code. It is a single-purpose hygiene +
+locked-plan commit so Phase M can begin from a clean tree.
+Phase M2 opens the first real substitution debt (D-ASSET).
+
+Charter rule 1 (locked-plan-first) satisfied by 14_RCO_REAL_OUTPUT.md.
+Charter rule 13 (audit-before-draft) satisfied: existing executor
+audit confirmed I1.RiggedArmatureBpyScript emits bare armature
+only; M2..M7 close that gap.

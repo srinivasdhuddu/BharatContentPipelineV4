@@ -1,0 +1,65 @@
+{
+  "schema": "cinema.compiler.performance.v1",
+  "jobId": "job_kan_362_scene_001",
+  "planId": "plan_kan_362",
+  "sceneId": "scene_001_kurukshetra_teaching",
+  "styleProfileName": "IndianEpicDrama",
+  "seed": 20260504,
+  "beatCount": 7,
+  "shotCount": 7,
+  "totalDurationSeconds": 32,
+  "compiledAtUtcIso": "2026-05-04T12:00:00Z",
+  "durationMs": 7,
+  "passes": [
+    {
+      "passName": "narrative-validation",
+      "order": 0,
+      "inputCount": 1,
+      "outputCount": 1,
+      "outputDigestBlake2bHex": "ABC41B3115330FF29373CF1B71380606E630645E584C51C32988CCA228FB7E80",
+      "reason": "cinema.compiler.validation: scene scene_001_kurukshetra_teaching validated"
+    },
+    {
+      "passName": "beats",
+      "order": 1,
+      "inputCount": 1,
+      "outputCount": 7,
+      "outputDigestBlake2bHex": "0C5851689FB5046094FBDAC82F275E38B3DC0A9BB88F0B2F3354DDA751B01070",
+      "reason": "cinema.compiler.beats: 7 beats from scene scene_001_kurukshetra_teaching"
+    },
+    {
+      "passName": "shots",
+      "order": 2,
+      "inputCount": 7,
+      "outputCount": 7,
+      "outputDigestBlake2bHex": "B329E76404FEFD9D32C7137D8996CE9FA46F6B64C880A89A9893E43746BFCEBA",
+      "reason": "cinema.compiler.shots: 7 shots via style IndianEpicDrama"
+    },
+    {
+      "passName": "consistency",
+      "order": 3,
+      "inputCount": 7,
+      "outputCount": 7,
+      "outputDigestBlake2bHex": "E5077A0BD9BC5B6796BA7BBC37D8368D480DF6801D1E63CA3017A04B38EC3078",
+      "reason": "cinema.compiler.consistency: shot\u21C6beat invariants hold"
+    },
+    {
+      "passName": "audio-timing",
+      "order": 4,
+      "inputCount": 7,
+      "outputCount": 7,
+      "outputDigestBlake2bHex": "7A0999C966BBA59B58481B25778AB474166554957FBF89B2C0114950B557EE05",
+      "reason": "cinema.compiler.audio: 7 cues"
+    },
+    {
+      "passName": "lock",
+      "order": 5,
+      "inputCount": 1,
+      "outputCount": 1,
+      "outputDigestBlake2bHex": "2DA1C0DBC5C341D2C231DA9E55C6BDA9316F0F881F62950EFED61047ED9DD1C5",
+      "reason": "cinema.compiler.lock: performance-ir sealed"
+    }
+  ],
+  "contentHashBlake2b": "A8D4418215BAF21C09576EC2E43D08F375ADF71B54281EFACF585731F337648A",
+  "signatureHex": "41E"
+}

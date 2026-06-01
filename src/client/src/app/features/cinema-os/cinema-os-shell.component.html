@@ -1,0 +1,117 @@
+<section class="cinema-os">
+  <header class="cinema-os__role-bar" role="tablist" aria-label="Role workspace">
+    <button *ngFor="let r of roles"
+            type="button"
+            role="tab"
+            class="role-tab"
+            [class.role-tab--active]="state.role() === r"
+            [attr.aria-selected]="state.role() === r"
+            (click)="pickRole(r)">
+      {{ r | titlecase }}
+    </button>
+  </header>
+
+  <p class="cinema-os__blurb">{{ defaults().blurb }}</p>
+
+  <form class="cinema-os__form" (ngSubmit)="runAnalyzeAndPlan()">
+    <label class="field">
+      <span>Topic</span>
+      <input type="text" name="topic"
+             [ngModel]="state.topic()"
+             (ngModelChange)="state.topic.set($event)"
+             placeholder="e.g. Krishna counsels Arjuna at Kurukshetra"
+             required />
+    </label>
+
+    <label class="field field--inline">
+      <span>Duration (minutes)</span>
+      <input type="number" name="duration" min="1" max="30"
+             [ngModel]="state.durationMin()"
+             (ngModelChange)="state.durationMin.set(+$event)" />
+    </label>
+
+    <label class="field field--inline">
+      <span>Render mode</span>
+      <select name="renderMode"
+              [ngModel]="state.renderMode()"
+              (ngModelChange)="pickRenderMode($event)">
+        <option *ngFor="let m of renderModes" [ngValue]="m">{{ m }}</option>
+      </select>
+    </label>
+
+    <fieldset class="field field--tiers" aria-label="Render tier">
+      <legend>Render tier</legend>
+      <label *ngFor="let t of renderTiers"
+             class="tier"
+             [class.tier--active]="state.renderTier() === t"
+             [class.tier--disabled]="t === 'CinemaY' && !state.cinemaYAvailable()"
+             [attr.title]="t === 'CinemaY' && !state.cinemaYAvailable() ? 'Hardware not available — configure RemoteCinemaTier' : null">
+        <input type="radio" name="tier" [value]="t"
+               [checked]="state.renderTier() === t"
+               [disabled]="t === 'CinemaY' && !state.cinemaYAvailable()"
+               (change)="pickRenderTier(t)" />
+        <span>{{ t === 'FastPreview' ? 'Fast Preview' : t === 'CinemaX' ? 'Cinema X' : 'Cinema Y' }}</span>
+      </label>
+    </fieldset>
+
+    <fieldset class="field" aria-label="Per-character voices">
+      <legend>Voices</legend>
+      <div class="voice-row" *ngFor="let v of state.voices()">
+        <span class="voice-row__char">{{ v.characterId }}</span>
+        <select [ngModel]="v.provider"
+                [name]="'voice-' + v.characterId"
+                (ngModelChange)="setVoiceForCharacter(v.characterId, $event)">
+          <option *ngFor="let p of voiceProviders" [ngValue]="p">{{ p }}</option>
+        </select>
+      </div>
+    </fieldset>
+
+    <button type="submit" class="primary" [disabled]="busy()">
+      {{ busy() ? 'Analysing…' : 'Analyse + Plan shots' }}
+    </button>
+  </form>
+
+  <p class="error" *ngIf="error()">{{ error() }}</p>
+
+  <ng-container *ngIf="defaults().showAnalyzer && state.analysis() as a">
+    <analyzer-graphs [analysis]="a"></analyzer-graphs>
+  </ng-container>
+
+  <ng-container *ngIf="defaults().showShotPlan && state.plan() as p">
+    <shot-plan-strip [plan]="p" (overrideEngine)="overrideShotEngine($event.beatId, $event.engine)"></shot-plan-strip>
+  </ng-container>
+
+  <!-- KAN-29 (Story 5) — Cinema OS render-mode dropdown end-to-end wiring.
+       The render mode chosen above is sent as `engineOverride` to the
+       orchestrator. "Auto" / "Hybrid" send no override (director's
+       per-beat choice stands). -->
+  <button *ngIf="state.plan()"
+          type="button"
+          class="primary"
+          [disabled]="busy()"
+          (click)="runRender()">
+    {{ busy() ? 'Rendering…' : 'Render with ' + state.renderMode() }}
+  </button>
+
+  <p class="render-result" *ngIf="renderResult() as r">
+    <span *ngIf="r.success">Render OK · video: {{ r.videoPath ?? '(pending)' }}</span>
+    <span *ngIf="!r.success">Render failed · stage={{ r.failureStage }} detail={{ r.failureDetail }}</span>
+  </p>
+
+  <!-- KAN-25 (Story 6) — Phase Y honest-fallback notice. Surfaced when the
+       PremiumCloud tier is selected but Phase Y hardware is offline. The
+       orchestrator queued the request and the operator sees the runbook
+       text inline; never a silent downgrade. -->
+  <div class="phase-y-notice" *ngIf="phaseYQueued() as q" role="status">
+    <strong>Phase Y queued — hardware not online.</strong>
+    <p>{{ q.operatorAction }}</p>
+    <small>reason: {{ q.reason }} · queued at: {{ q.queuedAtUtc }} · request hash: {{ q.requestHash }}</small>
+  </div>
+
+  <provenance-card
+    [planHash]="state.plan()?.cognitiveBundleHash ?? null"
+    [scriptId]="state.plan()?.scriptId ?? null"
+    [renderMode]="state.renderMode()"
+    [renderTier]="state.renderTier()">
+  </provenance-card>
+</section>

@@ -1,0 +1,17 @@
+{
+  "testId": "t06_history",
+  "tier": "B",
+  "topic": "A 60-second history reel: the 5,000-year arc of Bharat told in 8 beats \u2014 from the streets of Mohenjo-daro through Vedic dawns, Maurya empire, Gupta golden age, Chola seas, Mughal courts, British struggle, to the tricolour rising over Red Fort in 1947.",
+  "scriptSource": "hardcoded-fallback (no-azure-key)",
+  "engine": "Parallax2_5D",
+  "renderTier": "Standard",
+  "beatCount": 8,
+  "targetDurationSec": 60,
+  "measuredDurationSec": 60.021029,
+  "wallTimeSec": 6.2741047,
+  "fileBytes": 24437145,
+  "bitrateKbps": 3257,
+  "videoSha256": "b17eb6dbb01a19ef5ad18d126d9bb154c2186d9beb1dbbd8b02d6869b662289d",
+  "createdAtUtc": "2026-05-12T20:27:40.2693377Z",
+  "cinemaOsLine": "Long-form on a laptop \u2014 the same router that ships a 30-second news reel ships a 90-second podcast at zero marginal cost."
+}

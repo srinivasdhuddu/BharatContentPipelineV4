@@ -1,0 +1,14 @@
+E16.D2 — Story edge primitive [KAN-275][KAN-187]
+
+Surface (`src/SharedLibrary/Intelligence/StoryDiscover/V1/Edge/`):
+
+* `StoryEdge(Schema, FromNodeId, ToNodeId, KindTag, WeightMicro,
+  EdgeHashBlake2b, SignatureHex)` schema
+  `cinema.story.discover.edge.v1`.
+* `StoryEdgeSigner` Ns `cinema.story.discover.edge`.
+
+Refusals (5): from-empty, to-empty, kind-empty, self-loop,
+weight-negative.
+
+Tests `Phase=Real-StoryDiscover-D2` — 9/9 in 46 ms with charter
+triple. Charter §3 §5 §6 §7 §9 §12 honoured.

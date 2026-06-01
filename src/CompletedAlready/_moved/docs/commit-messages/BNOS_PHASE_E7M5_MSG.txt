@@ -1,0 +1,66 @@
+E7.M5 — Music composition receipt v1 (KAN-224, parent KAN-178)
+
+Unified provenance receipt witnessing the full owned-IP music
+render chain. Chains the five Blake2b-256 hashes from every
+upstream signed artefact, plus a fresh Blake2b-256 hash over the
+mixed-audio int16 stream:
+
+  motifHashBlake2b                ← MotifIdentity (M1)
+  arrangementHashBlake2b          ← MotifArrangement (M2)
+  stemRenderReceiptHashBlake2b    ← StemRenderReceipt (M3)
+  mixPolicyHashBlake2b            ← MixPolicy (M4)
+  mixedAudioHashBlake2b           ← Blake2b-256 over Samples16 LE
+
+Receipt + each upstream signature together reconstitute the full
+provenance of the final audio. Schema
+`cinema.music.composition.receipt.v1`. Signed via
+`MusicCompositionReceiptSigner` mirroring every prior signer
+exactly (textbook RSA charter triple D=2753, E=17, N=3233).
+
+Refusals (all Ns-stamped in Assemble()):
+- motif-unsigned, arrangement-unsigned, stem-receipt-unsigned,
+  mix-policy-unsigned, null arg on any of the five parts.
+
+Ns: cinema.music.real.receipt.sign
+
+Files
+- src/SharedLibrary/Intelligence/Music/V1/Receipt/MusicCompositionReceipt.cs
+  Sealed record carrying all five hashes plus sampleRateHz and
+  sampleCount.
+- src/SharedLibrary/Intelligence/Music/V1/Receipt/MusicCompositionReceiptSigner.cs
+  Pure-static. Sign/Verify mirror existing signers; Assemble()
+  populates all five hashes from upstream + audio.
+
+Tests (Trait Real-M5): 18/18 passed (279 ms)
+- Assemble populates all five hashes with 64-hex.
+- Sign / Verify roundtrip.
+- Tamper each of the five hashes → Verify false (motif,
+  arrangement, stemReceipt, mixPolicy, mixedAudio).
+- Mutating mixed-audio bytes before Assemble yields a different
+  audio hash (detection at receipt-build time).
+- Different chains (different seed) → different receipt hashes
+  AND different audio hashes.
+- Unsigned upstream artefact in Assemble → InvalidOperationException
+  with Ns reason for each of the four upstream parts.
+- Null args throw on every part + on Sign / Verify.
+- Full chain integration: motif + arrangement + stem-receipt +
+  mix-policy + composition-receipt all Verify true end-to-end.
+- Reason helper prefixes Ns.
+
+Charter rules honoured
+- §3 no shortcut flags.
+- §5 reason-trace Ns on every refusal + Reason helper.
+- §6 sealed records primary-ctor only.
+- §7 pure-static signer + assembler.
+- §9 signed artefacts via Blake2b-256 + textbook RSA (D=2753,
+  E=17, N=3233).
+- §12 honest scope: receipt witnesses what was rendered. No
+  audio quality probe (would belong to a future "audio Self-Cert"
+  surface). M6 (D6.music composition reseal) follows.
+
+DoD
+- 15+ tests covering receipt + signer (delivered 18) ✔.
+- Charter triple D=2753, E=17, N=3233 throughout.
+- No new failures.
+
+[KAN-175] [KAN-178] [KAN-224]

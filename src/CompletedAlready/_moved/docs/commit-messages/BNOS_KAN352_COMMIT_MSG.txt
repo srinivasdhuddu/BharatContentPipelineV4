@@ -1,0 +1,89 @@
+KAN-352: RCOS-L6 — Pull-to-regenerate gesture (E49 + E29) wired end-to-end
+
+Builds the L6 pull-to-regenerate flow on top of the existing E49 (ERSE
+proposal bundle) and E29 (creator timeline moment) signed primitives.
+Drag the panel on /regen/:jobId downward >= 64 px and the orchestrator
+returns a signed 4-axis bundle; click one axis and a signed creator-
+moment is persisted with PullToRegenerateInvoked = true.
+
+Reason-trace: cinema.rcos.ux.forge.regen
+Charter triple: D=2753, E=17, N=3233 (fixture).
+
+SharedLibrary
+  + Intelligence/Erse/V1/DeterministicErseProposer.cs
+      - Pure stateless static. Ns cinema.erse.propose.
+      - BuildAndSign(jobId, beatIndex, seedHashBlake2b, d, e, n)
+        emits 4 proposals in canonical enum order
+        (Pacing / Framing / Silence / Scoring); each axis pulls a
+        variantTag from a fixed 4-tag pool selected by
+        Blake2b(seedHash || beatIndex || axisName).Digest[0] mod 4,
+        scoreThousandths = (Digest[1] << 8 | Digest[2]) * 1000 / 0xFFFF.
+      - Composes the existing ErseProposalSigner + ErseProposalBundleSigner;
+        NeverGatesDeterminism is force-true; signature triple identical
+        to every other charter signer.
+
+OrchestratorService
+  + Controllers/ErseController.cs
+      - POST /api/erse/propose
+          body { jobId, beatIndex, seedHashBlake2b } ->
+          returns signed ErseProposalBundle + persists envelope
+          schema cinema.erse.bundle.v1 on IReceiptBus.
+      - POST /api/erse/select
+          body { sessionId, creatorId, jobId, momentIndex,
+                 momentAtMicros, dslBarText, sceneGraphHash,
+                 pressureTensorHash, bundleHash, selectedProposalHash } ->
+          assembles + signs CreatorTimelineMoment (PullToRegenerateInvoked=true)
+          and persists envelope schema cinema.ux.creator.moment.v1.
+
+rcos-client (Angular 19, standalone, zoneless, signals)
+  + app/regen/pull-gesture.directive.ts
+      - Pure pointer-events directive. Threshold = 64 px (const).
+      - pullProgress emits { deltaY, fraction }; pullCommitted /
+        pullCancelled on pointerup / pointercancel / lostpointercapture.
+      - Ns cinema.rcos.ux.forge.regen.gesture.
+  + app/regen/regen.surface.ts
+      - /regen/:jobId surface, axis-coloured 4-up ribbon via CSS vars
+        --rcos-axis-{pacing,framing,silence,scoring}.
+      - Click on an axis card POSTs /api/erse/select; the resulting
+        signed moment is rendered with hashes + sig.
+  + app/app.routes.ts
+      - Lazy-loads /regen/:jobId, surface=regen epic=KAN-352.
+
+tools/
+  + RegenSample/RegenSample.csproj
+  + RegenSample/Program.cs
+      - Drives DeterministicErseProposer + CreatorTimelineMomentSigner
+        + CreatorSurfaceTimelineSigner end-to-end with the charter triple.
+      - Writes signed JSON artefacts and a tamper companion. Fails the
+        process if any signature does not verify.
+
+samples/kan-352/
+  + erse-bundle.json             signed E49 bundle, 4 axes verified
+  + erse-bundle-tampered.json    one byte flipped, verify = false (gate proven)
+  + creator-moment.json          signed E29, PullToRegenerateInvoked=true
+  + creator-timeline.json        signed E29 wrapping the moment
+  + regenerate-snapshot.html     offline view-source artefact
+                                 (reason-trace cinema.rcos.ux.regen.snapshot)
+  + README.md                    reproduce + DoD checklist + honest scope
+
+DoD (per docs/REAL_CINEMA_OS_NO_COMPROMISE_PLAN.md, L6):
+  [x] POST /api/erse/propose returns canonical ErseProposalBundle.
+  [x] 4 axes Pacing / Framing / Silence / Scoring, canonical-ordered.
+  [x] All proposals share BeatIndex (=3 in fixture).
+  [x] All proposals NeverGatesDeterminism = true.
+  [x] Bundle + every proposal verify under (E=17, N=3233).
+  [x] POST /api/erse/select returns signed CreatorTimelineMoment with
+      PullToRegenerateInvoked = true; persisted on IReceiptBus.
+  [x] Pull gesture deterministic, threshold = 64 px, pointer-events only.
+  [x] Tampered bundle fails verification (sanity gate).
+
+Honest scope:
+  - Playwright env RUN_RCOS_L6=1 gate is deferred per the build-phase rule.
+  - Browser-side signature verification of E49/E29 receipts is KAN-346's
+    domain; this surface relies on orchestrator-signed bytes.
+
+Tracker: docs/RCOS_JIRA_TRACKER.md row 13 To Do -> Done.
+Totals: 12 -> 13 done, 14 -> 13 to do.
+Next pick (row 14): KAN-353 RCOS-L7 Real produced 221.
+
+Jira KAN-352 To Do -> Done transition deferred (Atlassian token expired).

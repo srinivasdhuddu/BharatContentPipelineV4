@@ -1,0 +1,13 @@
+E18.G3 — Grammar book aggregate [KAN-288][KAN-188]
+
+Surface (`src/SharedLibrary/Intelligence/Cinema/Grammar/V1/Book/`):
+
+* `GrammarBook(Schema, Rules:ImmutableArray<GrammarRule>,
+  BookHashBlake2b, SignatureHex)` schema
+  `cinema.cinema.grammar.book.v1`.
+* Pure-static `GrammarBookSigner` Ns `cinema.cinema.grammar.book`.
+
+Refusals: rules-default, rules-empty, rule-unsigned,
+rule-id-duplicate.
+
+Tests `Phase=Real-Cinema-G3` — 8/8 in 90 ms with charter triple.

@@ -1,0 +1,78 @@
+BNOS P1.12 — GPU host capability manifest (Blender 5.1 + EEVEE-Next)
+
+Phase: Prelaunch P1.12 (Blender 5.1 + EEVEE-Next GPU host)
+Ns:    cinema.prelaunch.gpu-host
+Plan:  /memories/repo/PHASE_1_SUBPLAN.md (audit-before-draft Rule 13 satisfied)
+
+Audit verdict (Rule 13)
+-----------------------
+GPU host substrate already shipped in BL.6 / X4 / KAN-355 line:
+  - src/BlenderWorker/Dockerfile runtime stage pins
+    lscr.io/linuxserver/blender:latest (Blender 5.1.1 build
+    2026-04-14) by digest; EEVEE-Next on Vulkan; xvfb-run headless
+    (NEVER EGL per Tier-C C3); OptiX requires driver >= 535.
+  - docker-compose.yml `blenderworker` service: nvidia GPU
+    reservation (count 1, capabilities=[gpu]),
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility, NVIDIA_VISIBLE_DEVICES
+    =all, RABBITMQ wired, HTTP sidecar on :5027.
+  - docs/runbooks/BL_SMOKE_RUNBOOK.md exists for AMQP/worker live
+    smoke.
+
+Real gap closed by P1.12
+------------------------
+1. Signed capability manifest primitive (`GpuHostCapability`) — 14
+   axes pinned with values lifted directly from Dockerfile.runtime +
+   docker-compose.yml; sorted Ordinal so reorder is a lint failure.
+2. cinema.gpu-host.manifest.v1 receipt + signer (Blake2b-256 +
+   textbook RSA triple D=2753, E=17, N=3233), Ordinal-sorted
+   canonical JSON axis list.
+3. docs/runbooks/GPU_HOST_RUNBOOK.md — operator handoff: host
+   prerequisites (RTX 3070 / driver >=535 / NVIDIA Container Toolkit),
+   bring-up (`docker compose --profile blender up -d blenderworker`),
+   smoke probes (blender --python-expr version pin, EEVEE-Next
+   backend, HTTP sidecar curl), capability matrix table, Honest
+   Deferrals.
+
+Honest deferrals (Vow-12 truthful verdicts)
+-------------------------------------------
+1. Blender 4.5 vs 5.1.1 docs drift. KAN-355 references 4.5 per
+   BLENDER_CAPABILITY_AUDIT_2026 §8.1.1; Dockerfile pins 5.1.1 per
+   Master P0 substrate lock (audit §1) and brother's Phase 1 DoD.
+   KAN-343 (INFRA-1) tracks docs reconciliation. NO runtime gap —
+   5.1.1 is what actually runs.
+2. HIP-RT (AMD) explicitly out of scope. OptiX (NVIDIA) is the
+   locked path.
+3. Cycles only for F13/F14/F18/F20 hero shots — wires in at L9,
+   NOT in P1.12.
+4. NVENC/NVDEC video pipeline out of scope (P1.15 image hygiene).
+5. Live load testing / 13×1×F1 wall-clock targets — Phase 2 work.
+
+Files
+-----
++ src/SharedLibrary/RenderEngines/GpuHostCapability.cs
++ src/SharedLibrary/Receipts/GpuHostManifestReceipt.cs
++ docs/runbooks/GPU_HOST_RUNBOOK.md
++ tests/IntegrationTests/GpuHost/GpuHostCapabilityTests.cs (23 tests)
+
+Gates
+-----
+Slice   : 23 / 0 / 0  (FullyQualifiedName ~ IntegrationTests.GpuHost)
+Charter : 7966 / 45 / 5  (44-unique baseline carried, identical
+                          failure SET to P1.11; zero new TTS / GpuHost
+                          / Voice / Blender failures; Vow-8 clean).
+                          45 includes one timing-format duplicate
+                          (`[< 1 ms]` vs unsuffixed) from the
+                          ImageHygieneTests row — same test class,
+                          same root cause, same baseline.
+
+Charter discipline (Vows 1-13)
+------------------------------
+- Locked plan, no shortcut flags, no `--force`, no `--no-verify`.
+- Reason-trace Ns 'cinema.prelaunch.gpu-host' in every primitive +
+  receipt + lint failure message.
+- Sealed records, primary ctors, pure static helpers.
+- Signed receipt mirrors TtsCoverageReceiptSigner /
+  MotifAssetManifestReceiptSigner canon (Blake2b-256 + RSA triple).
+- Honest deferrals (5 items) documented.
+
+Verbatim DoD trigger pending: "brother lock p1.12 gpu host done"

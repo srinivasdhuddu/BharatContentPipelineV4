@@ -1,0 +1,26 @@
+﻿id           |   dur | uploader                         | title
+------------------------------------------------------------------------------------------------------------------------
+jD7T3bAtvxw  |  899s | Anamika TV - Atha Kodalu         | α░àα░ñα▒ìα░ñα░╛ α░òα▒ïα░íα░│α▒ìα░│ α░Üα░┐α░òα▒åα░¿α▒ì α░ªα▒ïα░╕ Atha vs Kodalu | Telugu stories | Telugu Kathalu | Telug
+qB2v7eGMdL0  |   69s | Divine Bhakti Songs              | Shiva Kalyanam ≡ƒö▒
+9ocv5n54Spk  |  641s | Storytime-Telugu                 | α░ñα▒åα░▓α░┐α░╡α▒êα░¿ α░ñα░╛α░¼α▒çα░│α▒ìα░│α▒ü α░ñα▒åα░▓α▒üα░ùα▒ü α░òα░Ñ || Clever Turtles Telugu Story || 3D animated chandam
+fGpNONggKoA  | 1919s | Neethi Kathalu - TV              | Telugu Stories - α░òα▒èα░éα░íα░▓α▒ìα░▓α▒ï α░¿α░┐α░╡α░╕α░┐α░éα░Üα▒ç α░ùα▒ìα░░α░╛α░«α░é  - Neethi Kathalu Tv Episode - 342 | M
+b1IoOAHVKd4  | 1903s | Koo Koo TV Telugu                | Telugu Stories - α░«α░╛α░»α░╛ 1 α░░α▒éα░¬α░╛α░»α░┐ α░ùα▒ìα░░α░╛α░«α░é | Telugu Kathalu | α░ñα▒åα░▓α▒üα░ùα▒ü α░òα░Ñα░▓α▒ü | Stories i
+NsFZK531wNg  |  665s | Jo-Laali Telugu Stories          | α░«α▒éα░íα▒ü α░Üα▒çα░¬α░▓ α░òα░Ñ [English Subs] | Telugu Moral Story for All Ages | Timeless Panchat
+eCy_BxWtCNc  | FAIL  |                                  | extract returned None
+6ydn-_RTs3g  | FAIL  |                                  | extract returned None
+mIUFgSsY_v0  | FAIL  |                                  | extract returned None
+nx9SwgZa9PQ  | FAIL  |                                  | extract returned None
+4NkNrGwqsiE  | FAIL  |                                  | extract returned None
+QOUZbqTizhU  | 3737s | Spider World ≡ƒîì                   | ╪º┘ä┘ä┘è┘ä╪⌐ ╪º┘ä╪ú┘ê┘ä┘ë ┘ä┘è╪º┘ä┘è ╪º┘ä╪º┘à╪¬╪¡╪º┘å ╪º┘ä╪ú╪«┘è╪▒╪⌐ ╪½╪º┘ä╪½╪⌐ ╪½╪º┘å┘ê┘è ┘ó┘á┘ó┘Ñ ┘à╪╣ ╪ú ┘à╪¡┘à╪» ╪╡┘ä╪º╪¡
+dDuEtCC7A5I  | 1298s | GTA HYPE                         | ╪º┘ä╪▒╪¼┘ä ╪º┘ä╪╣┘å┘â╪¿┘ê╪¬ ╪º┘å┘é╪º╪░ ╪¿╪º╪¬┘à╪º┘å Spider-Man Rescue batman vs iron man vs venom funny 
+wgPWLQ3Wzdc  | FAIL  |                                  | extract returned None
+
+Tags & categories (first 6 per video):
+  jD7T3bAtvxw: cats=['Entertainment']  tags=['telugu stories', 'telugu kathalu', 'telugu comedy', 'stories in telugu', 'anamika tv', 'anamika tv telugu']
+  qB2v7eGMdL0: cats=['Music']  tags=['#chagantikoteswararaospeeches', '#chagantipravachanam', '#chagantipravachanalu', '#chagantikoteswararao', '#shiva kalyenam', '#shiva kalyanam']
+  9ocv5n54Spk: cats=['Entertainment']  tags=['RSK Telugu stories', 'Telugu Stories', 'α░ñα▒åα░▓α░┐α░╡α▒êα░¿ α░ñα░╛α░¼α▒çα░│α▒ìα░│α▒ü α░ñα▒åα░▓α▒üα░ùα▒ü α░òα░Ñ', 'α░ñα▒åα░▓α░┐α░╡α▒êα░¿ α░ñα░╛α░¼α▒çα░│α▒ìα░│α▒ü', 'α░ñα░╛α░¼α▒çα░│α▒ìα░│α▒ü', 'α░ñα░╛α░¼α▒çα░▓α▒ü α░«α░░α░┐α░»α▒ü α░¿α░òα▒ìα░ò α░òα░Ñ']
+  fGpNONggKoA: cats=['Entertainment']  tags=['α░ñα▒åα░▓α░┐α░╡α▒êα░¿ α░¡α░░α▒ìα░ñ', 'α░«α▒üα░éα░ªα▒ü α░Üα▒éα░¬α▒ü', 'α░¼α░╛α░ƒα░╕α░╛α░░α░┐', 'batasari', 'adrustam', 'α░ñα▒Çα░░α▒ìα░¬α▒ü']
+  b1IoOAHVKd4: cats=['Entertainment']  tags=['Stories Telugu', 'New Telugu Stories', 'telugu stories new', 'telugu kathalu new', 'telugu kathalu new all', 'stories in telugu']
+  NsFZK531wNg: cats=['Education']  tags=['Telugu moral stories', 'Panchatantra stories in Telugu', 'family stories in Telugu', 'Telugu bedtime stories', 'educational Telugu stories', 'animated Telugu stories']
+  QOUZbqTizhU: cats=['Music']  tags=[]
+  dDuEtCC7A5I: cats=['Music']  tags=[]

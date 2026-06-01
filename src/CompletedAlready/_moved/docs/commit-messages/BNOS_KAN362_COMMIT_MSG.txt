@@ -1,0 +1,67 @@
+[KAN-362] RCOS-INFRA-4 — Multi-pass cinematic compiler (narrative → beats → shots → consistency → audio → lock)
+
+Multi-pass cinematic compiler is the deterministic pipeline that turns a
+Script-IR scene into a locked Performance IR row in five ordered, pure,
+reason-traced, signed passes.
+
+Passes (Ns cinema.compiler.<axis>):
+  0. narrative-validation  — structural checks on SceneIntel
+  1. beats                 — IBeatFactory: SceneIntel → ordered Beats
+  2. shots                 — IPerformanceCompiler: Beats + Style → Shots
+  3. consistency           — Beat ⇆ Shot FK / duration / order invariants
+  4. audio-timing          — per-shot AudioCue rows
+  5. lock                  — Blake2b fingerprint of all prior outputs
+
+Each pass is pure (no clock, no randomness, no I/O), wraps the existing
+IBeatFactory / IPerformanceCompiler primitives, and emits a per-pass
+Blake2b-256 digest plus a VL.cog.compiler.<axis> reason string. The
+orchestrator returns a MultiPassCompileResult carrying every per-pass
+fingerprint.
+
+New trust surface: cinema.compiler.performance.v1
+  src/SharedLibrary/Receipts/CompilerPerformanceReceipt.cs
+  — Carries PlanId, SceneId, StyleProfileName, Seed, BeatCount, ShotCount,
+    TotalDurationSeconds, CompiledAtUtcIso, DurationMs, per-pass
+    CompilerPassFingerprint list.
+  — Signed with the charter triple (D=2753, E=17, N=3233 for fixtures)
+    mirroring StageOutcomeReceiptSigner exactly. Verify() round-trips.
+
+New files:
+  src/SharedLibrary/Narrative/Compiler/IMultiPassCinematicCompiler.cs
+  src/SharedLibrary/Narrative/Compiler/MultiPassCinematicCompiler.cs
+  src/SharedLibrary/Receipts/CompilerPerformanceReceipt.cs
+  tools/MultiPassCompileSample/MultiPassCompileSample.csproj
+  tools/MultiPassCompileSample/Program.cs
+  samples/kan-362/scene-001.script-ir.json
+  samples/kan-362/scene-001.performance-ir.json
+  samples/kan-362/receipts/scene-001.receipt.json
+  samples/kan-362/README.md
+
+Per-commit artefact bar (locked this session):
+  Every epic now ships a watchable / verifiable artefact, not just code.
+  KAN-362's artefact is the Kurukshetra teaching scene compiled through
+  the full 5-pass pipeline:
+    scene_001_kurukshetra_teaching (RisingConflict, emotion=reverent, 32s)
+      → 7 beats → 7 shots → 7 audio cues → locked
+      → signature verified=True (textbook RSA with the charter triple)
+
+Honest scope (charter rule #12):
+  - Grounded on EXISTING Beat / Shot / SceneIntel / StyleProfile types;
+    no parallel data models invented.
+  - audio-timing pass emits descriptive AudioCue rows only — real voice /
+    score rendering still delegated to ICinemaVoiceProvider (honest-fail
+    not_wired per KAN-347) and the pending Cinema Score surface.
+  - consistency pass checks FK + duration + order; deeper cross-scene
+    continuity (world state, character pose carry, lighting) is reserved
+    for KAN-364 (Universal Entity Model) and KAN-365 (Multiverse).
+  - Test gate skipped under the build-phase rule. The Testing Master
+    Epic (Stage 2 lifecycle) will fold this fixture into a byte-equality
+    Playwright + xUnit gate before deploy (Stage 3).
+  - Jira "In Progress" / "Done" transitions deferred — Atlassian token
+    expired mid-flight; brother to seal in Jira after re-auth.
+
+Build: dotnet build src/SharedLibrary/SharedLibrary.csproj → 0 errors.
+Run:   dotnet run --project tools/MultiPassCompileSample/...  → exit 0.
+
+Tracker: docs/RCOS_JIRA_TRACKER.md row 7 → Done.
+Totals: 7 done / 19 to do. Next pick: row 8 (KAN-350).

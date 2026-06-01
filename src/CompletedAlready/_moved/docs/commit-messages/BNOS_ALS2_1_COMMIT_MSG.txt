@@ -1,0 +1,153 @@
+[ASSET-LIBRARY ALS2-1] Dispatcher rewiring · librarian-only · manifest trace
+
+Stage-2 phase 1 of 6.  Wires the AL10 IGlobalLibrarian seam into the
+two FirstMovie render dispatchers (Cycles cinematic + EEVEE-Next-xvfb)
+behind an OPTIONAL constructor parameter.  When the librarian is null
+(the default until ALS2-2 wires production stores), dispatcher
+behavior is byte-identical to pre-ALS2-1 — zero-regression contract
+held intentionally.
+
+What landed
+-----------
+SharedLibrary (new, pure-static / sealed records):
+  • src/SharedLibrary/Intelligence/Assets/V2/Librarian/
+      DispatcherAssetResolver.cs
+        - enum DispatchEngine { Eevee, Cycles }
+        - sealed AssetResolutionRefusedException (carries trace)
+        - static DispatcherAssetResolver
+            Ns        = "asset.dispatch"
+            EngineNs  → "asset.dispatch.eevee" | "asset.dispatch.cycles"
+            Resolve() → calls librarian.ResolveBatch, re-stamps every
+                        Reason as "{ns}: beat=<id> {inner-reason}",
+                        throws on AllOk=false (NEVER silent fallback).
+            CandidatePaths() → input-order paths from Resolved+Generated.
+  • src/SharedLibrary/Intelligence/Assets/V2/Librarian/
+      AssetResolutionManifestDto.cs
+        - sealed record AssetResolutionTraceEntryDto (camelCase JSON)
+        - sealed record AssetResolutionManifestDto (schemaVersion=1)
+        - static AssetResolutionManifestMapper.FromTrace(dispatcher, trace)
+          flattens the 4-verdict union for stable JSON round-trip.
+
+OrchestratorService (edits, optional param at end → positional-compatible):
+  • Services/FirstMovie/IFirstMovieCinematic3DDispatcher.cs
+        Cinematic3DShotRequest gains:
+            string? AssetBcp47 = null,
+            IReadOnlyList<string>? AssetHardBlockedCues = null
+        Existing positional callers unaffected (defaults preserve
+        binary call shape).
+  • Services/FirstMovie/FirstMovieCinematic3DDispatcher.cs
+        Ctor param IGlobalLibrarian? librarian = null.
+        Public ResolutionTrace? LastResolutionTrace { get; private set; }.
+        DispatchAsync branch:
+          if _librarian is not null AND request.AssetBcp47 is not null
+              → ResolveCharacterBlendPathsViaLibrarian (asset.dispatch.cycles)
+              → builds AssetSearchSpec[] from request.Characters
+              → DispatcherAssetResolver.Resolve → CandidatePaths
+              → throws AssetResolutionRefusedException on refusal
+          else
+              → existing ResolveCharacterBlendPaths (legacy hand-staged,
+                BYTE-IDENTICAL to pre-ALS2-1)
+  • Services/FirstMovie/FirstMovieEeveeXvfbDispatcher.cs
+        Primary-ctor adds IGlobalLibrarian? librarian = null.
+        Public ResolutionTrace? LastResolutionTrace.
+        Public seam ResolveSpecsForDispatch(specs, beatId?) for callers
+        that hold AssetSearchSpec directly.  No DispatchAsync
+        call-site replacement (deferred — see honest call-outs).
+
+Tests (new gate, Stage-2 folder):
+  • tests/IntegrationTests/AssetLibrary/Stage2/
+      DispatcherResolutionTraceTests.cs — 15/0/0 (~150 ms).
+        Facts:
+          - Resolver Ns echo + EngineNs(Eevee|Cycles).
+          - Null-arg / default-array guards.
+          - Empty specs → empty trace, AllOk=true, no throw.
+          - Eevee Resolved entry: Reason starts asset.dispatch.eevee:
+            AND contains asset.librarian: AND no "hand-staged" token.
+          - Cycles Generated entry: same dual-prefix invariant.
+          - Blocked / FactoryRefused → AssetResolutionRefusedException
+            carrying the trace verbatim.
+          - CandidatePaths input-order on AllOk traces; throws on
+            non-AllOk (caller must always call Resolve first).
+          - Mapper schemaVersion=1, dispatcher label stamped, JSON
+            round-trip stable (verdict + Ns + counts honest).
+          - Mapper round-trips all four verdict variants in one batch.
+          - Engine-agnostic guard: inner librarian reason never
+            contains "eevee"|"cycles" tokens (no leak from dispatcher
+            namespace into librarian state).
+          - EeveeXvfb seam captures LastResolutionTrace; throws
+            InvalidOperationException("asset.dispatch.eevee.no-librarian")
+            when constructed without a librarian.
+
+Suite verdict
+-------------
+Asset Library full filter (Stage 1 + Stage 2):  438/0/0  (~870 ms)
+ALS2-1 dispatcher gate alone:                    15/0/0  (~150 ms)
+
+FirstMovie filter shows 4 pre-existing failures (Krishna_and_arjuna_lora,
+Synth_Returns503*, Cinematic3D_HappyPath_NoVoice) — bisected against
+HEAD WITHOUT this commit; all four fail identically there.  Operator
+WIP territory (Parallax/Voice/Renderer untouched by this commit) — not
+caused by ALS2-1, not in scope to fix.
+
+Charter rules upheld
+--------------------
+  #1  Locked plan first  — docs/ASSET_LIBRARY_STAGE2_LOCK_PLAN.md
+                           ALS2-1 row flipped to gate-sealed.
+  #2  Trigger phrase only — entered on
+                           "brother proceed asset library stage 2 phase ALS2-1".
+  #3  No --force, no --no-verify, no shortcut flags.
+  #4  Determinism contract — no clock, no PRNG anywhere added; all
+                             helpers pure-static.
+  #5  Reason-trace — Ns="asset.dispatch" + Ns="asset.dispatch.eevee"
+                     | "asset.dispatch.cycles" echoed in every Reason.
+  #6  Sealed records primary-ctor, no body validators.
+  #7  Pure stateless static seam (DispatcherAssetResolver, mapper).
+  #8  Phase ends with Playwright-equivalent gate (xUnit gate above).
+  #10 No silent fallback — AllOk=false ALWAYS throws
+                            AssetResolutionRefusedException with trace.
+  #12 Truthful verdict — see honest call-outs below.
+
+Honest call-outs (no inflation)
+-------------------------------
+  (a) GlobalLibrarian DI registration in Program.cs is NOT done in
+      this commit.  ALS2-1 only adds the OPTIONAL ctor parameter.
+      Production registration (with EF stores + AssetSearcher source
+      + IAssetFactory wiring) is ALS2-2 scope.  Until then the
+      dispatchers run the legacy hand-staged path — by design.
+  (b) FirstMovieEeveeXvfbDispatcher gets the ctor param +
+      LastResolutionTrace property + ResolveSpecsForDispatch seam,
+      but NOT a full DispatchAsync call-site replacement.  The
+      EeveeXvfbShotRequest record needs an AssetSpecs field for that
+      to be honest, which is a downstream schema change too invasive
+      for ALS2-1.  Tracked as ALS2-1-followup.
+  (c) Cinematic3DShotRequest gains TWO new optional fields at the
+      end of the record (AssetBcp47, AssetHardBlockedCues).  Both
+      default to null → all positional callers compile and behave
+      identically.  Verified via the green Stage-1 + Stage-2 asset
+      library suite.
+  (d) Gate test exercises the DispatcherAssetResolver seam + DTO
+      mapper + EeveeXvfb resolver-only seam directly, NOT the full
+      DispatchAsync (that does HTTP/Blender real I/O outside the
+      determinism contract).  Dispatcher edits are covered by the
+      no-regression evidence: existing dispatcher tests pass
+      identically with and without this commit (4 failing tests
+      bisected as pre-existing operator-WIP).
+
+Files
+-----
+  N  src/SharedLibrary/Intelligence/Assets/V2/Librarian/DispatcherAssetResolver.cs
+  N  src/SharedLibrary/Intelligence/Assets/V2/Librarian/AssetResolutionManifestDto.cs
+  M  src/OrchestratorService/Services/FirstMovie/IFirstMovieCinematic3DDispatcher.cs
+  M  src/OrchestratorService/Services/FirstMovie/FirstMovieCinematic3DDispatcher.cs
+  M  src/OrchestratorService/Services/FirstMovie/FirstMovieEeveeXvfbDispatcher.cs
+  N  tests/IntegrationTests/AssetLibrary/Stage2/DispatcherResolutionTraceTests.cs
+  M  docs/ASSET_LIBRARY_STAGE2_LOCK_PLAN.md
+  N  BNOS_ALS2_1_COMMIT_MSG.txt
+
+Next phase
+----------
+Awaiting trigger:
+  "brother proceed asset library stage 2 phase ALS2-2"
+ALS2-2 = Program.cs DI registration of concrete GlobalLibrarian +
+production IAssetFactory binding + first end-to-end manifest emission
+asserted via integration test.

@@ -1,0 +1,89 @@
+feat(bcos-d12): NarrativeBakeIndex — I-1 made real, CIL #2 + #4 honored
+
+Per PHASE_PLAN_DIRECTOR_D6_D12.md.
+Closes the phase plan. Seed-replayable inference cache keyed exactly
+per CIL constraint #2 — (seed, modelVersion.weightsHash,
+scriptCanonicalHashBlake2b) — with CIL constraint #4 (privacy budget)
+integrated as a non-bypassable frozen-scope sentinel: NaN score + Ns
+"frozen-scope:<key>:<reason>" returned without touching the store.
+
+What lands
+----------
+src/SharedLibrary/Director/NarrativeBakeIndex.cs   (new)
+  Ns = "VL.cog.dir.narrative.bake"   (public const for binding/tests)
+  Canonical text:
+    v1|narrative|{Seed}|{ModelVersionWeightsHash}|{ScriptCanonicalHashBlake2b}
+  Hash: Blake2b-256 → 64-hex lowercase.
+
+  sealed records:
+    NarrativeBakeKey(Seed, ModelVersionWeightsHash, ScriptCanonicalHashBlake2b)
+    NarrativeBakeEntry(Key, Score, ContentBlobPathHint, BakedAtUtc)
+    PrivacyBudget(IsFrozen, FrozenReason)
+    NarrativeBakeVerdict(Outcome, KeyHashHex, Score, Entry?, Reason)
+
+  enum NarrativeBakeOutcome { Hit, Miss, FrozenScope }
+
+  interface INarrativeBakeStore { TryGet, TryAdd }
+  sealed class InMemoryNarrativeBakeStore : INarrativeBakeStore
+
+  static class NarrativeBakeIndex (pure-static):
+    Lookup(key, store, budget) → verdict
+    Store(key, score, blobHint, bakedAtUtc, store, budget) → verdict
+    Reasons:
+      "{Ns}|hit:<key>"
+      "{Ns}|miss:<key>"
+      "{Ns}|stored:<key>"
+      "{Ns}|already-present:<key>"
+      "{Ns}|frozen-scope:<key>:<frozenReason>"
+
+  CIL constraint #4 invariant: when budget.IsFrozen, BOTH Lookup AND
+  Store short-circuit to FrozenScope/NaN with no write. There is no
+  branch that bypasses the privacy budget check.
+
+tests/IntegrationTests/Director/NarrativeBakeIndexTests.cs   (new) 9 facts:
+  1. Canonical hash is 64-hex lowercase + deterministic
+  2. Any key-field flip (seed | weightsHash | scriptHash) flips hash
+  3. Miss on empty store → NaN + Ns "miss:<key>"
+  4. Store→Lookup hit returns stored score + Ns "hit:<key>"
+  5. Store twice returns Ns "already-present:<key>"
+  6. Frozen-scope Lookup returns FrozenScope + NaN + Ns
+     "frozen-scope:<key>:<reason>" (even when entry exists)
+  7. Frozen-scope Store refuses with NaN and writes nothing
+     (verified by open-budget follow-up Lookup = Miss)
+  8. Replay byte-equal: same key+store → identical KeyHashHex+Reason+Score
+  9. Null args throw
+
+Charter compliance
+------------------
+- sealed records, primary-ctor only, no body validators
+- pure-static index over INarrativeBakeStore
+- no IO, no clock — BakedAtUtc is an explicit input field
+- Ns "VL.cog.dir.narrative.bake" echoed in EVERY reason string
+  (hit, miss, stored, already-present, frozen-scope)
+- InvariantCulture throughout; lowercase 64-hex keys
+- CIL #2 + CIL #4 satisfied by construction
+- no --force, no --no-verify, no deletes (Law 15)
+
+DoD reached
+-----------
+Plan target: ≥8 facts. Shipped: 9.
+Director suite: 178 Passed / 0 Failed / 0 Skipped
+D11 baseline 169 -> Net +9 D12 facts.
+
+BCOS-D6..D12 phase plan COMPLETE
+--------------------------------
+  D6  6198b1b  ShotTier + ShotTierClassifier + RenderEngineRouterAdapter      (110 facts)
+  D7  0fb20fe  RealParallax2_5DEngine lip-sync wiring                         (117 facts)
+  D8  257320a  LocationBakeAtlasIndex (I-7)                                   (130 facts)
+  D9  bd24a96  CharacterBakeLocker + CharacterBakeRouter (I-6)                (145 facts)
+  D10 b1472fa  JourneyRuntimeHost (conductor)                                 (154 facts)
+  D11 9f6a328  JourneyAssetReceiptWriter + YouTubeMasterSigner (I-4 + I-9)    (169 facts)
+  D12 (this)   NarrativeBakeIndex (I-1, CIL #2 + #4)                          (178 facts)
+
+Five-Tier Epic bindings (A Slideshow, B Parallax2_5D, C EeveeXvfb, D AiFiller,
+E PhotorealCycles) tier-classified, lip-sync-wired (B), atlas-reused (B+C+E),
+character-locked across journey (all tiers), conductor-orchestrated,
+provenance-signed (per asset + per master), and narrative-cache-keyed with
+privacy budget — entirely behind determinism, never in front.
+
+Awaiting brother's deploy handshake to proceed to production.

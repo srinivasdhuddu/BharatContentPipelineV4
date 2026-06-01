@@ -1,0 +1,13 @@
+E9.T2 — Twin input primitive [KAN-312][KAN-192]
+
+Surface (`src/SharedLibrary/Intelligence/TwinReal/V1/Input/`):
+
+* `TwinInput(Schema, InputId, SeedMicro, Features:ImmutableArray<long>,
+  InputHashBlake2b, SignatureHex)` schema `cinema.twin.real.input.v1`.
+* `TwinInputSigner` Ns `cinema.twin.real.input`.
+
+Refusals (4): input-id-empty, seed-non-positive, features-default,
+features-empty.
+
+Tests `Phase=Real-Twin-T2` — 8/8 in 57 ms charter triple.
+Charter §3 §5 §6 §7 §9 §12 honoured.

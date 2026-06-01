@@ -1,0 +1,92 @@
+P2.1 — Per-story render-duration contract (signed pin)
+
+Phase 2 Cinema First Output — gate 1/12. Reason-trace Ns
+`cinema.phase2.render-budget`. Receipt schema
+`cinema.render-budget.attestation.v1`.
+
+What's pinned
+-------------
+* `src/SharedLibrary/RenderBudget/TierRenderBudgetMatrix.cs`
+  - 9 story rows sorted Ordinal: T01..T03 Tier-A 30s±2s,
+    T04 Tier-B 60s±3s, T05 Tier-B 90s±4s, T06 Tier-B 60s±3s,
+    T07..T09 Tier-C 30s±4s.
+  - 3 canonical tiers (A, B, C).
+  - DeferredStoryIds = [T10, T11, T12, T13] — pinned for lint
+    awareness; their budgets ship at P2.2 with their script
+    templates.
+  - `For(storyId)` throws Ns-prefixed KeyNotFoundException.
+  - `Honours(row, actualSec)` = true iff
+    |actual − target| ≤ tolerance.
+* `src/SharedLibrary/Receipts/TierRenderBudgetAttestationReceipt.cs`
+  - Schema `cinema.render-budget.attestation.v1`, signer Ns
+    `cinema.phase2.render-budget`. Canonical JSON → Blake2b-256
+    → textbook RSA via SharedLibrary.Intelligence.VideoLab
+    .RsaModularSign.Sign. Mirrors ImageHygieneAttestation
+    ReceiptSigner exactly.
+* `docs/runbooks/PROD_RENDER_BUDGET_RUNBOOK.md`
+  - §1 contract matrix, §2 operator workflow, §3 smoke probes,
+    §4 charter wiring, §5 Honest Deferrals (T02 not closed here;
+    T10..T13 deferred; per-beat budget = P2.4; GPU wall-clock =
+    Innovation 5.2; real composer callsite = P2.8; N2..N17 =
+    Phase 5), §6 trigger.
+
+Honest scope (Vow-12) — NOT closed by P2.1
+------------------------------------------
+* T02 baseline failure (Tier A · T02 · Devotional reel renders
+  end-to-end on the laptop — 90s vs 30s±2s expected) is
+  DETERMINISTIC, originating in the voice-track stitcher
+  (5 beats × natural-pace Sarvam TTS ≈ 18s each → 90s mp4).
+  P2.1 pins the CONTRACT only — the trim wiring lands at
+  P2.4 (Telugu voice-track stitcher) and is E2E re-verified at
+  P2.7 (real Blender render dispatch wired). The sub-plan's
+  earlier "baseline-44 → 43" promise for P2.1 was incorrect;
+  corrected in runbook §5.
+* T10..T13 budgets are explicit DeferredStoryIds — closed at
+  P2.2 script-gen.
+* Per-beat budget allocation is owned by P2.4.
+* Existing Innovation 5.2 `RenderBudgetPlanner` (scheduler-level
+  knapsack across queued jobs) is a separate concern, untouched.
+
+Tests
+-----
+* `tests/IntegrationTests/RenderBudget/
+  TierRenderBudgetMatrixTests.cs` — 21 facts + 9 theory rows =
+  30 cases.
+  - 9 matrix (rows/tiers/deferred, per-story theory, sort,
+    For() throws, Honours band incl. the actual T02 90s as
+    BeFalse witness, well-formed).
+  - 9 signed-receipt (schema, signer Ns, sign+verify round-trip,
+    WithinBudget=false truthful artefact still verifies,
+    tampered Actual/Story/WithinBudget all fail,
+    null/empty verify false, Sign(null) throws,
+    canonical JSON deterministic).
+  - 3 repo-handoff lint (FiveTier T0X (target,tolerance)
+    aligned with matrix, runbook exists + every storyId +
+    every deferred, runbook explicitly defers T02 to P2.4/P2.7).
+
+Slice
+-----
+* Slice 30/0/0 (P2.1 only).
+* Charter 8068/43/5 (Vow-11 filter `!~Live&!~E2E&!~LiveService`).
+  Was 8037/44/5 at P1.15 ACK — net +31 (30 new + 1 env-flap on
+  T02 which env-skipped this run because docker stack was not
+  up; this is NOT a P2.1 fix — T02 remains baseline-tolerated
+  until P2.4/P2.7).
+* Vow-8 failure SET unchanged: same 43 unique baseline failures
+  (after correcting earlier "44" which included a build-noise
+  line). Zero new render-budget regressions.
+
+Triggers
+--------
+* P2.1 ACK trigger (verbatim, brother-only):
+  `brother lock p2.1 render budget pinned`
+* Parent Phase 2 trigger (fires only when P2.1..P2.12 all
+  ACK'd): `brother lock phase 2 cinema first done`
+
+Charter discipline
+------------------
+No `--force`. No `--no-verify`. Vow-8 dedup confirmed. Vow-11
+filter applied. Vow-12 honest deferral: T02 NOT closed by P2.1;
+the contract is pinned, the wiring lands later. Commit-message
+file placed directly in docs/commit-messages/ (P1.15 hygiene
+canon).

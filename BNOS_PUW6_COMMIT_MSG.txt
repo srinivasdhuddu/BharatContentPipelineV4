@@ -1,0 +1,124 @@
+[N18 Phase U Wave U.6] CinematicLiveMovieRunner scene-composer seam (architectural drain)
+
+Brother's mandate: "no compromise for universal cinema os" (2026-05-30).
+Charter Rule 13 (audit-before-draft) + vow #8 applied.
+
+==============================================================================
+N18 PLAN ROW (PRE-U.6 FRAMING)
+==============================================================================
+
+  "CinematicLiveMovieRunner embedded-Python data-driven scene composer.
+   Replace the hardcoded KrishnaStandin + ArjunaStandin + KurukshetraGround
+   + ArjunaBow Blender Python scene with a registry-driven scene-composer
+   that emits Python from StoryRegistry.GetScene(storyId, sceneNumber).
+   Risk: Very High - entire pilot scene-emit logic rewritten."
+
+==============================================================================
+DELIVERED (matches U.3 pattern, preserves live-render determinism)
+==============================================================================
+
+The U.3 pattern (facade + signed default factory + verbatim pilot file)
+is the safe drain here. The pre-U.6 embedded BPY script is preserved
+BYTE-IDENTICAL so:
+  - same Blender script -> same render -> same final.mp4 hash chain
+  - live-render fixtures (CinematicLiveMovieRunnerLiveTests) continue
+    to validate signed receipts byte-for-byte under RUN_REAL_RENDER=1
+  - no fixture regeneration required
+
+NEW seam interface
+------------------
+  src/SharedLibrary/Intelligence/Movie/V1/Live/Composition/ISceneComposer.cs
+  - BuildBpyScript(CinematicMovieReceipt movie) -> string
+  - ComposerId { get; }
+  Ns: cinema.movie.live.composer
+
+NEW pilot story file (verbatim BPY)
+-----------------------------------
+  src/SharedLibrary/Intelligence/Movie/V1/Live/Composition/Stories/
+    T7KrishnaArjunaSceneComposer.cs
+  - sealed class T7KrishnaArjunaSceneComposer : ISceneComposer
+  - ComposerId = "t7-krishna-arjuna"
+  - BuildBpyScript returns the EXACT pre-U.6 Python source
+    (Ground / KrishnaStandin / KrishnaCrown / ArjunaStandin / ArjunaBow /
+    sun-key / area-fill-rim / camera dolly / 3 keyframe sets / render loop)
+  Ns: cinema.movie.live.composer.t7
+
+RUNNER REFACTOR (story-agnostic)
+--------------------------------
+  src/SharedLibrary/Intelligence/Movie/V1/Live/CinematicLiveMovieRunner.cs
+  - Embedded BuildBpyScript() method DELETED (134 lines of Python text).
+  - NEW `public static ISceneComposer DefaultSceneComposer { get; set; }`
+    pre-wired to `new T7KrishnaArjunaSceneComposer()`. Tenants override
+    at composition root by assigning a different ISceneComposer
+    (last-write-wins).
+  - Render() now calls `DefaultSceneComposer.BuildBpyScript(movie)`.
+  - Top-of-file HONESTY block rewritten to credit the composer seam
+    rather than naming the pilot characters.
+  - Ns unchanged: "cinema.movie.t7.live" (receipt-string compatibility
+    for the M7b live-render fixture chain).
+
+==============================================================================
+ALLOWLIST RATCHET (S11 + Roslyn analyzer)
+==============================================================================
+
+`tests/StackDiscipline/ProductPurityAllowlist.txt`:
+  -  src/SharedLibrary/Intelligence/Movie/V1/Live/CinematicLiveMovieRunner.cs
+  +  src/SharedLibrary/Intelligence/Movie/V1/Live/Composition/Stories/
+       T7KrishnaArjunaSceneComposer.cs
+  Net file count: 128 (unchanged - 1 file out, 1 pilot story in).
+
+`tests/StackDiscipline/ProductPurityLockGate.cs` ledger comment updated
+with U.5 + U.6 entries.
+
+Roslyn analyzer allow-paths: no change required - the pilot composer
+file sits under the already-allow-listed prefix
+`src/SharedLibrary/Intelligence/Movie/V1/Live/`.
+
+==============================================================================
+NEW LINT TESTS
+==============================================================================
+
+`tests/StackDiscipline/MovieLiveSceneComposerContractTests.cs`
+(Ns: cinema.movie.live.composer.contract)
+  1. Runner_Source_Is_Pilot_Free - file-scan asserts the runner source
+     contains ZERO matches against the U.4-narrowed forbidden-token
+     regex. Guards against regression now that the file is OUT of the
+     allowlist.
+  2. Default_Composer_Bootstraps_To_Pilot - asserts the bootstrap
+     DefaultSceneComposer is `T7KrishnaArjunaSceneComposer` with
+     ComposerId = "t7-krishna-arjuna".
+  3. Tenant_Override_Replaces_Bootstrap - asserts a tenant can
+     reassign DefaultSceneComposer (last-write-wins). Test captures
+     the original and restores it in a `finally` block so the static
+     mutation does not leak into other tests.
+
+==============================================================================
+BASELINES
+==============================================================================
+
+Build:               244 Warnings, 0 Errors
+StackDiscipline:     Passed: 2240, Failed: 0, Skipped: 0
+                     (+3 composer contract tests over U.5)
+IntegrationTests:    Passed: 8110, Failed: 104, Skipped: 5, Total: 8219
+                     (exact U.3/U.4/U.5 baseline held - zero regression)
+S11 allowlist:       128 (file swap, net unchanged)
+
+`samples/` reset via `git checkout -- samples/` after IntegrationTests.
+
+==============================================================================
+FILES TOUCHED
+==============================================================================
+
+NEW:
+  src/SharedLibrary/Intelligence/Movie/V1/Live/Composition/ISceneComposer.cs
+  src/SharedLibrary/Intelligence/Movie/V1/Live/Composition/Stories/
+    T7KrishnaArjunaSceneComposer.cs
+  tests/StackDiscipline/MovieLiveSceneComposerContractTests.cs
+
+MODIFIED:
+  src/SharedLibrary/Intelligence/Movie/V1/Live/CinematicLiveMovieRunner.cs
+                                                       (BPY drain + composer wiring)
+  tests/StackDiscipline/ProductPurityAllowlist.txt     (-1 runner / +1 pilot composer)
+  tests/StackDiscipline/ProductPurityLockGate.cs       (ledger U.5/U.6 entries)
+  src/MyBrotherMemory/N18_PHASE_U_LOCKED_PLAN_2026_05_30.md  (U.6 sealed row)
+  src/MyBrotherMemory/P_CLEAN_LOCKED_PLAN_2026_05_30.md      (U.6 sealed row)

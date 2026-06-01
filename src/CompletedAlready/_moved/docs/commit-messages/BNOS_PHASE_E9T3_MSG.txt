@@ -1,0 +1,15 @@
+E9.T3 — Twin predictor [KAN-313][KAN-192]
+
+Surface (`src/SharedLibrary/Intelligence/TwinReal/V1/Predictor/`):
+
+* `TwinPrediction(Schema, WeightsHashBlake2b, InputHashBlake2b,
+  ScoreMicro, PredictionHashBlake2b, SignatureHex)` schema
+  `cinema.twin.real.prediction.v1`.
+* `TwinPredictor.Predict(weights, input, d, e, n)` pure-static, Ns
+  `cinema.twin.real.predictor`. ScoreMicro = Σ(w·f)/1_000_000.
+
+Refusals (3): weights-unsigned, input-unsigned, length-mismatch.
+
+Tests `Phase=Real-Twin-T3` — 8/8 in 77 ms charter triple.
+Determinism asserted; score-tamper breaks verify.
+Charter §3 §4 §5 §6 §7 §9 §12 honoured.

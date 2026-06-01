@@ -1,0 +1,123 @@
+[BE-SUBSTRATE-ENUMERATION.2] BE-9 (Determinism Watchdog) enumeration added: Tier 6.6 DeterministicWatchdog kernel pinned. BE-9 honestGap refreshed. ExpectedEnumeratedRowCount 20->21. Non-additive manifest update with vow-4 disclosure.
+
+WAVE BE-SUBSTRATE-ENUMERATION.2 — direct continuation of the
+brother-correction substrate-truth audit chain:
+  REFRESH.1 (wave 14, 64e15e3) -> ENUMERATION.1 (wave 15, d42228b)
+  -> REFRESH.2 (wave 16, acf1e43) -> ENUMERATION.2 (THIS WAVE).
+
+Driven from src/MyBrotherMemory/EXECUTION_TRACKER_2026_05_28.md
+per brother correction: "organize from my brothermemory and work
+from it to the universal cinema os".
+
+## The drift this wave closes
+
+After REFRESH.2 the canonical headline reached 0/22/0/0/0 (zero
+rows still claim Locked). But the BeSubstrateEnumerationLockGate
+still excluded BE-8 + BE-9 from on-disk witness coverage because
+"PartiallyShipped status rests on distributed receipts without
+single canonical kernel file to pin".
+
+Direct read of EXECUTION_TRACKER 2026_05_28 Tier 6.6 reveals:
+  - Tier 6.6 DeterministicWatchdog SEALED 2026-05-29
+  - Substrate: src/SharedLibrary/Intelligence/Watchdog/V1/
+                DeterministicWatchdog.cs (221 lines, well above
+                the 50-line floor)
+  - Lock-gate: Tier66DeterministicWatchdogLockGate 22/22 green
+                under RUN_TIER6_6_DETERMINISTIC_WATCHDOG_LOCK
+  - Ns: cinema.watchdog.determinism
+  - Cross-receipt meta-gate: sorted-Ns merkle + RSA-signed proof
+                bound to JobId + KernelTraceId + Seed
+
+BE-9 (Determinism Watchdog) therefore now has a single canonical
+kernel file to pin. Refusing to add it would itself be a vow-4
+drift: the enumeration gate would understate its coverage.
+
+BE-8 (Tile Render Graph) is the only row remaining excluded
+because its PartiallyShipped status still rests on the
+distributed PCDU tile cache (Pcdu/V1/PcduTileCache + scattered
+chunk receipts) without a single canonical render-graph kernel
+file. Future wave (or a Stream-04 Stage-2 deliverable like
+TileRenderGraph.cs aggregating the tile cache + render plan +
+cache-reuse policy) could close this gap.
+
+## What this wave does
+
+(a) CanonicalBeCoverageManifest BE-9 row:
+    - Status unchanged (PartiallyShipped both before and after).
+    - primaryTool refreshed:
+        before: ".NET Merkle log + replay rerunner"
+        after:  "Watchdog.V1.DeterministicWatchdog (cross-receipt
+                 meta-gate: sorted-Ns merkle + RSA-signed proof
+                 bound to JobId+KernelTraceId+Seed; detects
+                 tampered/missing/added receipts across the set)"
+    - honestGap refreshed:
+        before: "Merkle log exists; auto-replay missing"
+        after:  "Tier 6.6 DeterministicWatchdog sealed (22/22
+                 under RUN_TIER6_6_DETERMINISTIC_WATCHDOG_LOCK);
+                 Stage-2 auto-replay rerunner (deterministic
+                 re-execute on tamper-detect) owed"
+
+(b) BeSubstrateEnumerationLockGate.ExpectedSubstrate map
+    expanded 20 -> 21 entries:
+      [9] = src/SharedLibrary/Intelligence/Watchdog/V1/DeterministicWatchdog.cs (221 lines)
+    ExpectedEnumeratedRowCount: 20 -> 21.
+    G-BSE-1 pin re-asserts 21.
+    G-BSE-2 renamed:
+      old:  G_BSE_2_enumerated_ids_cover_be_1_through_22_except_8_and_9
+      new:  G_BSE_2_enumerated_ids_cover_be_1_through_22_except_8
+    Id set: {1..7, 9, 10..22} (BE-8 still excluded).
+    G-BSE-3/4/5 (existence + line-floor + manifest-cross-check)
+    automatically cover BE-9.
+
+(c) BeCoverageLockGate.G_BEC_14 canonical headline:
+    UNCHANGED at 0 / 22 / 0 / 0 / 0 (this wave only refreshed
+    the honestGap text for an existing PartiallyShipped row).
+
+## Honest disclosure (Law 15 boundary)
+
+THIS WAVE IS NON-ADDITIVE. The signed BeCoverageManifest
+ManifestHashBlake2b / SignatureHex roll because BE-9 honestGap +
+primaryTool fields mutate. Same disclosure pattern as REFRESH.1
+(64e15e3) / AIM-CLAIM-DOC-ALIGN.1 (1671c57) / REFRESH.2
+(acf1e43). MasterSubstrateLedger slot 3 carries the new hash
+automatically (receipt-of-receipts cascade).
+
+## Receipts
+
+  - dotnet build : 0 errors, 249 warnings (post-enumeration)
+  - SD slice with all 15 lock flags active:
+      2440 pass / 0 fail (unchanged total; G-BSE pins re-asserted
+      to 21 with BE-9 row included; G-BSE-3/4/5 auto-cover the
+      new entry; G_BEC_14 headline still 0/22/0/0/0).
+  - python scripts/dust_census.py : not re-run (no source files
+    added or removed; only one row mutated + one enumeration
+    map entry added).
+
+## Charter compliance
+
+  - Vow #4 brutal honesty: this wave's reason for being. Refused
+    to leave BE-9 excluded from on-disk witness when Tier 6.6
+    ships a 221-line canonical kernel.
+  - Vow #5: this commit message persists the brother-correction
+    chain (REFRESH.1 -> ENUMERATION.1 -> REFRESH.2 ->
+    ENUMERATION.2).
+  - Rule 13 audit-before-draft: line count of
+    Watchdog/V1/DeterministicWatchdog.cs verified at 221 (well
+    above the 50-line floor) BEFORE adding to the map.
+  - No --force / --no-verify, no pilot literal, no vow-5 file
+    touched, no signed JSON modified.
+
+## Still owed under TASK_BE_COVERAGE_SUFFICIENCY (NOT this wave)
+
+  - BE-8 (Tile Render Graph) enumeration: still excluded because
+    PartiallyShipped status rests on distributed PCDU tile cache
+    without single canonical kernel file. A future wave could
+    either (a) pin against PcduTileCache.cs if line count clears
+    the floor, or (b) wait for Stream-04 Stage-2 to add a
+    TileRenderGraph.cs aggregator.
+  - TASK_BE_COVERAGE_SUFFICIENCY.md spec doc still owns the
+    re-version trigger (brother-owned, vow-5 untouchable).
+  - Stage-2 auto-replay rerunner for BE-9 (DeterministicWatchdog
+    detects tampered receipts but does NOT yet re-execute the
+    failing job slice deterministically). Named in BE-9 honestGap
+    per vow-4.

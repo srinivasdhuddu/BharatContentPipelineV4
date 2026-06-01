@@ -1,0 +1,12 @@
+fastapi==0.115.4
+uvicorn[standard]==0.32.0
+pydantic==2.9.2
+numpy==1.26.4
+# torch + torchaudio installed in the Dockerfile from the cu121 index — leave
+# them out here so a plain `pip install -r requirements.txt` cannot bring in a
+# CUDA-13 wheel via PyPI metadata.
+transformers==4.46.1
+parler-tts @ git+https://github.com/huggingface/parler-tts.git@main
+sentencepiece==0.2.0
+accelerate==1.0.1
+soundfile==0.12.1

@@ -1,0 +1,99 @@
+BNOS P1.13 — Krishna identity rig + 3-char FirstMovie reference-face
+roster (signed manifest + IPAdapter-FaceID operator runbook)
+
+Phase: Prelaunch P1.13 (Krishna identity rig + reference faces)
+Trigger pending: "brother lock p1.13 krishna rig done"
+
+Charter discipline
+- Lock-Practice Charter §1..§12: numbered plan, audit-before-draft
+  Rule 13, sealed records + primary ctors, pure-static primitives,
+  reason-trace Ns, signed receipts, Vow-8 failure SET, no shortcut
+  flags.
+- All randomness through SeedService canon (none needed here —
+  identity rig is deterministic by construction).
+
+Real gap closed by P1.13
+- Pre-existing canon at `src/AssetFactoryService/Services/FirstMovie/
+  FirstMovieReferenceFaces.cs` (KAN-23) owned the prompt descriptor
+  + LoRA filenames + reference-file names for 3 chars
+  (krishna / arjuna / narrator), but lived in AssetFactoryService —
+  inaccessible from the SharedLibrary kernel layer that signers
+  reach. No SharedLibrary-side identity-rig primitive existed; no
+  signed receipt pinning the identity surface; no operator runbook
+  documenting the IPAdapter-FaceID PLUS V2 pipeline. P1.13 fills
+  these three gaps without taking an upward dep into
+  AssetFactoryService, and a lint test asserts byte-equivalence so
+  drift in either direction is caught.
+
+Audit-before-draft (Rule 13) findings
+- `assets/rigs/krishna/` does NOT exist (greenfield .blend gap).
+- `bharat_media/` is empty in the repo working tree.
+- `CharacterIdentityRegistry` (cognitive-side identity drift,
+  4 archetypes × 3 outfits) is intentionally distinct from the
+  FirstMovie reference-face identity surface — same domain, different
+  axis. Not touched by P1.13.
+- IPAdapter-FaceID PLUS V2 + prompt + optional Indian-painterly LoRA
+  is the pinned identity-lock mode; matches `FirstMovieKeyframeService`
+  (KAN-23) runtime wiring.
+
+Shipped
+- src/SharedLibrary/Identity/KrishnaIdentityRig.cs
+  Pure-static, Ns `cinema.prelaunch.krishna-identity`. 15 axes sorted
+  Ordinal (BlendPath, CharacterId, FaceIdMode, IPAdapterModel,
+  IdentityLockMode, LoraFileName, LoraStrength, PromptOpening,
+  PromptSignature, RefFace.arjuna/krishna/narrator,
+  ReferenceFacesRoot, ReferenceFileName, RigRoot). 3-row
+  `ReferenceFaceRoster` sorted Ordinal by CharacterId. Sealed
+  records, primary ctors, ImmutableArray<T>.
+- src/SharedLibrary/Receipts/KrishnaIdentityManifestReceipt.cs
+  Schema tag `cinema.krishna-identity.manifest.v1`. Signer Ns
+  `cinema.prelaunch.krishna-identity`. Axes sorted Ordinal in
+  canonical JSON so reorder still verifies via re-sign. Mirrors
+  GpuHostManifestReceiptSigner exactly (canonical JSON →
+  Blake2b-256 → textbook RSA via SharedLibrary.Intelligence.VideoLab.
+  RsaModularSign). Charter triple D=2753 / E=17 / N=3233 for
+  fixtures.
+- docs/runbooks/KRISHNA_IDENTITY_RUNBOOK.md
+  §1 identity capability matrix (15 axes), §2 host prerequisites,
+  §3 IPAdapter-FaceID pipeline (KAN-23 wiring), §4 smoke probes,
+  §5 charter wiring, §6 Honest Deferrals, §7 phase trigger.
+- tests/IntegrationTests/KrishnaIdentity/KrishnaIdentityRigTests.cs
+  24 cases (11 matrix + 10 receipt + 3 repo-handoff lint).
+  Namespace `IntegrationTests.KrishnaIdentity`.
+  Phase trait `Prelaunch-P1.13-KrishnaIdentity`.
+
+Honest deferrals (Vow-12)
+1. `assets/rigs/krishna/v1/rig.blend` physical file NOT in repo —
+   greenfield, operator-supplied. Path pinned in manifest so tooling
+   knows mount point.
+2. `krishna.png` / `arjuna.png` / `narrator.png` reference faces NOT
+   in repo — operator-supplied, gated by P1.14 legal/consent review.
+   Keyframe service tolerates absence (prompt-only fallback).
+3. `indian_painterly_v1.safetensors` LoRA NOT in repo — fetched
+   lazily into models/loras/ on first use; tolerated by ComfyUI
+   wiring.
+4. `CharacterIdentityRegistry` cognitive-side drift surface
+   intentionally distinct — handled by INNOVATION-LOCK Phase 5.1.
+5. 3D output formats (F1 / F13 / F18 / F20) need the deferred .blend
+   for Cycles render; blocked at L9 layer (post-P1.12).
+
+Gates
+- Slice: dotnet test tests/IntegrationTests --filter
+  "FullyQualifiedName~IntegrationTests.KrishnaIdentity" →
+  24/0/0 (Passed: 24, Failed: 0, Skipped: 0).
+- Charter: dotnet test tests/IntegrationTests --filter
+  "FullyQualifiedName!~Live&!~E2E&!~LiveService" →
+  7989/44/5 (Passed: 7989, Failed: 44, Skipped: 5).
+  P1.12 baseline 7966/45/5 → net +23 pass, -1 failure (the
+  pre-existing DocsLinkSmokeTests entry now passes because the new
+  runbook resolved a previously broken relative link target — net
+  improvement; recorded but not the goal of P1.13).
+- Vow-8 failure SET: 44 unique entries, ALL pre-existing baseline
+  (Adr / AssetIntelligence / AssetLibrary / DeployArtefacts /
+  DocsLink / FirstMovie.LipSync / ImageHygiene-BNOS-msgs /
+  IntelArtefacts / RenderQueue / StageArtefacts / Level3Storyboard /
+  TierC.LedgerCrossCheck / Tracker / BNOS_*_MSG image hygiene).
+  ZERO new krishna / identity / refface failures introduced. Clean.
+
+Phase trigger (verbatim, never paraphrase)
+"brother lock p1.13 krishna rig done"

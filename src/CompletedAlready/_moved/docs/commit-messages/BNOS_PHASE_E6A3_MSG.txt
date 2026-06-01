@@ -1,0 +1,47 @@
+E6.A3 — Signed asset-ledger (KAN-215, parent KAN-181)
+
+Locks CIL #5 at the asset layer. Each AssetLedgerEntry is signed
+with the same Blake2b-256 + textbook RSA primitive proven in the
+Self-Cert spine (S1/S6). One verifier code path across the product.
+
+Ns: cinema.assets.real.ledger · Flag: RUN_ASSET_LIBRARY_REAL=1
+
+Files
+- src/SharedLibrary/Intelligence/Assets/V2/Ledger/AssetLedgerEntry.cs
+  Sealed record. Schema v1 ("cinema.assets.ledger.entry.v1").
+  Fields: DedupKey + Kind + ContentSha256Hex + SourceUri +
+  LicenseTag + SizeBytes + ContentHashBlake2b + SignatureHex + Reason.
+- src/SharedLibrary/Intelligence/Assets/V2/Ledger/AssetLedgerSigner.cs
+  Pure-static. CanonicalJson strips hash+sig (Strict NumberHandling —
+  no NaN scores in this layer). Sign + Verify mirror
+  SelfCertReceiptSigner exactly. Ns = cinema.assets.real.ledger.sign.
+
+Tests (Trait Real-A3): 15/15 passed (156 ms)
+- CanonicalJson strips hash+sig + contains schema tag
+- CanonicalJson byte-equal for identical inputs
+- Sign→Verify roundtrip true
+- Empty hash / empty sig → Verify false
+- Tamper of any of {DedupKey, ContentSha256Hex, LicenseTag,
+  SizeBytes, SourceUri, Kind} → Verify false
+- Null guards on Sign/Verify/CanonicalJson
+- Reason helper prefixes Ns
+
+Charter rules honoured
+- §5 reason-trace: Ns echoed in Reason() helper and every error path.
+- §6 sealed record AssetLedgerEntry.
+- §7 pure-static AssetLedgerSigner.
+- §9 signed artefacts: same primitive as Self-Cert; charter triple
+  D=2753, E=17, N=3233 used in tests.
+- §12 honest scope: this phase produces the signer + record only.
+  Ledger storage (writing entries to _registry/ledger.json on disk)
+  is part of A4 ingest. A5 cutover then wires Verify into the
+  GlobalLibrarian load path.
+
+DoD
+- Sign→Verify roundtrip ✔
+- Tamper-any-field → false ✔ (6 fields covered)
+- Empty hash/sig → false ✔
+- Null guards ✔
+- Charter filter: no new failures from A3.
+
+[KAN-175] [KAN-181] [KAN-215]

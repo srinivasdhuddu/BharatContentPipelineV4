@@ -1,0 +1,105 @@
+[ASSET-LIBRARY AL7] Story-Fitness Learning · usage events · EWMA boost
+
+Intelligence #2 of the asset-library lock plan.  Pure-static, in-memory,
+deterministic — no DB / clock / PRNG touch at this phase.
+
+New surface (src/SharedLibrary/Intelligence/Assets/V2/Fitness/):
+
+  • FitnessContracts.cs
+      - AssetUsageEvent       — sealed record (assetId, storyId,
+                                nativity, mood, observedQuality, utc).
+      - IAssetUsageEventLog   — Write / All  (production = EF over
+                                ai.AssetUsageEvents; tests = list).
+      - FitnessKey            — (assetId, storyId, nativity, mood)
+                                value-equality boost lookup key.
+      - FitnessSnapshot       — frozen ImmutableDictionary<FitnessKey,
+                                FitnessEntry> + alpha + total.
+      - FitnessEntry          — (Fitness ∈ [0,1], SampleCount ≥ 1).
+
+  • StoryFitnessAggregator.cs   (Ns="asset.fitness.event" / "asset.fitness.agg")
+      - StoryFitnessWriter.Record validates (non-empty keys, quality
+        ∈ [0,1]) before append.
+      - StoryFitnessAggregator.Fold folds the event log into a
+        deterministic EWMA snapshot:
+            f_0 = x_0
+            f_n = α · x_n + (1-α) · f_{n-1}
+        Default α = 0.2 (≈3.1-event half-life).  Same event stream
+        always produces byte-equal snapshot.
+
+  • StoryFitnessBoost.cs   (Ns="asset.fitness.boost")
+      - Promote(prior, snapshot, storyId, nativity, mood):
+          · Hit         → score + boost (clamped to 100), stays Hit.
+          · DegradedHit, in-leaf (ascend=0):
+              newScore ≥ HitThreshold (60) → promote to Hit.
+              else                          → DegradedHit, boosted.
+          · DegradedHit, cross-leaf (ascend>0):
+              boosted score, NEVER auto-promotes (no silent fallback
+              across a family-climb).
+          · GenerationRequired / HardBlocked → pass-through (boost
+            cannot conjure a candidate the searcher rejected).
+      - boost = round(fitness · MaxBoost), MaxBoost = 20.
+
+Gate (tests/IntegrationTests/AssetLibrary/AssetLibraryV7FitnessTests.cs):
+
+  Passed!  - Failed: 0, Passed: 31, Skipped: 0, Total: 31 — Duration 60 ms.
+
+  Coverage:
+    Writer        — Ns echo, append-order, range-reject (-0.1, 1.1, NaN),
+                    empty story/nat/mood reject, null-arg throws.
+    Aggregator    — Ns echo, empty-log empty snapshot, single-event
+                    initialises to that quality, EWMA closed-form
+                    (1.0 then 0.0 with α=0.2 → 0.8), 100-event replay
+                    determinism (two parallel logs → byte-equal),
+                    different keys stay separate, convergence to
+                    constant input (100×0.85 → 0.85 ± 1e-9), bad-alpha
+                    rejection theory (0, -0.1, 1.5, NaN), null log throws.
+    Boost         — Ns echo, GenerationRequired/HardBlocked pass-through
+                    (same instance), Hit-no-data Reason says "no fitness
+                    data", Hit + perfect fitness clamps at 100, in-leaf
+                    DegradedHit promotes to Hit when crossing 60,
+                    in-leaf DegradedHit stays degraded below 60,
+                    cross-leaf DegradedHit boosted but NEVER promoted,
+                    different mood key misses lookup, Reason echoes
+                    Ns + fitness + n, null/empty arg throws.
+    End-to-end    — 100-render fixture (q=0.85 constant) → boost +17 →
+                    score 60 → 77 deterministically, replay byte-equal.
+
+Honest call-outs (charter rule #12):
+
+  • IAssetUsageEventLog is a PURE INTERFACE at this phase.  No EF
+    DbContext touch and no real ai.AssetUsageEvents migration —
+    operator-WIP migrations elsewhere must not be perturbed.  Tests
+    bind a List<T>-backed in-mem log; production binding (EF row in
+    ai.AssetUsageEvents, append-only schema) is a downstream phase.
+
+  • Aggregator runs on the FULL event log every Fold.  For 100-event
+    fixtures this is < 1 ms; production with millions of events will
+    need an incremental fold + sliding window.  That's a follow-up
+    perf phase, not AL7.  The contract (deterministic snapshot per
+    event stream) doesn't change.
+
+  • Boost is score-only and DOES NOT change cue-affinity weights or
+    family-climb distance.  It cannot turn a HardBlocked into a Hit
+    or shorten an AscendDistance — those would be silent semantic
+    fallbacks.  Operator's no-silent-fallback rule honoured.
+
+  • Mood taxonomy is caller-supplied (free-form lowercase-snake).
+    The aggregator only uses string equality.  Cinema-OS-side mood
+    canonicalisation is upstream of this seam.
+
+Charter rules upheld:
+  · Trigger-phrase advancement only (received "brother proceed asset library phase AL7").
+  · No --force, no --no-verify.
+  · Sealed records primary-ctor only · no body validators.
+  · Pure-static stateless primitives.
+  · Reason-trace Ns echoed in every Reason on all three axes
+    (asset.fitness.event / asset.fitness.agg / asset.fitness.boost).
+  · Determinism contract: no clock, no PRNG, EWMA closed-form proved
+    against a 100-event fixture — replay byte-equal.
+  · Honest verdicts — no auto-promotion across family-climb,
+    GenerationRequired/HardBlocked never silenced.
+
+Plan row flipped:
+  | AL7 | 🟢 gate-sealed (development) | ⏳ | ⏳ | KAN-89 |
+
+Next trigger: "brother proceed asset library phase AL8".

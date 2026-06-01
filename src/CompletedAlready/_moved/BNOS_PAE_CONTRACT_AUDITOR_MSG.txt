@@ -1,0 +1,120 @@
+BNOS-PAE-CONTRACT-AUDITOR: PAE-side 8 No-Illusion attestations
+(§3.5 ContractAuditor).
+
+WHY
+---
+13_PROCEDURAL_ASSET_NOTE.md §3.5 promised a PAE-layer auditor with
+Ns "rcos.contract" that gates every emitted asset against the 8
+No-Illusion attestations of 03_OUTPUT_MATRIX.md §1 / Master Plan v2
+§11.2 (E33). Until now PAE shipped an artist surface (engine + cache
++ archetypes) but no contract gating on its outputs — the Epic-L1
+PerformanceContractAuditor lives at the beat/launch level, NOT at
+the asset level. That left an honest gap: a PAE asset could ship
+without ever proving it can satisfy act / walk / react / lipsync.
+
+WHAT
+----
+A PAE-side auditor that owns the 4 asset-side attestations
+deterministically (provable from the emitted Python script +
+AssetManifest) and binds the 4 scene-side attestations by hash
+from an operator-signed declaration.
+
+  src/SharedLibrary/Intelligence/Pae/V1/
+    PaeContractDeclaration.cs         schema rcos.contract.declaration.v1
+                                       sealed record, primary-ctor only
+    PaeContractDeclarationSigner.cs   Ns "rcos.contract.declaration"
+                                       canonical JSON -> Blake2b-256 -> RSA
+                                       Assemble refusals: job-id-empty,
+                                       role-empty, expected-request-hash-
+                                       empty, utc-empty
+    PaeContractReceipt.cs             schema rcos.contract.receipt.v1
+                                       8 booleans + ContractTag + hashes
+    PaeContractReceiptSigner.cs       Ns "rcos.contract.receipt"
+    PaeContractAuditor.cs             Ns "rcos.contract"
+                                       pure-static, deterministic, no I/O
+
+ATTESTATION SEMANTICS
+---------------------
+Asset-side (PAE owns the truth):
+
+  act      = manifest.Archetype != PropStatic AND script declares Armature
+  walk     = act AND archetype in {Humanoid, QuadrupedMammal, Bird}
+             (PAE only credits locomotion-capable rigs)
+  react    = manifest.EmotionChannelCount > 0
+  lipsync  = manifest.VisemeChannelCount > 0
+
+Scene-side (PAE binds by hash, never interprets):
+
+  env-react      = IsBlake2b256Hex(declaration.EnvReactGuardHashBlake2b)
+  camera-intent  = IsBlake2b256Hex(declaration.CameraIntentPlanHashBlake2b)
+  bgm-adaptive   = IsBlake2b256Hex(declaration.BgmAdaptiveReceiptHashBlake2b)
+  vfx-contextual = IsBlake2b256Hex(declaration.VfxContextualReceiptHashBlake2b)
+
+No-quiet-downgrade contract (03_OUTPUT_MATRIX.md §1):
+  * All 8 pass                            -> tag real-performance, signed.
+  * Any false  + acceptSlideshow=false    -> throw InvalidOperationException
+                                              "rcos.contract|attestation-
+                                              false|attestation=<name>".
+  * Any false  + acceptSlideshow=true     -> tag slideshow, Pass=true,
+                                              FailedAttestation set
+                                              (operator-accepted F0
+                                              downgrade, signed).
+
+PROPSTATIC POSITION
+-------------------
+PropStatic is geometry-only by design — no armature, no shape-keys.
+Audit on PropStatic fails on "act" without acceptSlideshow, and emits
+a slideshow receipt with acceptSlideshow=true. This is the F0 path:
+PropStatic in isolation is intentional illusion (set dressing only);
+the operator must explicitly elect that downgrade.
+
+CROSS-BIND CONTRACT
+-------------------
+Auditor refuses (with explicit reason-trace) on any of:
+  * manifest-unverified
+  * script-hash-mismatch        (script bytes Blake2b != manifest hash)
+  * declaration-unverified
+  * declaration-job-id-mismatch
+  * declaration-role-mismatch
+  * declaration-request-hash-mismatch
+
+CHARTER COMPLIANCE
+------------------
+  * Sealed records, primary-ctor only.                            [PASS]
+  * Pure-static auditor + signers.                                [PASS]
+  * Ns "rcos.contract" / "rcos.contract.declaration" /
+    "rcos.contract.receipt" echoed in every Reason string.        [PASS]
+  * Canonical JSON -> Blake2b-256 -> textbook RSA mirroring
+    AssetManifestSigner; verify via BigInteger.ModPow.            [PASS]
+  * Fixture triple D=2753 E=17 N=3233 / fixed UTC 2026-05-04...   [PASS]
+  * Determinism: identical (manifest, script, declaration, triple)
+    -> identical receipt hash + signature.                        [PASS]
+  * No --force / --no-verify / shortcut flags.                    [PASS]
+  * No new locked plan file outside src/MyBrotherMemory/.         [PASS]
+
+TEST RESULTS
+------------
+Pae namespace (charter filter):
+  before: 80 passed / 0 failed
+  after:  109 passed / 0 failed (+29 new PaeContractAuditor tests)
+
+Full suite (charter filter):
+  before: 9406 passed / 72 failed / 5 skipped
+  after:  9435 passed / 72 failed / 5 skipped (+29 passes, 0 new
+          failures; 72 pre-existing PipelineApi failures unchanged).
+
+NOT IN SCOPE
+------------
+- ProvenanceClaim embedding. The note says "Receipt embedded in the
+  existing ProvenanceClaim" — adding a CognitiveBundleHash-style
+  field to ProvenanceClaim is a SEPARATE seam (touches PublishSaga +
+  ProvenanceManifest + every Provenance-aware service). This commit
+  keeps the auditor honestly isolated; the embedding pass will land
+  next without changing this surface.
+- Real post-render .blend introspection. The note suggests detecting
+  "position deltas for walk, shape-key deltas for lipsync" from the
+  rendered .blend. That requires Blender to actually run (xvfb-run
+  RUN_REAL_RENDER=1 path) and is the runner's responsibility. The
+  auditor here is the deterministic, CI-safe pre-render gate; the
+  post-render evidence layer will plug into the same receipt
+  schema later via a separate primitive.

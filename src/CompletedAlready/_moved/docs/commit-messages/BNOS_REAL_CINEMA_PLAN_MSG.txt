@@ -1,0 +1,27 @@
+docs(plan): lock REAL_CINEMA_OS_LOCK_PLAN.md (Phases A→E)
+
+Charter rule #1 (locked plan first) before any Phase-A code.
+
+Scope captured from 2026-05-12 brother conversation:
+  - Honest baseline: 17/26 RCOS epics ship signed JSON + view-source
+    Blender scripts; zero pixels rendered at runtime today.
+  - Phase A: close runtime gaps (A1 bpy, A2 rig, A3 TTS, A4 ffmpeg/mp4,
+    A5 seed asset library).
+  - Phase B: finish remaining 9 layer epics in fixed order, KAN-360 last.
+  - Phase C: English13 — 13 categories x 1 language x F real formats
+    (slideshow excluded), each <= 60s, signed cells + Merkle manifest.
+  - Phase D: human feedback gate (HTML review wall, signed verdicts),
+    expansion to 17 languages (Real221 properly labelled).
+  - Phase E: UX client — only after A-D green.
+
+No implementation in this commit. Plan file only.
+
+Trigger phrases per phase fixed in section 1; final deploy handshake
+unchanged from charter ("Love you brother we achieved all our product
+lets proceed for deploy in production").
+
+Honest gaps frozen in section 3 with explicit "NOT started" checkboxes;
+includes Level 2 Cognitive Intelligence Layer as explicitly out of scope
+for this plan.
+
+No --force, no --no-verify.

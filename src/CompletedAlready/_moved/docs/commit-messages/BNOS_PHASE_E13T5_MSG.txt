@@ -1,0 +1,26 @@
+E13.T5 — Beat timeline [KAN-260][KAN-190]
+
+Real-cinema-os master plan v2, epic E13 (Narrative Thermodynamics),
+sub-phase T5.
+
+Surface (under `src/SharedLibrary/Intelligence/Thermo/V1/Timeline/`):
+
+* `BeatTimelineReceipt` schema `cinema.thermo.timeline.receipt.v1`
+  (Schema, RunId, FromStepIndex, ToStepIndex,
+  BeatsMerkleHashBlake2b, BeatCount, ReceiptHashBlake2b,
+  SignatureHex).
+* `BeatTimelineSigner` pure-static, Ns `cinema.thermo.timeline`.
+  Assemble / ComputeMerkleHex / CanonicalJson / Sign / Verify.
+  Beats-merkle = `Blake2b("thermo-beats:"+count+"|"+concat-by-pipe-
+  of-beat-hash-hex)`. Empty windows allowed.
+
+Refusals (7): run-id-empty, from-step-negative, step-from-greater-
+than-to, beats-default, beat-unsigned, beat-runid-mismatch, beat-
+step-out-of-range.
+
+Tests `tests/IntegrationTests/Thermo/BeatTimelineTests.cs` Trait
+`Phase=Real-Thermo-T5` — 12/12 in 81 ms with charter triple
+D=2753 E=17 N=3233.
+
+Charter §3 §5 §6 §7 §9 §12 honoured. Honest scope: fixture-only.
+Reseal T6 closes KAN-190 next.

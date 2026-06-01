@@ -1,0 +1,73 @@
+{
+  "rabbit_version": "3.13.0",
+  "users": [
+    {
+      "name": "bharat-pipeline",
+      "password_hash": "REPLACE_AT_PROVISION_TIME",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ["administrator"]
+    }
+  ],
+  "vhosts": [
+    { "name": "bharat" }
+  ],
+  "permissions": [
+    {
+      "user": "bharat-pipeline",
+      "vhost": "bharat",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "policies": [
+    {
+      "vhost": "bharat",
+      "name": "ha-mirroring",
+      "pattern": "^.*\\.q$",
+      "apply-to": "queues",
+      "definition": {
+        "ha-mode": "exactly",
+        "ha-params": 2,
+        "ha-sync-mode": "automatic"
+      },
+      "priority": 0
+    },
+    {
+      "vhost": "bharat",
+      "name": "dlq-policy",
+      "pattern": "^(asset|render|blender|voice|videolab|job)\\..+$",
+      "apply-to": "queues",
+      "definition": {
+        "dead-letter-exchange": "dlx",
+        "dead-letter-routing-key": "dlq"
+      },
+      "priority": 1
+    }
+  ],
+  "exchanges": [
+    { "name": "asset",    "vhost": "bharat", "type": "topic", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "render",   "vhost": "bharat", "type": "topic", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "blender",  "vhost": "bharat", "type": "topic", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "voice",    "vhost": "bharat", "type": "topic", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "videolab", "vhost": "bharat", "type": "topic", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "job",      "vhost": "bharat", "type": "topic", "durable": true, "auto_delete": false, "internal": false, "arguments": {} },
+    { "name": "dlx",      "vhost": "bharat", "type": "topic", "durable": true, "auto_delete": false, "internal": false, "arguments": {} }
+  ],
+  "queues": [
+    { "name": "asset.dlq",    "vhost": "bharat", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "render.dlq",   "vhost": "bharat", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "blender.dlq",  "vhost": "bharat", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "voice.dlq",    "vhost": "bharat", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "videolab.dlq", "vhost": "bharat", "durable": true, "auto_delete": false, "arguments": {} },
+    { "name": "job.dlq",      "vhost": "bharat", "durable": true, "auto_delete": false, "arguments": {} }
+  ],
+  "bindings": [
+    { "source": "dlx", "vhost": "bharat", "destination": "asset.dlq",    "destination_type": "queue", "routing_key": "asset.#",    "arguments": {} },
+    { "source": "dlx", "vhost": "bharat", "destination": "render.dlq",   "destination_type": "queue", "routing_key": "render.#",   "arguments": {} },
+    { "source": "dlx", "vhost": "bharat", "destination": "blender.dlq",  "destination_type": "queue", "routing_key": "blender.#",  "arguments": {} },
+    { "source": "dlx", "vhost": "bharat", "destination": "voice.dlq",    "destination_type": "queue", "routing_key": "voice.#",    "arguments": {} },
+    { "source": "dlx", "vhost": "bharat", "destination": "videolab.dlq", "destination_type": "queue", "routing_key": "videolab.#", "arguments": {} },
+    { "source": "dlx", "vhost": "bharat", "destination": "job.dlq",      "destination_type": "queue", "routing_key": "job.#",      "arguments": {} }
+  ]
+}

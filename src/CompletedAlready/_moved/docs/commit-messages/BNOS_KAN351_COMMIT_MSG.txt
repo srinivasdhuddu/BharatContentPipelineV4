@@ -1,0 +1,113 @@
+KAN-351 RCOS-L8 — Blender Geometry Nodes world synthesis (Kurukshetra)
+
+Per-commit artefact: signed Kurukshetra battlefield bundle (schema
+cinema.rcos.world.synthesis.v1) — typed Blender 4.x Geometry Nodes
+graph + Blake2b-seeded heightmap + per-tier scatter rules + look-dev
+scoring, gated by KAN-345 §4 look-dev acceptance floor (≥500/1000).
+
+New kernel (SharedLibrary.Intelligence.WorldSynthesis.V1):
+
+* WorldSynthesis.cs — typed schemas: WorldScaleTier {Intimate,Epic,Cosmic},
+  TerrainStats (width/depth/min/max/mean/roughness + heightmap hash),
+  ScatterRule (tag/density/slopeMaskMax/source/jitter), GeometryNodeOp
+  (index/type/inputs/outputs), LookDevPreview (contrast/composition/
+  atmospheric/aggregate; AcceptanceFloorThousandths=500), and the
+  top-level WorldSynthesisBundle (KurukshetraWorldId="kurukshetra").
+
+* WorldSynthesisBundleSigner.cs — PascalCase canonical JSON, Blake2b-256
+  → textbook RSA via charter triple (D=2753, E=17, N=3233). Sign refuses
+  schema mismatch, !LookDevAccepted, lookdev aggregate < 500, empty
+  ScatterRules, empty NodeGraph, empty GeometryNodesScriptHashBlake2b.
+  Verify mirrors every gate. Ns: cinema.rcos.world.
+
+* DeterministicHeightmap.cs — pure CPU heightmap synth. Two Blake2b
+  digests (value-noise + voronoi). 16×16 lattice + 8 Voronoi feature
+  points. 60% value-noise / 40% Voronoi-ridge mix. Hash(ushort[,]) →
+  Blake2b-256 hex over row-major UInt16BE. ComputeStats returns
+  (minMillis, maxMillis, meanMillis, roughnessThousandths). EncodePgm8
+  emits a downsampled P5 binary PGM. Ns: cinema.rcos.world.terrain.
+
+* GeometryNodesScriptEmitter.cs — deterministic Blender 4.x Python
+  bytes. bpy.data.node_groups.new(..., "GeometryNodeTree") + nodes.new(...)
+  per GeometryNodeOp. Bakes TERRAIN_* constants and SCATTER_RULES list.
+  Hash(script) → Blake2b-256 hex. Ns: cinema.rcos.world.script.
+
+* KurukshetraWorldSynthesizer.cs — pure static. SynthesiseKurukshetra
+  drives:
+    1. Heightmap via DeterministicHeightmap (128×128).
+    2. Per-tier dimensions (256/1024/4096m square) + elevation bands
+       (Intimate -2..4m, Epic -3..12m, Cosmic -8..40m, in millis).
+    3. 3 scatter rules (dust/scrub/boulder) with per-tier integer
+       densities (m²·1000).
+    4. 8-op typed Geometry Nodes graph: GeometryNodeMeshGrid →
+       GeometryNodeImageTexture → GeometryNodeSetPosition →
+       GeometryNodeDistributePointsOnFaces →
+       GeometryNodeForeachGeometryElementInput →
+       GeometryNodeInstanceOnPoints → GeometryNodeMeshToVolume →
+       NodeGroupOutput.
+    5. Look-dev scoring: contrast from height range / tier max range;
+       composition from roughness vs per-tier sweet-spot band;
+       atmospheric from total scatter density vs per-tier reference;
+       aggregate = (contrast+composition+atmospheric)/3.
+    6. Emit Blender script, hash, sign bundle. FixedUtcIso
+       "2026-05-12T12:00:00Z". Throws if look-dev aggregate < 500
+       (signer refuses regardless).
+
+Controller (OrchestratorService.Controllers.WorldSynthesisController):
+
+* POST /api/world-synthesis/kurukshetra
+  body: {jobId, seedHashBlake2b, scaleTier}
+  returns: {ns, bundle, verifiedAfterSign}. 400 on bad input.
+
+Integration gate (tests/IntegrationTests/WorldSynthesis/
+KurukshetraWorldSynthesisTests.cs, [Trait("Phase","WorldSynthesis-L8")],
+9/9 passing):
+
+  * Synthesise_Produces_Signed_World_For_Each_Scale_Tier — Intimate,
+    Epic, Cosmic each verify; node graph ≥5 typed ops, canonical-
+    ordered; 3 scatter rules; look-dev accepted ≥500.
+  * Synthesise_Is_Byte_Deterministic_On_Replay — worldHash, signature,
+    scriptHash, heightmap seed hash, preview hash all stable.
+  * Synthesise_Distinguishes_Different_Seeds_And_Tiers.
+  * Tampered_Terrain_Roughness_Breaks_Verify.
+  * Tampered_Script_Hash_Breaks_Verify.
+  * Tampered_LookDev_Accepted_Flag_Breaks_Verify.
+  * Emitted_Script_Hash_Matches_Bundle_Field.
+
+Sample tool (tools/KurukshetraSample): drives Epic tier with
+FixedJobId="job_kan_351_kurukshetra", seedMaterial="rcos-l8-
+kurukshetra-fixture-seed|2026-05-12". Writes samples/kan-351/{
+kurukshetra-world.json, kurukshetra-world-tampered.json,
+kurukshetra-geometry-nodes.py, kurukshetra-heightmap.pgm}. Fails the
+process if any verify fails or if the tampered companion verifies.
+
+Per-commit artefact bar (samples/kan-351/):
+
+  * kurukshetra-world.json — Epic tier signed bundle.
+      worldHash      3C670C4990C88853F23AA5DF9B0878146195ED94163AEA94C9433A895DC0EF04
+      scriptHash     966853E0FEE7913835C0D0F0E7B2449E0AC8380C077B7735C528FA93B3082DF2
+      heightmapHash  9F18C17742DFF71A4321036A69B25D2F91F71FBE84781111F327306934C71D74
+      previewHash    3089336649CCB7EB6B89281665F0A8D22BDA260FEA9350151919415D74C77C3B
+      lookDev        contrast=687 composition=496 atmospheric=1000 aggregate=727 accepted=true
+      terrain        min=400mm max=10707mm roughness=14‰
+  * kurukshetra-world-tampered.json — LookDevAccepted=false → verify
+    returns false.
+  * kurukshetra-geometry-nodes.py — Blender 4.x view-source script.
+  * kurukshetra-heightmap.pgm — 64×64 P5 binary PGM preview.
+  * world-snapshot.html — terrain stats / scatter table / node graph /
+    look-dev verdict cards + client-side P5 PGM decoder onto a canvas.
+  * README.md — reproduce, DoD checklist, honest scope.
+
+Honest scope:
+
+  * Blender pin = 4.5 (per docs/BLENDER_CAPABILITY_AUDIT_2026.md). The
+    Python script is a view-source artefact; this epic does NOT invoke
+    Blender at runtime — that wires in at KAN-355+.
+  * Look-dev scoring is CPU-derived from the heightmap + scatter
+    densities. Real photoreal preview (EEVEE Next) lands with KAN-355.
+
+Tracker: row 16 KAN-351 To Do → Done. Totals: 15→16 done, 11→10 to do.
+Next pick (row 17) = KAN-355 RCOS-L8.5 EEVEE Next realtime cinematic
+render path.
+
+Trigger to advance: "brother proceed KAN-355".

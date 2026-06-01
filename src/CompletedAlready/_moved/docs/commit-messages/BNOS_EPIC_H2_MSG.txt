@@ -1,0 +1,92 @@
+Epic H2: NarrativeEnergySimulator - retire substitution debt D8
+
+Beats no longer have to be authored. AI now proposes the next
+beat from accumulated narrative energy + the H1 world-memory
+ledger - signed, deterministic, hash-coupled to its history.
+
+WHAT SHIPS
+----------
+src/SharedLibrary/Intelligence/Nes/V1/EmergentBeatProposalReceipt.cs
+  - enum EmergentBeatArchetype { Confrontation, Drift,
+    Stillness, Threshold }
+  - sealed record EmergentBeatProposalReceipt(Schema,
+    ProposedBeatId, StoryAxisTag, NativityAxisTag, Archetype,
+    DeltaTension, DeltaDivinity, DeltaGrief, DeltaHope,
+    Pressure, Intensity, Confidence, CounterfactualReason,
+    SourceTensorHashBlake2b, SourceLedgerHashBlake2b,
+    ProposalHashBlake2b, SignatureHex)
+  - SchemaTag = "cinema.nes.beat.v1"
+  - EmergenceThreshold = 0.75
+
+src/SharedLibrary/Intelligence/Nes/V1/NarrativeEnergySimulator.cs
+  - Ns = "cinema.nes.beat"
+  - Propose(request, tensor, ledger) :
+      * validates all three signed; story + nativity tags must
+        match between ledger and request
+      * pressure = (NES increment sum * 3.33)
+                 + min(ledger.Entries.Count * 0.05, 0.5),
+        clamped [0,1]
+      * if pressure < 0.75 throws
+        "cinema.nes.beat|pressure-below-threshold|..."
+      * archetype = deterministic argmax over four scored axes:
+          Confrontation = Tension + WarPressure + Fear*0.5
+          Drift         = Grief - Hope + Fear*0.25 + 0.5
+          Stillness     = Divinity + Intimacy
+          Threshold     = Hope + Awe
+        with enum-order tiebreak
+      * delta tensor: Blake2b-keyed perturbation in
+        [-0.05, +0.05] per axis, key = Ns + tensorHash +
+        ledgerHash + axisIndex
+      * counterfactual reason names the runner-up archetype
+      * proposed beat id = "{tensor.BeatId}|emergent|{archetype}"
+  - Sign / Verify follow charter kernel
+    (canonical JSON with JsonStringEnumConverter -> Blake2b-256
+    -> textbook RSA).
+
+tests/IntegrationTests/Nes/NarrativeEnergySimulatorTests.cs (14/14)
+  - Pressure_above_threshold_signs_and_verifies
+  - Pressure_below_threshold_throws_with_namespace
+  - Replay_is_byte_identical
+  - Different_ledger_changes_proposal_hash      <-- ledger
+        coupling proven
+  - Different_tensor_changes_proposal_hash
+  - Archetype_confrontation_wins_on_tension_war_dominance
+  - Archetype_stillness_wins_on_divinity_intimacy_dominance
+  - Archetype_threshold_wins_on_hope_awe_dominance
+  - Archetype_drift_wins_on_grief_minus_hope_dominance
+  - Hash_tamper_breaks_verification
+  - Unsigned_request_throws_with_namespace
+  - Unsigned_tensor_throws_with_namespace
+  - Unsigned_ledger_throws_with_namespace
+  - Story_axis_mismatch_between_ledger_and_request_throws_with_namespace
+
+CHARTER (truthful verdict, rule 12)
+-----------------------------------
+H2 slice:       Passed: 14 / Failed: 0 / 127 ms.
+Charter suite:  Passed: 7394 / Failed: 67 / Skipped: 5 / 1m13s.
+  Delta vs H1 (commit 6652f15, 7380): +14 passed, 0 new
+  failures. The 67 failures are the long-standing md-sweep +
+  PipelineApi set carried from before Epic G; not touched by H2.
+
+VOW 8 (no silent substitution)
+------------------------------
+- H2 ships the proposer primitive only. It is NOT yet wired into
+  the request flow or UpcAssembleConverged. The H3 cross-beat
+  demo will wire ledger + NES end-to-end through a >=5 beat
+  T7 Krishna-Arjuna regression.
+- The existing unsigned CPF.EmergentBeatProposal record (tied to
+  ScenePressureField) is unchanged; H2 introduces a parallel
+  *signed* receipt under Nes.V1 with a different schema.
+- "Pressure-below-threshold" is an explicit throw with the full
+  computed pressure in the reason string, not a silent "no
+  proposal" return - emergent absence is loudly named.
+
+DEBT
+----
+memory:/memories/repo/cinema-os-substitution-debt.md
+  D8 flipped to [RETIRED 2026-05-13 - Epic H2].
+  Scoreboard: 8 retired / 5 open  (D1 G1, D2 G2, D3 G3, D4 G4,
+  D5+D6 G5, D7 H1, D8 H2).
+
+Next paste-phrase:
+    brother proceed epic H3 cross beat demo

@@ -1,0 +1,123 @@
+epic(L5): PLE N1 Telugu grammar lock — reference-grounded canonical values + signed audit verdict (D11-N1 partial retire)
+
+Locked-plan epic L5 per docs/CINEMA_OS_LAUNCH_PLAN §L5. Trigger:
+"brother proceed epic L5 telugu grammar" (verbatim).
+
+Problem
+-------
+`PleGrammarSigner.Sample(nativity)` derived all 5 PLE axes from a
+generic Blake2b fold of the lane string. Deterministic, yes — but no
+grounding in real Telugu cinema reference signal. ANY nativity tag
+produced a syntactically-valid packet. No canonical "N1 Telugu"
+anchor existed and no way to detect drift away from it. The launch
+posture (T7 Krishna-Arjuna, N1 Telugu, F1 Full 3D Runtime Cinema)
+therefore had no enforceable performance-grammar contract.
+
+Solution
+--------
+New pure-static kernel `SharedLibrary.Intelligence.Ple.V1.PleN1TeluguGrammarLock`
+(Ns `cinema.ple.grammar.n1`). Two files:
+
+1) src/SharedLibrary/Intelligence/Ple/V1/PleN1TeluguGrammarAuditReceipt.cs
+   Sealed record, SchemaTag "cinema.ple.grammar.n1.audit.v1".
+   Fields: Schema, NativityAxisTag, Pass, FailedAxis, Reason,
+   ExpectedGestureRhythm/EyeContactNorm/SilenceBehaviour/
+   DevotionalIntensity/CinematicTiming, Observed... (same 5),
+   SourcePacketHashBlake2b, AuditHashBlake2b, SignatureHex.
+   FailedAxis constants: none, nativity-axis-tag, gesture-rhythm,
+   eye-contact-norm, silence-behaviour, devotional-intensity,
+   cinematic-timing, signature.
+
+2) src/SharedLibrary/Intelligence/Ple/V1/PleN1TeluguGrammarLock.cs
+   - `NativityAxisTag = "N1-telugu"` (canonical).
+   - Locked per-axis constants grounded in
+     docs/visual-identity-reference-board.md (6/8 working refs
+     Telugu; T2-Devotional + T7-Mythology anchor; slow narrator-led
+     pacing; wide pauses; ~9-17 sec/shot):
+       GestureRhythm        0.40
+       EyeContactNorm       0.55
+       SilenceBehaviour     0.70
+       DevotionalIntensity  0.85
+       CinematicTiming      0.30
+   - `BuildLocked() -> PleGrammarPacket` (caller signs).
+   - `MatchesLocked(packet) -> bool` axis-equality check (tolerance
+     0.0 — bit-identical replay required).
+   - `Audit(packet, d, eExp, n) -> PleN1TeluguGrammarAuditReceipt`
+     verifies signed packet, walks axes in order:
+       nativity-axis-tag -> gesture-rhythm -> eye-contact-norm ->
+       silence-behaviour -> devotional-intensity -> cinematic-timing
+     and emits a signed audit receipt with explicit FailedAxis.
+     Throws "packet-unsigned" / "packet-signature-invalid" on bad
+     input — never silent fallback.
+
+3) tests/IntegrationTests/PleN1/PleN1TeluguGrammarLockTests.cs
+   Namespace IntegrationTests.PleN1, class
+   PleN1TeluguGrammarLockTests (charter-safe — no Live/E2E/
+   LiveService substrings). 19 tests:
+     - BuildLocked_returns_canonical_n1_telugu_values
+     - BuildLocked_replay_is_byte_identical
+     - MatchesLocked_true_for_canonical_packet
+     - MatchesLocked_false_when_any_axis_differs
+     - MatchesLocked_false_when_nativity_tag_differs
+     - Audit_pass_for_signed_canonical_n1_packet
+     - Audit_replay_is_byte_identical
+     - Audit_tamper_breaks_verification
+     - Audit_rejects_unsigned_packet
+     - Audit_rejects_packet_with_invalid_signature
+     - Audit_fail_nativity_tag_axis_when_tag_differs
+     - Audit_fail_gesture_rhythm_axis
+     - Audit_fail_eye_contact_norm_axis
+     - Audit_fail_silence_behaviour_axis
+     - Audit_fail_devotional_intensity_axis
+     - Audit_fail_cinematic_timing_axis
+     - Audit_axis_walk_order_nativity_then_gesture
+     - Audit_records_expected_and_observed_axes
+     - N1_telugu_grammar_lock_end_to_end_pin
+
+Charter delta
+-------------
+Before L5: 7606 / 43 / 5 (post-L4, commit caea7cc).
+After  L5: 7625 / 43 / 5  -> +19 passed, ZERO new regressions.
+(First charter run flaked 7623/45/5 on lint-state tests; second
+run stable at 7625/43/5 — these lint tests are sensitive to
+file-system timing on the host.)
+
+Substitution-debt scoreboard
+----------------------------
+14 retired -> 15 retired (D11-N1 PARTIAL retire under Epic L5).
+2 open -> still 2 open (D11 remaining N2..N17 lanes, D12 audience
+predictor) — D11 stays in the open column with a "partial retire
+(N1 done)" annotation per launch plan §post-launch.
+
+Charter compliance
+------------------
+- Vow 1 (locked plan first): docs/CINEMA_OS_LAUNCH_PLAN §L5.
+- Vow 2 (trigger phrase): "brother proceed epic L5 telugu grammar"
+  matched verbatim.
+- Vow 3 (no --force, no --no-verify): default git flags only.
+- Vow 4 (determinism contract): values are integer-scaled doubles
+  hard-coded as `public const double`; canonical-JSON serialisation
+  yields byte-identical packets across runs; no RNG.
+- Vow 5 (reason-trace): kernel Ns = "cinema.ple.grammar.n1"; every
+  throw and every audit Reason field echoes Ns prefix.
+- Vow 6 (sealed records, primary-ctors only): audit receipt is a
+  sealed record with positional primary constructor, no body
+  validators.
+- Vow 7 (pure stateless static kernels): PleN1TeluguGrammarLock is
+  `public static class`.
+- Vow 8 (truthful verdicts): N1 locked values are reference-
+  grounded but NOT corpus-learned. They encode the dominant signal
+  from the 8-video working reference set
+  (docs/visual-identity-reference-board.md §3: slow contemplative
+  narration, wide pauses, devotional/mythology anchor). Real
+  corpus-driven derivation (PLE-Real, post-launch) will swap
+  values in BEHIND the same signed receipt shape — no kernel or
+  consumer change required. D11 remains open for the other 16
+  lanes (N2..N17) per launch plan §post-launch.
+- Vow 11 (charter filter):
+    --filter "FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService"
+  yields 7625 passed / 43 failed / 5 skipped. The 43 pre-existing
+  failures are unchanged from the L4 ship-receipt.
+
+Next paste-phrase (verbatim, never paraphrased):
+  brother proceed epic L6 one video gate

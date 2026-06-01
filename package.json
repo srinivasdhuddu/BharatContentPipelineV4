@@ -1,0 +1,15 @@
+{
+  "scripts": {
+    "rcos:install": "npm --prefix src/rcos-client install",
+    "rcos:serve": "npm --prefix src/rcos-client start",
+    "rcos:build": "npm --prefix src/rcos-client run build:prod",
+    "rcos:e2e": "npm --prefix src/rcos-client test",
+    "rcos:infra1:up": "pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/rcos-infra1-up.ps1",
+    "rcos:infra1:e2e": "playwright test --config=tests/integration/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@angular/cli": "^21.2.7",
+    "@playwright/test": "^1.59.1",
+    "@types/node": "^25.6.0"
+  }
+}

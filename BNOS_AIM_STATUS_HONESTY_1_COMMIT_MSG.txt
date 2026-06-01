@@ -1,0 +1,102 @@
+[AIM-STATUS-HONESTY.1] Pure-additive lock: every "shipped" PCDU AIM-claim's pinned gate-class must clear three honesty floors (facts, source lines, assertions)
+
+WAVE AIM-STATUS-HONESTY.1 — autonomous ownership-mode wave under
+brother's standing grant ("ill be not available for couple of hours
+and continue the work with ownership and dont wait for me pls").
+Honours mandate "no compromise for universal cinema os and no
+hardcoded".
+
+Why this wave: AIM-GATE-PRESENCE.1 proved that every pinned
+FalsifyingGateTestName class exists in the test assembly and has at
+least one [Fact]. It did NOT prove the class is non-trivial.
+
+A gate-class containing a single `[Fact] public void T() {}`
+would satisfy gate-presence and still inflate a "shipped" claim
+in CanonicalAimClaimEvidenceManifest. That is exactly the
+Potemkin-village failure mode brother's vow #4 (brutal honesty)
+exists to prevent. This gate closes the gap by asserting three
+honesty floors per pinned gate class:
+
+  MinFactCount       = 5   (cushion under observed min 10)
+  MinSourceLineFloor = 100 (cushion under observed min 145)
+  MinAssertionFloor  = 10  (cushion under observed min 17)
+
+Calibration audit of all 12 currently-pinned gate classes
+(worst-case row in bold):
+
+  AimLedgerLockGate                       lines=235 facts=14 asserts=37
+  AssetFactoryLockGate                    lines=160 facts=13 asserts=19
+  MultilingualLipsyncContractLockGate     lines=185 facts=16 asserts=28
+  WalkCycleKernelLockGate                 lines=195 facts=12 asserts=22
+  AssetManifestProvenanceLockGate         lines=160 facts=13 asserts=17  <- worst asserts
+  PhaseDRealBlenderE2ELockGate            lines=297 facts=10 asserts=36  <- worst facts
+  Tier65E37DcaLockGate                    lines=153 facts=15 asserts=22
+  PhaseEAudienceTwinLockGate              lines=207 facts=12 asserts=26
+  BseInstrumentRenderLockGate             lines=145 facts=11 asserts=35  <- worst lines
+  TwinAbCounterfactualLockGate            lines=174 facts=12 asserts=20
+  CharacterKitAssemblyLockGate            lines=203 facts=16 asserts=25
+  Poc30sCompletionLockGate                lines=202 facts=14 asserts=21
+
+Floors deliberately set BELOW worst current value so honest
+editorial refactors don't trigger the gate, but Potemkin stub-out
+(emptying a gate while keeping the class name) does.
+
+Falsifying gate: tests/StackDiscipline/AimStatusHonestyLockGate.cs
+  - 6 facts. EnvFlag=RUN_AIM_STATUS_HONESTY_LOCK
+  - Ns=aim.status.honesty.lock
+  - G-ASH-1 (ungated)  : structural pins (env/ns/floors).
+  - G-ASH-2 (ungated)  : ExpectedFalsifyingGateTestNames count == 12.
+  - G-ASH-3 (gated)    : every pinned name resolves to a loaded
+                          test-assembly type (reflection).
+  - G-ASH-4 (gated)    : every pinned class has >= MinFactCount
+                          [Fact]-attributed methods (reflection).
+  - G-ASH-5 (gated)    : every pinned class's source file has
+                          >= MinSourceLineFloor lines (disk).
+  - G-ASH-6 (gated)    : every pinned class's source contains
+                          >= MinAssertionFloor occurrences of
+                          ".Should()" or "Assert." (disk).
+
+Pure additive: no signed substrate touched, no manifest changed,
+no field renamed. Single new test file.
+
+Receipts:
+  - dotnet build : 0 errors, 249 warnings (unchanged)
+  - SD slice with all locks active (RUN_AIM_STATUS_HONESTY_LOCK,
+    RUN_VOW5_CONTENT_FLOOR_LOCK, RUN_BE_COVERAGE_OWNING_TASK_PATH_LOCK,
+    RUN_AIM_SUBSTRATE_PATH_LOCK, RUN_AIM_CLAIM_DOC_ALIGN_LOCK,
+    RUN_AIM_GATE_PRESENCE_LOCK, RUN_ROADMAP_TRIGGER_LOCK,
+    RUN_MASTER_SUBSTRATE_LEDGER_LOCK, RUN_BE_COVERAGE_SUBSTRATE_LOCK,
+    RUN_BE_COVERAGE_LOCK, RUN_PCDU_AIM_EVIDENCE_LOCK,
+    RUN_WALK_CYCLE_KERNEL_LOCK, RUN_INNOVATION_LOCK):
+      2425 (post VOW5-CONTENT-FLOOR.1 baseline) + 6 (this wave)
+      = 2431 pass / 0 fail
+  - python scripts/dust_census.py : TOTAL 12 / FILES 1 (unchanged)
+
+Charter compliance:
+  - Law 15 additive-only: single new test file, no other change.
+  - Rule 13 zero hardcoded pilot literals.
+  - Vow #4 brutal honesty: floors calibrated against actual repo
+    state (worst-row observed value) with explicit cushion, NOT
+    set to "whatever passes today" inflation.
+  - No --force / --no-verify used.
+
+Combined PCDU "shipped" honesty posture after this wave
+(four-layer triple-checked claim):
+  (a) ClaimTitle      matches spec doc verbatim
+       (AIM-CLAIM-DOC-ALIGN.1)
+  (b) FalsifyingGate  resolves to xUnit Fact class
+       (AIM-GATE-PRESENCE.1)
+  (c) SubstratePath   exists on disk with line-floor
+       (AIM-SUBSTRATE-PATH-EXISTS.1)
+  (d) GateClass       has >= 5 facts, >= 100 source lines,
+                       >= 10 assertions
+       (AIM-STATUS-HONESTY.1, this wave)
+
+Any future PCDU "shipped" claim must clear all four layers or the
+StackDiscipline slice goes red. No silent inflation possible.
+
+Next wave candidates: vow-5 freshness via git-log (future), BE-row
+owner-service existence check (mirror of substrate-path gate but
+for ownerService identifiers), UPC-receipt cascade slot expansion
+in MasterSubstrateLedger (would push ExpectedEntryCount 5->6 and
+add UpcPerformancePlanReceipt as a sixth ledger slot).

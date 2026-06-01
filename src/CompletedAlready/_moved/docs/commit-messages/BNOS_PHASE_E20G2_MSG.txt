@@ -1,0 +1,11 @@
+E20.G2 — License chain primitive [KAN-300][KAN-191]
+
+Ns `cinema.gate.canon.license` / `cinema.gate.canon.licensechain`.
+`LicenseLink` schema `cinema.gate.canon.license.v1`. `LicenseChain`
+schema `cinema.gate.canon.licensechain.v1`. Genesis link has
+empty `ParentLicenseHashBlake2b`. Forward-chain integrity verified.
+
+3 link refusals + 6 chain refusals.
+
+Tests `Phase=Real-CanonGate-G2` — 10/10 in 77 ms charter triple.
+Charter §3 §5 §6 §7 §9 §12 honoured.

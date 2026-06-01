@@ -1,0 +1,6 @@
+=== KAN-34 Test 1 — Cinematic3D operator-watch verdict ===
+render-result: Render OK · video: /data/firstmovie/firstmovie.mp4
+phase-y:       
+error:         
+request body: {"forceRebuild":false,"engineOverride":"Cinematic3D","renderTier":"PremiumLocal"}
+response:     HTTP 200

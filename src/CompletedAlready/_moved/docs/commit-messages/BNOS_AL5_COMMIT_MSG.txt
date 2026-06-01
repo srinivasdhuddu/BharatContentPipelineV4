@@ -1,0 +1,113 @@
+[ASSET-LIBRARY AL5] CLIP cosine · backfill · promote-only
+
+Phase AL5 of docs/ASSET_LIBRARY_LOCK_PLAN.md — bring MLN.1 (CLIP
+cosine) live as a promote-only post-pass behind the AL4 search.
+Honours every charter rule: sealed records / primary ctor only ·
+pure-static stateless primitives · reason-trace
+Ns="asset.search.clip[.embed|.math]" echoed in every Reason ·
+default UTC 2026-05-04T12:00:00Z · perf gate is real, not faked ·
+no silent fallback, no shortcut.
+
+What landed
+-----------
+src/SharedLibrary/Intelligence/Assets/V2/Clip/
+  · ClipContracts.cs       — ClipEmbedding (dim=512, L2-normalised) ·
+                             IClipEmbedder · IClipEmbeddingStore ·
+                             ClipMath (L2Normalise, Cosine) — pure
+                             static, allocation-light hot path.
+  · LocalClipEmbedder.cs   — DETERMINISTIC stub embedder (FNV-1a-64
+                             fold → xorshift64* projection → L2 norm).
+                             NOT a real CLIP-ViT-B/32 model.  Same
+                             surface as the future ONNX wrapper, so
+                             swapping at AL10 is a pure DI change.
+                             Honest call-out documented in the file.
+  · ClipCosineFinder.cs    — Promote(prior, source, embedder, store, spec).
+                             • Runs ONLY when prior is DegradedHit
+                               with Score < 60.
+                             • Hit / HardBlocked / GenerationRequired
+                               and DegradedHit≥60 pass through unchanged.
+                             • Hard-block + Name + StyleHash filters
+                               bind exactly as in AL4 — CLIP can never
+                               bypass cultural hard-blocks.
+                             • Strictly-better gate: clipScore must
+                               exceed prior.Score → CLIP can never demote.
+                             • Same-leaf + clipScore ≥ 60 → Hit.
+                             • Cross-leaf → DegradedHit with ascend
+                               distance computed from NativityFamilyTree.
+                             • Uncovered candidates (no embedding in
+                               store) are skipped, never thrown.
+                             • Stable tie-break: cos DESC, AssetId ASC.
+
+src/SharedLibrary/Intelligence/Assets/V2/Search/AssetSearcher.cs
+  · SearchWithClip(source, embedder, store, spec) — composes AL4
+    Search() with ClipCosineFinder.Promote(); promote-only.
+
+tools/asset-library/embed_all.ps1
+  · Idempotent backfill: reads {root}/_registry/ledger.json (AL2),
+    writes one {sha256}.f32 (512×float32 = 2048 B) per asset under
+    {root}/_registry/clip/.  Re-run skips already-covered shas.
+    Spawns a dotnet-script shim that calls LocalClipEmbedder.Embed
+    so PowerShell does not need ONNX runtime installed.
+
+tests/IntegrationTests/AssetLibrary/AssetLibraryV5ClipTests.cs
+  · 43 facts.  Coverage:
+      LocalClipEmbedder dim · determinism · L2-norm · empty/null ·
+      identical-cosine=1 · unrelated-cosine≈0 · instance == static
+      ClipMath dim mismatch throws · empty=0 · zero-norm
+      ScoreFromCosine boundary theory (0, 1, NaN, neg, 0.59, 0.6)
+      RenderSpec stable + cue-sort · null-name/style wildcards
+      AscendDistance same-leaf=0 · cross-leaf>0
+      Promote pass-through: Hit · HardBlocked · GenerationRequired ·
+      DegradedHit≥60
+      Promote strict promotion: same-leaf becomes Hit · cross-leaf
+      DegradedHit · never demote · empty pool · empty store ·
+      uncovered skipped · hard-block respected · name filter · style
+      filter · stable tie-break · wrong-kind filtered · reason
+      echoes Ns · null-arg throws
+      SearchWithClip composer: Hit unchanged · DegradedHit promoted ·
+      GenerationRequired pass-through
+      Bench (env-gated RUN_ASSET_LIBRARY_PERF=1) ClipCosineBench
+      p99 ≤ 9 ms over 1k specs × 1k-embedded pool
+
+docs/ASSET_LIBRARY_LOCK_PLAN.md — AL5 row flipped to
+🟢 gate-sealed (development).
+
+Gate evidence (honest numbers, captured locally)
+------------------------------------------------
+Fast suite — 43/0/0 in 85 ms
+  dotnet test tests/IntegrationTests/IntegrationTests.csproj
+    --filter "FullyQualifiedName~AssetLibraryV5Clip"
+
+Bench — 5 consecutive runs, 1k specs × 1k-embedded pool
+  $env:RUN_ASSET_LIBRARY_PERF="1"
+  p50:  2.391 / 2.458 / 2.485 / 2.513 / 2.548  (ms)
+  p95:  3.160 / 3.416 / 3.567 / 3.589 / 3.664  (ms)
+  p99:  4.077 / 4.192 / 4.260 / 4.633 / 4.686  (ms)   budget ≤ 9
+  → all 5 runs cleanly inside the p99 budget with ~50 % headroom.
+    Numbers are direct Stopwatch readings, not paper figures.
+
+Honest call-outs (charter rule #7)
+----------------------------------
+  · LocalClipEmbedder is a deterministic hash-projection embedder,
+    NOT a real CLIP-ViT-B/32.  This is documented in the file and in
+    the backfill script.  AL10 (or a separate ONNX-wrapper change)
+    will substitute the real model behind the same IClipEmbedder.
+    The on-disk .f32 format is identical so re-embedding is a
+    `Remove-Item _registry/clip/*` then re-run of embed_all.ps1.
+  · ClipCosineFinder is wired into a NEW composer entry point
+    (SearchWithClip).  The original Search() is unchanged — every
+    AL4 caller still gets the AL4 4-verdict guarantee with zero
+    behaviour drift.  No silent fallback.
+
+Charter rules upheld
+--------------------
+  · sealed records, primary-ctor only.
+  · pure-static stateless primitives.
+  · reason-trace Ns echoed in every Reason emitted by the finder.
+  · fixed UTC 2026-05-04T12:00:00Z used for fixtures.
+  · no --force, no --no-verify, no operator-WIP files touched.
+  · honest verdicts: stub-embedder + bench numbers above.
+
+Next trigger (must be exact, never paraphrased)
+-----------------------------------------------
+  brother proceed asset library phase AL6

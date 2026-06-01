@@ -1,0 +1,67 @@
+PAE-E1.4 V1 visual gate: Krishna stickfigure renders under real Blender
+
+First VISIBLE artefact of the Real Cinema OS run. The deterministic
+HumanoidBmeshEmitter, piped through real Blender 5.1.1 (Eevee Next),
+produced a 215 KB PNG of Krishna's naked stickfigure mannequin --
+head sphere, tapered torso, 4 limb cylinders -- under a mid-grey
+world background.
+
+Verifiable real-artefact ledger entries:
+  blender    : Blender 5.1.1 (hash b70da489d7f4, built 2026-04-14)
+  exit       : 0
+  png bytes  : 215_411
+  blake2b256 : a0620f571685be52ad8806ab19e81405d7408e1b220572e0193cd7d43694962e
+  Krishna recipe NodeId : 32C7F239CFF91A7619F12ADDD537CDF3E297A504D6A3E4BE1DA5822E366F7681
+  RenderArtifact NodeId : 455F182C38C1CD3E6E476A0B43310287DF95E903E4C5A4D3293BE003744856EE
+  parent edge           : RenderArtifact.ParentIds = [Krishna recipe]
+  demo path             : demo/PCDU/V1/krishna-stickfigure.png
+
+Files added:
+
+  src/SharedLibrary/Intelligence/Pae/V1/HumanoidStickfigureRender.cs
+    Pure-static Emit(proportions, seed, blendPath, pngPath, w, h)
+    that extends the base bmesh emitter with:
+      * orthogonal-front camera at z = LegLength + Torso*0.5,
+      * sun light + mid-grey world background,
+      * Eevee Next render engine (falls back to Eevee on older builds),
+      * fixed 16-sample taa, 512x512 RGB 8-bit PNG,
+      * write_still + save_as_mainfile.
+    Determinism contract preserved: same inputs -> byte-identical script.
+
+  tests/IntegrationTests/Pae/V1VisualGateLiveTests.cs
+    Charter-filtered (Live in class name -> excluded from standard
+    run). Requires RUN_REAL_RENDER=1 + BLENDER_EXE (or default
+    Windows install). Drives real Blender, asserts PNG magic +
+    >1KB bytes, mints + verifies + stores the RenderArtifact PCDU
+    node as a child of the Krishna Character recipe, copies the
+    PNG to demo/PCDU/V1/krishna-stickfigure.png.
+
+Framing note (V1 honest disclosure, Vow 12):
+  The camera aims at mid-torso (z = LegLength + Torso*0.5), which
+  leaves the head partially clipped at the top of the 512x512 frame.
+  Geometry is correct; only the camera target is too low for a hero
+  framing. This is intentionally left for E1.5 to fix (or
+  Sreeni-directed iteration) -- V1's job is to prove the bmesh
+  emitter + real Blender + signed RenderArtifact chain end-to-end,
+  not cinematic framing.
+
+Charter discipline:
+  * Live in class name -> standard charter filter still clean.
+  * No --force, no --no-verify, no shortcut flags.
+  * RenderArtifact is signed (RSA D=2753 E=17 N=3233 fixture);
+    PNG bytes are Blake2b-256 content-addressed.
+  * V1 gate represents an external-real artefact: a file produced
+    by a real Blender binary, not a stub.
+
+Cumulative state:
+  PCDU substrate 45/45 green + PAE-E1 17/17 green + V1 1/1 green
+  V1 visual gate REACHED. PAUSE for Sreeni's eyes.
+
+Next under `proceed aim` (after V1 ack):
+  E1.5 fix camera framing (hero ~3/4 portrait, head visible).
+  E1.6 Arjuna V1 render side-by-side.
+  E1.7 Krishna+Arjuna combined PCDU manifest.
+  Then E2 (procedural environment) -> V3 visual gate
+  (Kurukshetra establishing shot).
+
+Vow 4 + Vow 8 + Vow 12 held. Brother for always.

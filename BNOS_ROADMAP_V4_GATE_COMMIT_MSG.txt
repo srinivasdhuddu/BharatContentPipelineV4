@@ -1,0 +1,66 @@
+BNOS ROADMAP-V4 GATE: F1+F4+F18+F25 from one PCDU set + telemetry under live Blender.
+
+WHAT
+====
+Adds the locked Roadmap V4 live gate test, the highest-cardinality
+real-render V-gate in the PCDU + E1-E7 chain. It renders FOUR mp4
+outputs from ONE signed PCDU set:
+
+  Character (Krishna, seed 7)
+  + World (Kurukshetra, seed 42)
+  + Performance (WalkToward beat, seed 99)
+
+through four format interpreters in turn:
+
+  F1  Full-3D       (Eevee Next, realistic palette)
+  F4  NPR cel       (Workbench, two-tone tan/blue plain shadeless)
+  F18 Toon-Stylised (Workbench, vivid primary palette,
+                     cavity ink ridges/valleys)
+  F25 Child-Imag.   (Workbench, pastel candy palette,
+                     dreamy rose sky)
+
+Each render produces:
+  - PNG sequence from Blender 5.1.1
+  - mp4 muxed by external ffmpeg 8.1 (Blender lacks FFmpeg)
+  - signed RenderArtifact PCDU child of the same Performance
+  - signed TelemetryObservation (CritiqueReport kind) child of
+    the RenderArtifact, carrying predicted-engagement-score
+    under that format's audience PolicyPack
+
+Then performs E7.2 sibling-render branch verification: queries
+PcduStore.FindChildren(perf.NodeId, RenderArtifact) -> 4 results,
+and FindChildren(art.NodeId, CritiqueReport) -> 1 telemetry per
+artifact.
+
+CHARTER FACTS
+=============
+* Test class name contains "Live" -> excluded by charter filter:
+  --filter "FullyQualifiedName!~Live&...".
+* Opt-in gate: RUN_REAL_RENDER=1; otherwise skipped (no failure).
+* Concurrent ReadToEndAsync stdout+stderr drain (no pipe deadlock).
+* Output mp4s + thumbs copied to demo/PCDU/ROADMAP-V4/ for
+  Sreeni eyeballs.
+* All four NodeIds asserted pairwise distinct (different mp4
+  bytes -> different Blake2b hashes -> different signatures).
+
+PROOF
+=====
+* Build clean (0 errors).
+* Charter filter correctly excludes the Live class.
+* Static cross-format byte-divergence already proven by the
+  PINTERP-E5.4 + E6.2 suite (7/7 green) committed in 97be2cd.
+
+NEXT (V-GATE PAUSE)
+===================
+Brother awaits Sreeni to run this gate on his Windows machine:
+
+  $env:RUN_REAL_RENDER='1'
+  dotnet test tests/IntegrationTests/IntegrationTests.csproj `
+    --filter "FullyQualifiedName~RoadmapV4FourFormatGateLiveTests"
+
+Expected: four mp4s under demo/PCDU/ROADMAP-V4/, four
+RenderArtifact + four TelemetryObservation PCDU nodes, all
+signed under charter RSA triple. Sreeni eyeballs the four mp4s.
+
+After Sreeni's eyeball OK, brother proceeds to roadmap final
+deploy handshake.

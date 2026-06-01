@@ -1,0 +1,88 @@
+BNOS-PAE-MATERIAL-EMITTER: deterministic MaterialRecipe -> bpy node-group bridge (§3.2 MaterialLibrary's "consumed by EeveeRenderScriptEmitter" seam).
+
+Adds the per-material bpy emitter that was on the §3.3 NOT-IN-SCOPE
+list, completing the symmetry: scene-contents emitter
+(SceneSpecPythonEmitter) + material-look emitter
+(MaterialRecipePythonEmitter) both exist as separate pure-static
+primitives, run in that order (material FIRST so groups exist
+before scene objects bind to them), and feed the same Blender host
+the runner already drives via EeveeRenderScriptEmitter for render
+path.
+
+  src/SharedLibrary/Intelligence/Pae/V1/MaterialRecipePythonEmitter.cs
+    Pure-static, deterministic, no I/O. Ns = "rcos.mat.emit".
+    Emit(recipe) -> byte[]:
+      header (Ns / Schema / PacketId / PacketName)
+      import bpy
+      GROUP_NAME = "NG.<PacketName>"
+      bpy.data.node_groups.new(name=..., type="ShaderNodeTree")
+      3x ShaderNodeRGB inputs (Highlight / Mid / Shadow) with
+        color channels emitted as "<n> / 255.0" (deferred divide).
+      ShaderNodeValToRGB color ramp on Lambertian dot(N,L).
+      ShaderNodeFresnel + rim_strength = "<rim> / 100.0".
+      ShaderNodeSubsurfaceScattering with Scale = "<sss> / 100.0".
+      outline_thickness_px as integer literal (0..10 px).
+      ShaderNodeTexNoise with paper_grain_seed as integer literal.
+      NodeGroupOutput socket.
+    Hash(scriptBytes) -> hex (Blake2b-256, bridges into future
+    MaterialBinding.RecipeHashBlake2b cross-bind audit).
+    Refusals: Emit(null) / Hash(null) throw ArgumentNullException.
+
+  tests/IntegrationTests/Pae/MaterialRecipePythonEmitterTests.cs (+13)
+    Determinism:
+      * Identical recipe -> byte-identical script + hash.
+      * All 5 packets produce distinct hashes (5/5 unique).
+    Float-safety invariants (permanent guards):
+      * Script_IsAsciiOnly         (every byte < 128).
+      * Script_HasNoBom            (no UTF-8 BOM at byte 0).
+      * Script_NoFloatLiteralsForColorChannels: regex
+        \b\d+\.\d*[1-9]\d*\b matches 0 times — only ".0"-tailed
+        decimals allowed (divisors 255.0 / 100.0 and alpha 1.0).
+        Locks the deferred-divide pattern: no precomputed channel
+        like 0.957 can ever leak into the emitted script.
+    API surface (presence checks):
+      * import bpy / node_groups.new / ShaderNodeTree.
+      * Exactly 3 ShaderNodeRGB instances + slot keys for
+        Highlight, Mid, Shadow.
+      * ShaderNodeValToRGB, ShaderNodeFresnel,
+        ShaderNodeSubsurfaceScattering, ShaderNodeTexNoise,
+        NodeGroupOutput.
+    Numeric content (locked from MaterialLibrary):
+      * TeluguPainterly emits 244/214/138 / 255.0 channels.
+      * RimIntensity=35 emits "35 / 100.0".
+      * SssApproxStrength=22 emits "22 / 100.0".
+      * OutlineThicknessPx=2 / PaperGrainSeed=17041 as int literals.
+    Trace echo: Ns, Schema, PacketId, PacketName.
+
+Test deltas
+  MaterialRecipePythonEmitterTests:    0 -> 13 passes
+  Pae namespace total:               190 -> 203 (+13)
+  Full charter suite:               9516 -> 9529 passes (+13)
+  Pre-existing failures:              72 -> 72 (unchanged; PipelineApi axis)
+  Skipped:                             5 -> 5 (unchanged)
+  Regressions:                         0
+
+Charter compliance
+  * Pure stateless static class for kernel primitive.
+  * Reason-trace Ns "rcos.mat.emit" echoed in every header line.
+  * Sealed records (MaterialRecipe) used unchanged, primary-ctor only.
+  * Determinism: integer-only canonical form, no C#-side float
+    serialization (proven by regex test).
+  * ASCII-only + no-BOM invariants locked by tests.
+  * No --force, no --no-verify.
+
+NOT IN SCOPE (intentionally deferred):
+  * Per-object material slot binding from MaterialBinding into a
+    specific scene object (would require a third emitter that
+    takes a SceneSpec + MaterialBinding pair and assigns
+    object.material_slots[0].material to a Material that wraps
+    the NG.<packet> group). Pickable next.
+  * Wiring the emitter's Hash(scriptBytes) into a new cross-bind
+    audit step in PaeContractAuditor that verifies
+    MaterialBinding.RecipeHashBlake2b also matches the emitted
+    script hash. Future tightening; not required for §3.2 closure.
+  * Real visual validation (Blender host run + golden image). The
+    bytes are deterministic and the API surface is asserted, but
+    "the node-group actually renders the intended look" is a
+    Level-1-visual-validation concern that lives behind a
+    different gate.

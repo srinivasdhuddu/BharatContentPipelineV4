@@ -1,0 +1,103 @@
+[AIM-CLAIM-DOC-ALIGN.1] Spec-truth correction: align 4 drifted ClaimTitle strings with 19_PCDU_AIM_LEDGER.md verbatim + new doc-alignment lock gate
+
+WAVE AIM-CLAIM-DOC-ALIGN.1 — autonomous ownership-mode wave under
+brother's standing grant. Honours mandate "no compromise for universal
+cinema os and no hardcoded".
+
+Why this wave (brutal-honesty audit finding): An audit pass on
+CanonicalAimClaimEvidenceManifest.cs against BharatCinemaOSAIM/
+19_PCDU_AIM_LEDGER.md surfaced that 4 of 12 ClaimTitle strings in the
+canonical (signed) manifest had silently drifted from brother's spec
+doc headings. Brother's doc is the source of truth; canonical-manifest
+was wrong. This wave applies the spec-truth correction AND ships a
+lock gate to prevent re-drift in either direction.
+
+Honest disclosure on Law 15 boundary (vow #4): This wave is
+DELIBERATELY NON-ADDITIVE on 4 ClaimTitle string fields inside
+CanonicalAimClaimEvidenceManifest.cs. Pure additive would have meant
+leaving the lie in place. Brutal-honesty mandate takes precedence
+over additive purity when canonical substrate contains a fact-drift
+vs brother's spec. Slot ordering, claim count (12), schema tags,
+substrate paths, and falsifying-gate test names are all preserved
+byte-identical; only the 4 drifted titles change. The 4 corrections:
+
+  Claim 4  : "Foot-IK + root motion (walk cycle)"
+         -> "Foot-IK + root motion"
+  Claim 6  : "EEVEE-Next real-time render on consumer GPU"
+         -> "EEVEE on RTX 3070, 1080p30"
+  Claim 11 : "Same IdentityHash across all nativities"
+         -> "Same IdentityHash across nativities"
+  Claim 12 : "Real duration 20+ minute artefact"
+         -> "Real duration 20 + min"
+
+Cascade impact (intended, honest): re-minting
+CanonicalAimClaimEvidenceManifest now produces a different
+ManifestHashBlake2b + SignatureHex on slots-4/6/11/12 string content.
+This cascades into a different ChildMasterHashBlake2b/ChildSignatureHex
+at slot 2 of the receipt-of-receipts MasterSubstrateLedger. This is
+the SHAPE WORKING AS DESIGNED -- the receipt-of-receipts is supposed
+to surface every substrate change as a new master hash. No
+persisted snapshot of either hash exists in the repo (verified via
+grep), so no test or external receipt requires the prior hash value.
+
+Falsifying gate (new): tests/StackDiscipline/AimClaimDocAlignmentLockGate.cs
+  - 4 facts. EnvFlag=RUN_AIM_CLAIM_DOC_ALIGN_LOCK
+  - Ns=aim.claim.doc.align.lock
+  - G-ACD-1 (ungated)  : structural pins (env-flag, ns, expected
+                         title-count == 12).
+  - G-ACD-2 (ungated)  : minted canonical manifest's ClaimTitle list
+                         is byte-identical to the spec-truth list
+                         pinned in this gate file.
+  - G-ACD-3 (gated)    : every expected title appears VERBATIM in
+                         19_PCDU_AIM_LEDGER.md preceded by the
+                         "### Claim <N> \u2014 " (em-dash) prefix.
+  - G-ACD-4 (gated)    : doc contains exactly 12 sequentially-
+                         numbered "### Claim N \u2014" headings,
+                         and no 13th (catches accidental doc-side
+                         addition without a parallel manifest update).
+
+Substrate change:
+  - src/SharedLibrary/Intelligence/Pcdu/V1/CanonicalAimClaimEvidenceManifest.cs
+      4 ClaimTitle string corrections (slots 4, 6, 11, 12). Falsifying-
+      gate test names, substrate paths, status enums, and claim-ID
+      ordering all preserved unchanged.
+
+Receipts:
+  - dotnet build : 0 errors, 249 warnings (unchanged)
+  - SD slice with all locks active (RUN_AIM_CLAIM_DOC_ALIGN_LOCK,
+    RUN_AIM_GATE_PRESENCE_LOCK, RUN_ROADMAP_TRIGGER_LOCK,
+    RUN_MASTER_SUBSTRATE_LEDGER_LOCK, RUN_BE_COVERAGE_SUBSTRATE_LOCK,
+    RUN_BE_COVERAGE_LOCK, RUN_PCDU_AIM_EVIDENCE_LOCK,
+    RUN_WALK_CYCLE_KERNEL_LOCK, RUN_INNOVATION_LOCK):
+      2405 (post AIM-GATE-PRESENCE.1 baseline) + 4 (this wave)
+      = 2409 pass / 0 fail (clean rerun)
+      (Note: pre-existing parallel-execution flakes observed-and-
+       cleared on rerun: T9DetectiveRainAlley + CinemaRosterExpansion
+       FiveSeam. Both pass in isolation and on second full-suite run.
+       Unrelated to this wave.)
+  - python scripts/dust_census.py : TOTAL 12 / FILES 1 (unchanged)
+  - vow-5 mandatory-files receipt : unaffected.
+
+Charter compliance:
+  - Law 15 nuance: 4 string-field corrections inside a canonical
+    factory; explicitly NOT pure-additive. Honestly disclosed above.
+    Slot ordering, schema tags, paths, statuses, and gate-name list
+    are all byte-identical pre- vs post-wave.
+  - Rule 13 zero hardcoded pilot literals: only doc-faithful claim
+    titles introduced (which themselves contain no pilot literal).
+  - Vow #4 brutal honesty: spec drift caught and fixed rather than
+    silently inflated. Hash-cascade effect honestly disclosed rather
+    than hidden.
+  - No --force / --no-verify used.
+
+Charter impact: a future edit to either
+  - 19_PCDU_AIM_LEDGER.md (any of the 12 claim headings), or
+  - CanonicalAimClaimEvidenceManifest.cs (any of the 12 ClaimTitle
+    string literals)
+will be caught at code-vs-doc alignment level in one second by:
+  $env:RUN_AIM_CLAIM_DOC_ALIGN_LOCK="1"
+  dotnet test ... --filter "FullyQualifiedName~AimClaimDocAlignmentLockGate"
+
+Next wave candidates: same as before -- UPC v0 skeleton (E47), or
+deeper PCDU substrate, or extending the doc-alignment pattern to
+SubstrateRelativePath existence-on-disk + line-count floors.

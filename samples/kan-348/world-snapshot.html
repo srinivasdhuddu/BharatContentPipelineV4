@@ -1,0 +1,95 @@
+<!doctype html>
+<!--
+  KAN-348 — /world living dashboard offline snapshot.
+
+  Self-contained, no-server. Loads world-snapshot.json (the exact
+  shape that GET /api/world returns from a live OrchestratorService)
+  and renders the four CinemaOS-backed panels in-tab. This is the
+  watchable evidence that the dashboard surface is real.
+
+  Reason-trace: cinema.rcos.ux.world.snapshot
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>KAN-348 /world — living dashboard</title>
+  <style>
+    :root { --rcos-skin:#e7e5da; --rcos-pulse:#ffd34d; --rcos-bg:#0c0c0e; --bad:#ff5e7a; }
+    html,body{margin:0;padding:0;background:var(--rcos-bg);color:var(--rcos-skin);font-family:ui-sans-serif,system-ui,sans-serif;}
+    main{max-width:72rem;margin:0 auto;padding:2.5rem 1.5rem;}
+    h1{font-size:2.25rem;font-weight:600;letter-spacing:-0.02em;margin:0 0 0.5rem;}
+    p.lede{color:rgba(231,229,218,0.7);max-width:42rem;margin:0 0 2rem;}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1rem;}
+    .panel{border:1px solid rgba(231,229,218,0.15);border-radius:.5rem;padding:1rem;background:#000;}
+    .panel h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:rgba(231,229,218,0.5);margin:0 0 .5rem;}
+    .panel h2 .count{color:var(--rcos-pulse);}
+    .panel h2 .count.bad{color:var(--bad);}
+    ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.25rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;}
+    li{display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;}
+    .dim{color:rgba(231,229,218,0.55);}
+    .ok{color:var(--rcos-pulse);} .bad{color:var(--bad);}
+    .badge{display:inline-block;padding:0.125rem 0.5rem;border-radius:999px;background:rgba(255,211,77,0.15);color:var(--rcos-pulse);font-size:0.7rem;}
+    .summary{font-size:.75rem;color:rgba(231,229,218,0.5);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin-bottom:1rem;}
+  </style>
+</head>
+<body>
+  <main data-rcos-surface="world" data-rcos-trace="cinema.rcos.ux.world.snapshot">
+    <h1>/world &mdash; living dashboard <span class="badge">offline snapshot</span></h1>
+    <p class="lede">
+      Four CinemaOS-backed panels rendered from the exact JSON shape
+      <code>GET /api/world</code> returns. View-source to audit every byte
+      of the render code.
+    </p>
+    <p class="summary" id="summary">loading&hellip;</p>
+    <div class="grid">
+      <section class="panel" id="p-compiler"><h2>compiler performance <span class="count">(0)</span></h2><ul></ul></section>
+      <section class="panel" id="p-stages"><h2>stage outcomes <span class="count">(0)</span></h2><ul></ul></section>
+      <section class="panel" id="p-subdomains"><h2>cinemaos subdomains <span class="count">(0)</span></h2><ul></ul></section>
+      <section class="panel" id="p-faults"><h2>asset provider faults <span class="count">(0)</span></h2><ul></ul></section>
+    </div>
+  </main>
+  <script>
+    function row(label, value, klass){
+      return '<li><span>'+label+'</span><span class="'+(klass||'dim')+'">'+value+'</span></li>';
+    }
+    function render(s){
+      document.getElementById('summary').textContent =
+        s.jobCount+' jobs · '+s.receiptCount+' receipts · snapshot '+s.snapshotAtUtcIso;
+
+      const pc = document.getElementById('p-compiler');
+      pc.querySelector('.count').textContent = '('+s.compiler.total+')';
+      pc.querySelector('ul').innerHTML = s.compiler.recent.length
+        ? s.compiler.recent.map(r => row(r.jobId,
+            r.beatCount+'b / '+r.shotCount+'sh / '+r.totalDurationSeconds+'s · '+r.durationMs+'ms')).join('')
+        : '<li class="dim">no compiler receipts yet.</li>';
+
+      const ps = document.getElementById('p-stages');
+      ps.querySelector('.count').textContent = '('+s.stages.total+')  '+s.stages.success+'✓ / '+s.stages.failure+'✗';
+      ps.querySelector('ul').innerHTML = s.stages.byStage.length
+        ? s.stages.byStage.map(r => row(r.stage,
+            r.total+' · <span class="ok">'+r.success+'✓</span> / <span class="'+(r.failure>0?'bad':'dim')+'">'+r.failure+'✗</span>')).join('')
+        : '<li class="dim">no stage receipts yet.</li>';
+
+      const psd = document.getElementById('p-subdomains');
+      psd.querySelector('.count').textContent = '('+s.subdomains.total+')';
+      psd.querySelector('ul').innerHTML = s.subdomains.byAxis.length
+        ? s.subdomains.byAxis.map(r => row(r.axis, r.total)).join('')
+        : '<li class="dim">no subdomain probes recorded yet.</li>';
+
+      const pf = document.getElementById('p-faults');
+      const c = pf.querySelector('.count');
+      c.textContent = '('+s.assetFaults.total+')';
+      c.className = 'count '+(s.assetFaults.total>0?'bad':'ok');
+      pf.querySelector('ul').innerHTML = s.assetFaults.byProvider.length
+        ? s.assetFaults.byProvider.map(r => row(r.category+' / '+r.providerId,
+            '<span class="bad">'+r.total+'</span>')).join('')
+        : '<li class="dim">no honest-failure receipts yet — clean board.</li>';
+    }
+    fetch('./world-snapshot.json')
+      .then(r=>r.json())
+      .then(render)
+      .catch(err=>{document.getElementById('summary').innerHTML='<span style="color:var(--bad)">load failed: '+err+'</span>';});
+  </script>
+</body>
+</html>

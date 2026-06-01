@@ -1,0 +1,69 @@
+E7.M2 — Procedural orchestrator (KAN-221, parent KAN-178)
+
+Deterministic procedural orchestrator: given a SIGNED MotifIdentity
+plus a seed + tempo + bar count + beats-per-bar, emits a finite
+ordered list of NoteEvents assigned to the four canonical stems
+(lead/pad/perc/bass). Refuses unsigned or tampered motifs. Output
+arrangement is signed via MotifArrangementSigner so M5's receipt can
+echo arrangementHash as a verified provenance fact (charter §9).
+
+Determinism contract
+- Two calls with identical inputs return byte-equal NoteEvents and
+  byte-equal signatures.
+- Stem assignment uses splitmix64 keyed by
+  (MotifHashBlake2b prefix, seed, linear-pos) so different seeds
+  reshuffle stems while keeping the scale-degree skeleton identical
+  (raga is preserved across seeds).
+- Time: PulsesPerQuarter = 480 (MIDI standard). One quarter note
+  per event, contiguous.
+- Velocity ∈ [0.6, 0.95) computed from low bits of the splitmix64
+  state.
+
+Ns: cinema.music.real.orchestrator (orchestrator)
+    cinema.music.real.orchestrator.sign (signer)
+
+Files
+- src/SharedLibrary/Intelligence/Music/V1/Orchestrator/NoteEvent.cs
+  Sealed record: StartTickQuarter, DurationTicks, ScaleDegreeIndex,
+  VelocityFraction, StemTag.
+- src/SharedLibrary/Intelligence/Music/V1/Orchestrator/MotifArrangement.cs
+  Sealed record, SchemaTag = "cinema.music.arrangement.v1".
+  Stem constants Lead/Pad/Perc/Bass + PulsesPerQuarter.
+- src/SharedLibrary/Intelligence/Music/V1/Orchestrator/ProceduralOrchestrator.cs
+  Pure-static. Arrange(motif, e, n, seed, tempo, bars, beatsPerBar).
+- src/SharedLibrary/Intelligence/Music/V1/Orchestrator/MotifArrangementSigner.cs
+  Pure-static. Mirrors MotifIdentitySigner / AssetLedgerSigner /
+  SelfCertReceiptSigner exactly.
+
+Tests (Trait Real-M2): 22/22 passed (94 ms)
+- Returns expected event count (bars × beatsPerBar).
+- Deterministic across identical-input calls.
+- Different seeds → same scale-degree skeleton, different stems.
+- ScaleDegrees cycle through canonical tokens.
+- Start ticks contiguous, duration = 1 quarter.
+- Stems always one of {lead, pad, perc, bass}.
+- Velocity ∈ [0.6, 1.0).
+- Refuses unsigned motif (InvalidOperationException).
+- Refuses tampered motif (InvalidOperationException).
+- Null motif → ArgumentNullException.
+- Bad dims (tempo ≤ 0, bars ≤ 0, beats ≤ 0) → ArgumentOutOfRangeException.
+- Empty NotesCanonical → InvalidOperationException.
+- ArrangementSigner roundtrip Verify true.
+- Tamper seed / note-event / tempo → Verify false.
+- Reason helper prefixes Ns.
+
+Charter rules honoured
+- §3 no shortcut flags.
+- §5 reason-trace Ns on every refusal + Reason helper.
+- §6 sealed records primary-ctor only.
+- §7 pure-static orchestrator + signer.
+- §9 signed artefacts via Blake2b-256 + textbook RSA.
+- §12 honest scope: M2 emits a deterministic PLAN. Stem rendering
+  (M3), mixer (M4), receipt (M5), composition (M6) follow.
+
+DoD
+- 15+ tests covering orchestrator + signer (delivered 22) ✔.
+- Charter triple D=2753, E=17, N=3233 throughout.
+- No new failures.
+
+[KAN-175] [KAN-178] [KAN-221]

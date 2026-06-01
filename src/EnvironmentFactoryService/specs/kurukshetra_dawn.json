@@ -1,0 +1,24 @@
+{
+  "id": "kurukshetra_dawn",
+  "displayName": "Kurukshetra Battlefield (Dawn)",
+  "description": "Kurukshetra at first light — golden mist, low warm sun, the moment before the Gita is spoken. Dawn variant of the kurukshetra spec used by the Krishna-Arjuna shot plan.",
+  "scale": "epic",
+  "sky":   { "fallback_rgb": [0.78, 0.62, 0.42], "strength": 0.55 },
+  "sun":   { "loc": [-12, -8, 4], "rotation_deg": [78, 0, 25], "energy": 3.8, "color": [1.0, 0.78, 0.5] },
+  "ground":{ "kind": "plane", "size": 200, "color": [0.55, 0.45, 0.32], "roughness": 0.95 },
+  "geometry_hints": [
+    { "name": "Mountain", "kind": "cone", "count": 5, "loc": [-30, 60, 0], "spacing": [15, 0, 0], "size": [30, 30, 25], "color": [0.5, 0.42, 0.45] },
+    { "name": "Rock",     "kind": "cube",  "count": 6, "loc": [-15, -8, 0.5], "spacing": [6, 0, 0], "size": [1.5, 1.5, 1.0], "color": [0.42, 0.35, 0.3] },
+    { "name": "Banner",   "kind": "cylinder", "count": 3, "loc": [10, 5, 2], "spacing": [4, 0, 0], "size": [0.2, 0.2, 4.0], "color": [0.72, 0.18, 0.15] }
+  ],
+  "camera":{ "loc": [0, -10, 1.7], "rotation_deg": [83, 0, 0], "focal_mm": 35 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/spruit_sunrise_2k.exr",
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/qwantani_dawn_2_2k.exr"
+  ],
+  "mattePrompts": [
+    "wide cinematic matte painting of Kurukshetra battlefield at first dawn, vast plain in gold-amber mist, low rising sun, distant Himalayan silhouette, painterly mythological epic",
+    "Kurukshetra at sunrise, banners catching first golden light, soft long shadows, classical Indian academic realism",
+    "the dawn before the Gita, awe and stillness, painterly oil-portrait color palette"
+  ]
+}

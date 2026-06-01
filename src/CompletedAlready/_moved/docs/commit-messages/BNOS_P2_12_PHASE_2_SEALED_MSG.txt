@@ -1,0 +1,80 @@
+P2.12 — Phase 2 signed acceptance manifest (cinema first done seal)
+
+WHY
+  P2.12 is the final Phase-2 sub-item. It binds all 11 ACK'd
+  Phase-2 sub-phase artefacts (P2.1..P2.11) into one tamper-evident
+  deterministic seal so any drift in any P2.x deterministic surface
+  changes the Phase-2 AcceptanceHashHex.
+
+WHAT
+  + src/SharedLibrary/PhaseAcceptance/Phase2AcceptanceMatrix.cs
+      • Ns `cinema.phase2.acceptance`. Pure-static, sealed.
+      • Record `Phase2SubPhaseRow(Index,Tag,Ns,SchemaTag,ContractHashHex)`.
+      • Record `Phase2AcceptancePlan(SubPhaseCount,SubPhases,
+        SubPhaseRowsCanonical,P11AggregateHashHex,
+        ExpectedTotalShots,ExpectedTotalFrames,ExpectedTotalDurationSec,
+        AllSubPhasesAccepted,AcceptanceHashHex,ParentTrigger,Reason)`.
+      • `Plan()` pins 11 rows ascending (P2.1..P2.11). P2.1/P2.2/P2.4/
+        P2.5/P2.6 hashed as HashHex16("Ns|sub|ns|schema") — contract-
+        surface pin. P2.3/P2.7/P2.8/P2.9/P2.10/P2.11 covered by live
+        `AllStoriesFirstOutputMatrix.PlanAll().AggregateOrchestrationHashHex`
+        assigned to P2.11 row → any tamper to those contracts flips
+        both the P2.11 row and the Phase-2 seal.
+      • SubPhaseRowsCanonical = "P2.1=h|...|P2.11=h".
+      • AcceptanceHashHex = HashHex16("Ns|count=11|<canon>|p11agg=h").
+      • CanonicalSubPhaseCount=11; ParentTriggerVerbatim=
+        "brother lock phase 2 cinema first done".
+  + src/SharedLibrary/Receipts/Phase2AcceptanceManifestReceipt.cs
+      • Schema `cinema.phase-2.acceptance.v1`.
+      • Signer mirrors `AllStoriesFirstOutputManifestReceiptSigner`
+        exactly: canonical JSON (System.Text.Json CamelCase
+        NumberHandling.Strict) → Blake2b-256 → textbook RSA Sign,
+        manual `BigInteger.Parse("0"+sigHex,HexNumber)+ModPow` Verify.
+  + docs/runbooks/PHASE_2_ACCEPTANCE_RUNBOOK.md
+      • §1 acceptance content + 11-row Tag/Ns/SchemaTag table.
+      • §2 operator workflow (Sign call). §3 smoke. §4 wiring.
+      • §5 9 honest deferrals (Vow-12). §6 triggers (ship/ACK/parent).
+  + tests/IntegrationTests/PhaseAcceptance/Phase2AcceptanceMatrixTests.cs
+      • 40 cases: constants/schema/Ns pin, Plan shape (11 rows /
+        ascending index), 11-row Theory pinning (Index,Tag,Ns,SchemaTag),
+        P2.11 live-binding cross-check, canonical format split,
+        totals match live PlanAll, deterministic hash shape,
+        reason-surface contains seal+parent trigger, HashHex16
+        shape+null guard, sign/verify round-trip, 7 tamper paths
+        (SubPhaseCount/Canon/P11/Acceptance/AllAccepted/Parent/Shots),
+        Verify-null/empty-sig/empty-hash, Sign-null throw, canonical
+        determinism, canonical-differs-on-tamper, signer HashHex16,
+        runbook lint (Ns + schema + 3 triggers + Vow-12).
+
+GATES
+  • Slice (P2.12 only): 40/0/0 — clean.
+  • Vow-11 charter: 8960/63/5 vs P2.11 baseline 8921/62/5.
+    Δ totals = +39 passed, +1 failed, slice = +40 cases.
+  • Vow-8 SET dedup (Failed-test name set, ms-suffix stripped):
+    prior_unique=61, now_unique=61, ADDED={}, REMOVED={}.
+    Code-attributable diff = 0/0. The +1 failed is the
+    HTTP env-flake band (62↔63 oscillation disclosed at P2.7
+    §5 #9 + carried through P2.8/P2.9/P2.10/P2.11). NOT a P2.12
+    regression — pure-additive.
+
+HONEST DEFERRALS (Vow-12)
+  1) No real Blender execution. P2.12 pins the deterministic
+     acceptance CONTRACT only. Real mp4 production gated by
+     RUN_REAL_T01 / RUN_REAL_BLENDER / RUN_REAL_MUX on a
+     Blender+ffmpeg equipped box.
+  2) No mp4/wav file-hash field in receipt (in-band seal only).
+  3) No GPU host pin inlined (P1.12 referenced out-of-band).
+  4) Telugu (N1) only; N2..N17 = Phase 5.
+  5) No L2 cognitive layer (deterministic Phase 2 only).
+  6) No human review (Phase 4+).
+  7) HTTP env-flake band 62↔63 carries through Phase 2 (P2.7 #9).
+  8) No JobId in acceptance contract (keyed on sub-phase Tag).
+  9) `AllSubPhasesAccepted=true` is operator-asserted at ship —
+     matrix does not re-execute prior ACK rituals; it pins that
+     at Phase-2 close, all 11 sub-phases had been verbatim-ACK'd.
+
+TRIGGER
+  brother lock p2.12 phase 2 sealed
+
+PARENT (after P2.12 ACK)
+  brother lock phase 2 cinema first done

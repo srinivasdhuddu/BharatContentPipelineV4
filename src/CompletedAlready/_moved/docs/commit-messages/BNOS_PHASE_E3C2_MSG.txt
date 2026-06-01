@@ -1,0 +1,25 @@
+E3.C2 — Tier-C frame cache [KAN-239][KAN-177]
+
+Files (src/SharedLibrary/Intelligence/Tiers/C/V1/Scene/):
+- TierCFrameCacheEntry.cs  sealed record (RequestHash, FrameIndex,
+                            Receipt, FrameBytes: ImmutableArray<byte>)
+- TierCFrameCache.cs        Ns cinema.tier.c.real.frame.cache.
+                            Composite key "{hash}:{frameIndex}".
+                            Store refuses request-unsigned /
+                            receipt-unsigned /
+                            request-receipt-hash-mismatch /
+                            frame-index-mismatch /
+                            bytes-hash-mismatch.
+                            TryLookup re-verifies receipt + re-hashes
+                            bytes + IsDefault guard.
+
+Tests (tests/IntegrationTests/Tiers/C/):
+- TierCFrameCacheTests.cs  Trait("Phase","Real-C2") 9/9 in 50 ms.
+
+Coverage: store→lookup round-trip, distinct frame indices side-by-side,
+miss, refuse unsigned request/receipt/hash-mismatch/bytes-mismatch,
+tampered stored bytes/receipt, default-bytes guard.
+
+Honest scope: in-memory only.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

@@ -1,0 +1,109 @@
+<!doctype html>
+<!--
+  KAN-366 — /reflect pre-render quality reflection offline snapshot.
+
+  Self-contained, no-server. Loads two real signed
+  cinema.rcos.reflection.v1 receipts side-by-side:
+
+    1. reflection-receipt.json       — real Bharat scene (Krishna teaching
+                                       Arjuna at Kurukshetra). Score 61/100
+                                       = warn, render allowed.
+    2. reflection-receipt-flat.json  — flat-emotion adversary. Score 25/100
+                                       = fail, render BLOCKED.
+
+  This is the watchable evidence that the RCI primitive (a) scores along
+  four real axes, and (b) actually blocks render when quality is below
+  threshold.
+
+  Reason-trace: cinema.rcos.ux.reflect.snapshot
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>KAN-366 /reflect — Reflective Cinema Intelligence</title>
+  <style>
+    :root { --skin:#f3efe7; --pulse:#ff6b1a; --warn:#fcd34d; --bad:#f87171; --ink:#0b0c10; --line:rgba(243,239,231,.15); }
+    html,body{margin:0;padding:0;background:var(--ink);color:var(--skin);font-family:ui-sans-serif,system-ui,sans-serif;}
+    main{max-width:64rem;margin:0 auto;padding:2.5rem 1.5rem;}
+    h1{font-size:2.25rem;font-weight:600;letter-spacing:-0.02em;margin:0 0 0.25rem;}
+    .lede{color:rgba(243,239,231,0.7);max-width:42rem;margin:0 0 2rem;}
+    code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(26rem,1fr));gap:1.25rem;}
+    .card{border:1px solid var(--line);border-radius:.5rem;padding:1.25rem;background:#000;}
+    .verdict{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap;}
+    .verdict h2{font-size:1.6rem;font-weight:600;margin:0;}
+    .verdict .score{font-family:ui-monospace,Menlo,monospace;font-size:1.6rem;}
+    .verdict small{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(243,239,231,.5);}
+    .ok{color:var(--pulse);} .warn{color:var(--warn);} .bad{color:var(--bad);}
+    .axes{margin-top:1rem;display:flex;flex-direction:column;gap:.5rem;}
+    .axis{border:1px solid var(--line);border-radius:.3rem;padding:.7rem .8rem;background:rgba(0,0,0,.4);}
+    .axis-head{display:flex;justify-content:space-between;align-items:baseline;}
+    .axis h3{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;margin:0;}
+    .bar{margin-top:.4rem;height:6px;background:rgba(243,239,231,.1);border-radius:3px;overflow:hidden;}
+    .bar > span{display:block;height:100%;}
+    .reason{margin-top:.4rem;font-family:ui-monospace,Menlo,monospace;font-size:.7rem;color:rgba(243,239,231,.6);word-break:break-word;}
+    .meta{margin-top:1rem;font-family:ui-monospace,Menlo,monospace;font-size:.65rem;color:rgba(243,239,231,.4);word-break:break-all;}
+    .badge{display:inline-block;padding:.125rem .5rem;border-radius:999px;background:rgba(255,107,26,.15);color:var(--pulse);font-size:.7rem;vertical-align:middle;}
+    .blocked{background:rgba(248,113,113,.18);color:var(--bad);}
+    .allowed{background:rgba(255,107,26,.18);color:var(--pulse);}
+  </style>
+</head>
+<body>
+  <main data-rcos-surface="reflect" data-rcos-trace="cinema.rcos.ux.reflect.snapshot">
+    <h1>/reflect <span class="badge">offline snapshot</span></h1>
+    <p class="lede">
+      Reflective Cinema Intelligence — pre-render quality reflection along
+      four orthogonal axes (emotion-honesty, pacing, climax, character
+      continuity). Two real signed <code>cinema.rcos.reflection.v1</code>
+      receipts loaded side-by-side: real Bharat scene vs flat-emotion
+      adversary. view-source: audits every byte.
+    </p>
+    <div class="grid">
+      <section class="card" id="real"></section>
+      <section class="card" id="flat"></section>
+    </div>
+  </main>
+  <script>
+    function sevClass(sev){ return sev === 'ok' ? 'ok' : (sev === 'warn' ? 'warn' : 'bad'); }
+    function barColor(sev){ return sev === 'ok' ? 'var(--pulse)' : (sev === 'warn' ? 'var(--warn)' : 'var(--bad)'); }
+    function render(target, label, receipt){
+      const sev = receipt.renderAllowed ? (receipt.verdict === 'pass' ? 'ok' : 'warn') : 'bad';
+      const gate = receipt.renderAllowed
+        ? '<span class="badge allowed">render allowed</span>'
+        : '<span class="badge blocked">render BLOCKED</span>';
+      let axesHtml = '';
+      for (const f of receipt.findings){
+        const sc = sevClass(f.severity);
+        const pct = Math.round((f.score / f.maxScore) * 100);
+        axesHtml +=
+          '<div class="axis">'
+          + '<div class="axis-head"><h3 class="' + sc + '">' + f.axis + '</h3>'
+          + '<span class="mono"><span class="' + sc + '">' + f.score + '</span><span style="opacity:.4">/' + f.maxScore + '</span></span>'
+          + '</div>'
+          + '<div class="bar"><span style="width:' + pct + '%;background:' + barColor(f.severity) + ';"></span></div>'
+          + '<p class="reason">' + f.reason + '</p>'
+          + '</div>';
+      }
+      target.innerHTML =
+        '<p style="margin:0 0 .25rem;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(243,239,231,.5);">' + label + '</p>'
+        + '<div class="verdict">'
+        +   '<div><small>verdict</small><h2 class="' + sevClass(sev) + '">' + receipt.verdict + ' ' + gate + '</h2></div>'
+        +   '<div style="text-align:right"><small>score</small><span class="score ' + sevClass(sev) + '">' + receipt.totalScore + '<span style="opacity:.4">/100</span></span><small>threshold ' + receipt.threshold + '</small></div>'
+        + '</div>'
+        + '<div class="axes">' + axesHtml + '</div>'
+        + '<p class="meta">scene: ' + receipt.sceneId + ' &middot; job: ' + receipt.jobId + ' &middot; seed: ' + receipt.seed + '<br>'
+        + 'reflected: ' + receipt.reflectedAtUtcIso + '<br>'
+        + 'hash: ' + receipt.contentHashBlake2b + '</p>';
+    }
+    Promise.all([
+      fetch('./reflection-receipt.json').then(r=>r.json()),
+      fetch('./reflection-receipt-flat.json').then(r=>r.json()),
+    ]).then(([real, flat]) => {
+      render(document.getElementById('real'), 'real bharat scene · Krishna teaches Arjuna', real);
+      render(document.getElementById('flat'), 'flat-emotion adversary · pacing collapse',  flat);
+    }).catch(err => {
+      document.getElementById('real').innerHTML = '<p class="bad">load failed: ' + err + '</p>';
+    });
+  </script>
+</body>
+</html>

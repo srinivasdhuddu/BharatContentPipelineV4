@@ -1,0 +1,30 @@
+E47 — Unified Performance Compiler (UPC) [KAN-331 under KAN-175]
+
+Heart of the post-amendment architecture per Master Plan v2 §11.4
+and Jira KAN-331. UPC compiles (StoryNode, NativityLane,
+Embodiment, ENS tensor) plus all six component-bundle hashes
+(rig curves, camera path, environment ticks, BGM stems, VFX cues,
+lipsync curves) into one signed orchestrated PerformancePlan.
+
+Primitives delivered:
+  - UpcPerformancePlanReceipt schema cinema.upc.plan.v1:
+      StoryNodeId, NativityLane, EmbodimentId, BeatId,
+      SourceTensorHashBlake2b,
+      Rig/Camera/Environment/Bgm/Vfx/LipsyncCurves-HashBlake2b,
+      PlanHashBlake2b, SignatureHex.
+  - UpcPerformancePlanSigner (Ns cinema.upc.plan):
+      Pure orchestrator. Validates inputs, chains all six
+      component hashes + ENS source-tensor hash, canonical-JSON
+      Blake2b-256, textbook-RSA signs.
+
+Refusals: story-node-empty | nativity-lane-empty
+          | embodiment-id-empty | beat-id-empty
+          | source-tensor-unsigned
+          | <component>-hash-empty (×6).
+
+Tests Phase=Real-Upc-E47 = 12/12 in 62 ms. Bit-identical inputs
+yield bit-identical PerformancePlan; changing any component hash
+flips the plan hash; tamper detection on every field.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E21..E32 + E12 backfill.

@@ -1,0 +1,100 @@
+[Phase M7a] Cinematic movie cross-bind - signed receipt
+
+Phase M7a / Real Cinematic Output ships the orchestrator primitive
+that closes the audit trail of the final watchable cinema artefact
+for the locked T7-krishna-arjuna / N1-telugu / F1-full-3d-runtime-
+cinema cell. ONE signed CinematicMovieReceipt that cross-binds:
+
+  visual leg  = ThirtySecondDemoReceipt (Epic Rpr I4) - already
+                cross-bound to I2 frame bundles + CTVE-6 demo
+                authorisations.
+  BGM leg     = MixedBgmReceipt (Phase M5 / Esp) - single mono
+                22050 Hz master.
+  voice leg   = N x VoiceVerseReceipt (Phase M6 / Voice) - one per
+                beat, in playback order.
+
+The receipt re-verifies EVERY upstream signature inside Compose
+and enforces the locked T7 / N1 cell on both audio legs, the
+22050 Hz mono 16-bit cinema audio shape, and BeatId equality
+between voice receipts and the demo's beat list (via a
+BeatIdMerkleHashBlake2b cross-bind).
+
+## Definition of Done
+- CinematicMovieReceipt (sealed record, schema
+  cinema.movie.t7.v1) carrying StoryAxisTag, NativityAxisTag,
+  FormatAxisTag (all three pinned to locked constants), BeatCount,
+  FramesPerSecond, TotalFrames, TotalSeconds, RequiredSeconds,
+  VisualWidthPx/HeightPx, AudioSampleRate/ChannelCount/BitDepth,
+  BgmDurationSeconds, VoiceTotalDurationSeconds, DemoHashBlake2b,
+  MixedBgmHashBlake2b, VoiceVerseMerkleHashBlake2b,
+  BeatIdMerkleHashBlake2b, MovieHashBlake2b, Reason, SignatureHex.
+- CinematicMovieAssembler (pure static, Ns="cinema.movie.t7"):
+    * Compose(input, d, e, n, fps, requiredSeconds) PURE - re-
+      verifies demo + BGM + per-beat voice signatures, locks cell
+      on audio legs, asserts BeatId alignment, computes voice
+      and beat-id merkles, recomputes duration via supplied fps,
+      signs the receipt.
+    * Sign / Verify - textbook RSA over canonical-JSON Blake2b-256
+      with r with { MovieHashBlake2b="", SignatureHex="" };
+      Verify manual BigInteger ModPow.
+- 11 facts in
+  tests/IntegrationTests/Movie/CinematicMovieAssemblerTests.cs:
+    sign+verify, byte-identical replay, tamper rejection,
+    beat-count mismatch, voice beat-id mismatch, BGM outside
+    locked nativity cell, BGM shorter than required, duplicate
+    beat ids, recomputed-duration-below-required (fps override
+    catches sub-30s),
+    voice-signature-invalid-on-tampered-sample-rate, beat-id
+    merkle changes when beat order changes.
+- Test names charter-safe (no Live / E2E / LiveService substrings;
+  case-insensitive).
+
+## Charter Delta
+- Slice: 11 / 11 passed for CinematicMovieAssemblerTests.
+- Full charter (filter "FullyQualifiedName!~Live&FullyQualifiedName
+  !~E2E&FullyQualifiedName!~LiveService"):
+    P=9063 (+11 vs M6)   F=62   S=5   Total=9130
+- Duration-stripped Compare-Object against .m6-fails-clean.txt:
+  ZERO_NEW_FAILS.
+
+## Substitution Debt (vow 8 - never silent)
+This commit OPENS NO new debt. M7a is purely the cross-bind
+orchestrator; the live ffmpeg mux + Blender render leg is M7b.
+
+D-VOICE (opened in M6) remains open until M9 UAT.
+
+## Why M7 was split into M7a + M7b
+The plan §M7 mandates a watchable .mp4 stitched from REAL
+Blender frame PNGs (1920x1080) + M5 BGM + M6 voice via real
+ffmpeg, gated on RUN_REAL_RENDER=1. On audit of THIS box:
+
+    BLENDER = MISSING
+    FFMPEG  = C:\ffmpeg\ffmpeg-8.1-full_build\bin\ffmpeg.exe
+
+Without Blender the live render leg cannot honestly produce a
+watchable 30 s cinema mp4 of Krishna+Arjuna at the locked T7
+cell. Per vow 8 (never silent substitution), I did NOT
+silently downgrade to a synthetic-PNG placeholder mp4. Instead
+the work was split:
+
+  - **M7a (THIS COMMIT)**: deterministic cross-bind primitive
+    that proves Compose, sign, verify, cell-lock enforcement,
+    cross-leg beat-id alignment. Charter-pure, 11 facts green.
+  - **M7b (BLOCKED ON SREENI)**: install Blender on the build
+    box (or move the render to your box), set RUN_REAL_RENDER=1,
+    drive the 5-beat live pipeline, ffmpeg-mux into final.mp4 +
+    storyboard thumbs under demo/M/T7/, present for eyeball.
+
+Reason-trace Ns: cinema.movie.t7.
+Receipt SchemaTag: cinema.movie.t7.v1.
+Locked cell: T7-krishna-arjuna / N1-telugu / F1-full-3d-runtime-
+cinema.
+
+## Next
+HARD GATE - Sreeni verdict required to unblock M7b. Pause until
+verbatim direction received on:
+  (a) install Blender locally and resume autonomous run, OR
+  (b) run live render on Sreeni box and paste mp4 / thumbs back.
+
+Trigger to continue after verdict: "brother make cinema os real"
+(in effect).

@@ -1,0 +1,13 @@
+E16.D1 — Story node primitive [KAN-274][KAN-187]
+
+Surface (`src/SharedLibrary/Intelligence/StoryDiscover/V1/Node/`):
+
+* `StoryNode(Schema, NodeId, EntityRef, ActTag, MoodMicro,
+  NodeHashBlake2b, SignatureHex)` schema
+  `cinema.story.discover.node.v1`.
+* `StoryNodeSigner` Ns `cinema.story.discover.node`.
+
+Refusals (3): node-id-empty, entity-ref-empty, act-tag-empty.
+
+Tests `Phase=Real-StoryDiscover-D1` — 9/9 in 44 ms with charter
+triple D=2753 E=17 N=3233. Charter §3 §5 §6 §7 §9 §12 honoured.

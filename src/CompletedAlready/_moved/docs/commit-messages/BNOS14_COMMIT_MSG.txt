@@ -1,0 +1,63 @@
+BNOS Commit 14 — Heuristic Audience Model + AudienceLens (closes critic gap G2)
+
+Closes the second post-critic gap (G2) by giving the VM a first-class model
+of the simulated viewer. ML.NET-trained predictors are explicitly REJECTED
+today (zero labelled traces); the deterministic heuristic shipped here is
+the locked single-writer until ≥ 5,000 labelled traces accumulate (re-entry
+per critic-response §7).
+
+WHAT LANDED
+
+SharedLibrary (Audience namespace)
+  - AudienceState                     — sealed record (Engagement, EmotionalResonance, CognitiveLoad, Fatigue), all unit-interval; locked Initial baseline; validating Create() factory + Clamped() projection.
+  - IAudienceSimulator                — pluggable Step(prev, node) interface, deterministic by contract.
+  - DeterministicAudienceSimulator    — locked rule-based projection; per-phase engagement + cognitive gain tables; calm-emotion set; Resolution relief; Clamped output. Constants exposed as public const for test pinning.
+
+SharedLibrary (Vm)
+  - AudienceTrajectory                — internal helper; replays a VM trajectory through any IAudienceSimulator. Reused by both audience validators.
+  - AudienceDisengagementValidator    — soft-fail INarrativeValidator. Activation-gated. Raises 'audience-disengagement' when engagement < floor (default 0.35).
+  - CognitiveOverloadValidator        — soft-fail INarrativeValidator. Activation-gated. Raises 'cognitive-overload' when load > ceiling (default 0.80).
+
+SharedLibrary (Mutation)
+  - ValidatorLabelMapper              — added LabelAudienceDisengagement + LabelCognitiveOverload constants. Slotted "audience" + "cognitive" into Priority below "intent", above "brisque". Locked 9-entry order: [insightface, clip, syncnet, intent, audience, cognitive, brisque, aesthetic, phash]. Added entries to ScorerToLabel.
+
+IntelligenceService (intel.AudienceTraces — single writer per ADR-0010)
+  - AudienceTraceEntity               — Id, NarrativePlanId, JobId, StepIndex, CurrentTimeSeconds, four scalars, SimulatorName, CreatedAt.
+  - IntelDbContext                    — DbSet<AudienceTraceEntity> + OnModelCreating block (HasIndex on NarrativePlanId / JobId / (NarrativePlanId, StepIndex); SimulatorName max-length 80).
+  - BNOS05_AudienceTraces.sql         — idempotent CREATE TABLE intel.AudienceTraces, picked up by IntelMigrationRunner.
+  - IntelligenceService.csproj        — registers BNOS05 with PreserveNewest.
+  - IAudienceTraceRepository / Repo   — Append + AppendBatch + GetByPlan (step-ordered) + GetByJob. Validates required fields + unit-interval scalars; defaults SimulatorName to 'deterministic-audience-v1'.
+  - AudienceTracesController          — api/intel/audience-traces POST + POST batch + GET by-plan/{planId} + GET by-job/{jobId}.
+  - Program.cs                        — DI registration.
+
+Angular (cinematic-ide)
+  - lenses/audience-lens.component.ts — populated standalone signal-component bcp-audience-lens. Renders four scalars as sparklines; red zones overlaid on engagement points below the disengagement floor and load points above the overload ceiling. Inert-by-default [trace] input; UI never derives audience state (§I-3).
+  - cinematic-ide-shell.component.ts  — replaces bcp-audience-lens-placeholder with bcp-audience-lens; new audienceTrace signal feeds it. BrainEvent kinds roster left untouched (no new 'audience-trace' kind in this commit).
+
+TESTS (+34 — well above +24 floor; suite 1750 → 1784)
+
+  - AudienceStateTests                — Initial locked; OOR theory; Clamped pulls into [0,1]; record equality.
+  - DeterministicAudienceSimulatorTests — Name locked; deterministic; per-phase rules pinned; emotion / fatigue / Resolution rules pinned; clamping under stress.
+  - AudienceValidatorsTests           — Both validators: label + soft-fail asserts; pre-gate silence; raises on synthetic disengagement / overload; healthy chain silent; deterministic; custom thresholds honoured.
+  - AudienceTraceRepositoryTests      — Persists + stamps id/createdAt + default sim name; rejects empty plan id; rejects negative step; OOR theory; AppendBatch + GetByPlan ordering; GetByJob filtering.
+  - ValidatorLabelMapperTests.Priority_Table_Is_Locked — updated to pin the 9-entry priority + new ScorerToLabel keys.
+
+LOC REPORT
+
+  - Prod ≈ 666 LOC (new files) + ~25 LOC mods. Total ≈ 690 LOC. Within §K rule #5 cap of 700.
+
+LOCKS HONOURED
+
+  - §I-2 Determinism: simulator + both validators are pure (no clock, no random, no IO). Same-input/same-output verified.
+  - §I-3 VM never generates content: simulator projects scalars only; validators inspect state; AudienceLens never derives audience state UI-side.
+  - §I-4 / ADR-0010: intel.AudienceTraces owned by IntelligenceService, exposed only through the new HTTP surface.
+  - ADR-0012: both validators live below the chokepoint; ICinematicConductor calls into them, never the other way around.
+  - §K rule #5: 690 prod LOC ≤ 700.
+
+ML.NET RESERVATION
+
+  - Explicitly NOT trained at C14 — corpus is empty. AudienceTraceEntity.SimulatorName lets future predictors be A/B-routed alongside 'deterministic-audience-v1' once ≥ 5,000 labelled rows accumulate (re-entry per critic-response §7).
+
+NEXT
+
+  - Commit 15 — Narrative Memory Graph (closes critic gap G3): MemoryThread, INarrativeMemoryStore, intel.MemoryThreads, MemoryClosureValidator, InjectPayoffNode mutator, ThreadLens Angular.

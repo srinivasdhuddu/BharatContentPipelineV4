@@ -1,0 +1,112 @@
+[ASSET-LIBRARY AL8] Predictive Pre-Generation · cold-start dies for planned work
+
+Intelligence #3 of the asset-library lock plan.  Pure-static, in-memory,
+deterministic — closes the cold-start window by pre-generating every
+asset the upcoming Cinema-OS plan will need during idle GPU time.
+
+New surface (src/SharedLibrary/Intelligence/Assets/V2/Predictive/):
+
+  • PredictiveContracts.cs
+      - PlannedJob              — sealed record (jobId, storyId, bcp47,
+                                  ImmutableArray<AssetSearchSpec>).
+      - PredictiveDemand        — sealed 3-verdict union:
+                                    AlreadyCovered | Blocked | Enqueue.
+      - IAssetPredictiveQueue   — Enqueue(spec)→bool deduped /
+                                  Dequeue(max) / Pending() / Count.
+                                  Production = EF over
+                                  ai.AssetPredictiveQueue; tests = list.
+
+  • PredictiveScheduler.cs   (Ns="asset.predict.scheduler")
+      - PlanDemand(source, plan):
+          for each (job, spec) → AssetSearcher.Search:
+              Hit / DegradedHit  → AlreadyCovered (no enqueue)
+              HardBlocked        → Blocked       (no silent override)
+              GenerationRequired → Enqueue       (push to queue)
+      - Push(queue, demands) returns count of NEW enqueues
+        (re-enqueues deduped at queue level).
+      - Output order = input order.  Same (source, plan) → same demand
+        list, byte-equal.
+
+  • PredictiveDrainer.cs   (Ns="asset.predict.drainer")
+      - Drain(queue, factory, registry, blobs, budget):
+          Dequeue up to budget specs.  For each:
+              factory.Submit → Refused          → DrainEntry.FactoryRefused
+                            → Produced          → AssetRegistrar.Register
+                                                → DrainEntry.Drained
+        Returns DrainReport(entries, drained, refused, remainingPending,
+        reason).
+      - Negative budget throws.  Zero budget = no-op (touches nothing).
+      - Refused factory NEVER silently re-queued — operator decides.
+
+Gate (tests/IntegrationTests/AssetLibrary/AssetLibraryV8PredictiveTests.cs):
+
+  Passed!  - Failed: 0, Passed: 18, Skipped: 0, Total: 18 — Duration 68 ms.
+
+  Coverage:
+    Scheduler   — Ns echo, empty plan, missing→Enqueue, existing→
+                  AlreadyCovered, hard-blocked→Blocked (never enqueued),
+                  Push dedupes (50 specs, dup→1 added), determinism
+                  replay, null-arg throws.
+    Queue       — value-equality dedupe.
+    Drainer     — Ns echo, empty queue empty report, zero-budget no-op,
+                  drain-up-to-budget with leftover, Refused factory
+                  surfaces FactoryRefused, negative budget throws,
+                  null-arg throws.
+    End-to-end  — 50-job synthetic plan (5 stories × 10 nativities,
+                  unique Rig per job):
+                    1. Scheduler emits 50 Enqueue demands.
+                    2. Push enqueues all 50 (queue.Count=50).
+                    3. Drainer drains all 50 (factory called 50 times,
+                       registry rows = 50, refused = 0).
+                    4. Re-plan against populated registry →
+                       50 × AlreadyCovered (cold-start dies).
+                    5. Re-Push → 0 newly added (full coverage).
+    Determinism — same plan, two parallel registries → byte-equal
+                  demand reasons.
+
+Honest call-outs (charter rule #12):
+
+  • IAssetPredictiveQueue is a PURE INTERFACE at this phase.  No EF
+    DbContext touch and no real ai.AssetPredictiveQueue migration —
+    operator-WIP migrations elsewhere must not be perturbed.  Tests
+    bind a List<T>-backed in-mem queue with a lock; production EF
+    binding is a downstream phase, surface unchanged.
+
+  • Drainer is a SYNCHRONOUS pure function.  The "background worker
+    during idle GPU windows" framing in the lock plan is the
+    production binding (a hosted service that calls Drain on a timer
+    when the Cinema-OS scheduler reports idle).  The seam shape and
+    determinism guarantee are independent of the host.
+
+  • Drainer has NO retry / exponential backoff.  A Refused factory
+    surfaces as DrainEntry.FactoryRefused and is dropped — operator-
+    visible, never silently re-queued.  That is intentional; retry
+    policy belongs upstream (Cinema-OS resilience layer), not in the
+    deterministic core.
+
+  • Queue dedupe uses value-equality of GenerationSpec (record equals,
+    incl. cue array).  Two scheduler passes over the same plan won't
+    bloat the queue; new RequiredCues compositions will (correctly)
+    enqueue.
+
+  • Cycle-safety: a job whose spec yields HardBlocked is NEVER
+    silently routed to a different (Kind, Bcp47) — the demand is
+    surfaced as Blocked and the operator decides whether to relax
+    the cue policy.
+
+Charter rules upheld:
+  · Trigger-phrase advancement only (received "brother proceed asset library phase AL8").
+  · No --force, no --no-verify.
+  · Sealed records primary-ctor only · no body validators.
+  · Pure-static stateless primitives.
+  · Reason-trace Ns echoed in every Reason on three axes
+    (asset.predict.scheduler / asset.predict.drainer + queue contracts).
+  · Determinism contract: no clock, no PRNG; 50-job replay byte-equal.
+  · Honest verdicts — Refused factory never silenced; HardBlocked
+    never silently rerouted; cold-start coverage proven by re-plan
+    yielding 50 × AlreadyCovered (NOT GenerationRequired).
+
+Plan row flipped:
+  | AL8 | 🟢 gate-sealed (development) | ⏳ | ⏳ | KAN-93 |
+
+Next trigger: "brother proceed asset library phase AL9".

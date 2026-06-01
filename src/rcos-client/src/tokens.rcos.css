@@ -1,0 +1,29 @@
+/**
+ * Brother-named design tokens.
+ *
+ * `tokens.rcos.css` is the single source of truth for the look of Real Cinema OS.
+ * Tailwind reads these via `var(--rcos-*)` in `tailwind.config.js`.
+ */
+
+:root {
+  /* Ink = deep cinematic background (charcoal, near-black). */
+  --rcos-ink: #0b0c10;
+
+  /* Skin = primary readable text on ink. */
+  --rcos-skin: #f3efe7;
+
+  /* Pulse = brother-grade accent for live state (saffron-ember). */
+  --rcos-pulse: #ff6b1a;
+
+  /* Veil = soft overlay for cards / panels. */
+  --rcos-veil: rgba(243, 239, 231, 0.06);
+
+  /* Ember = focus / signature receipt verified. */
+  --rcos-ember: #ffb347;
+
+  /* Type rhythm. */
+  --rcos-line: 1.5;
+  --rcos-radius: 14px;
+
+  color-scheme: dark;
+}

@@ -1,0 +1,141 @@
+{
+  "Schema": "cinema.rcos.world.synthesis.v1",
+  "JobId": "job_kan_351_kurukshetra",
+  "WorldId": "kurukshetra",
+  "ScaleTier": "Epic",
+  "SeedHashBlake2b": "D1BA722F8334DC6C3B2D7C102A70803573ED60F530CE950B612A83CDF0D4F78C",
+  "Terrain": {
+    "WidthMetres": 1024,
+    "DepthMetres": 1024,
+    "HeightmapTileMetres": 64,
+    "MinElevationMillis": 400,
+    "MaxElevationMillis": 10707,
+    "MeanElevationMillis": 6229,
+    "RoughnessThousandths": 14,
+    "HeightmapSeedHashBlake2b": "9F18C17742DFF71A4321036A69B25D2F91F71FBE84781111F327306934C71D74"
+  },
+  "ScatterRules": [
+    {
+      "Tag": "dust",
+      "DensityPerSquareMetreThousandths": 800,
+      "SlopeMaskMaxThousandths": 900,
+      "SourceMeshPath": "assets/kurukshetra/dust.gltf",
+      "RotationJitterDegrees": 8
+    },
+    {
+      "Tag": "scrub",
+      "DensityPerSquareMetreThousandths": 90,
+      "SlopeMaskMaxThousandths": 650,
+      "SourceMeshPath": "assets/kurukshetra/scrub.gltf",
+      "RotationJitterDegrees": 20
+    },
+    {
+      "Tag": "boulder",
+      "DensityPerSquareMetreThousandths": 12,
+      "SlopeMaskMaxThousandths": 450,
+      "SourceMeshPath": "assets/kurukshetra/boulder.gltf",
+      "RotationJitterDegrees": 45
+    }
+  ],
+  "NodeGraph": [
+    {
+      "Index": 0,
+      "NodeType": "GeometryNodeMeshGrid",
+      "Inputs": [
+        "vertices_x",
+        "vertices_y"
+      ],
+      "Outputs": [
+        "mesh"
+      ]
+    },
+    {
+      "Index": 1,
+      "NodeType": "GeometryNodeImageTexture",
+      "Inputs": [
+        "image:heightmap"
+      ],
+      "Outputs": [
+        "color",
+        "alpha"
+      ]
+    },
+    {
+      "Index": 2,
+      "NodeType": "GeometryNodeSetPosition",
+      "Inputs": [
+        "geometry:0",
+        "offset:1.r"
+      ],
+      "Outputs": [
+        "geometry"
+      ]
+    },
+    {
+      "Index": 3,
+      "NodeType": "GeometryNodeDistributePointsOnFaces",
+      "Inputs": [
+        "mesh:2",
+        "density:scatter.dust"
+      ],
+      "Outputs": [
+        "points"
+      ]
+    },
+    {
+      "Index": 4,
+      "NodeType": "GeometryNodeForeachGeometryElementInput",
+      "Inputs": [
+        "geometry:3"
+      ],
+      "Outputs": [
+        "element"
+      ]
+    },
+    {
+      "Index": 5,
+      "NodeType": "GeometryNodeInstanceOnPoints",
+      "Inputs": [
+        "points:4",
+        "instance:scrub"
+      ],
+      "Outputs": [
+        "instances"
+      ]
+    },
+    {
+      "Index": 6,
+      "NodeType": "GeometryNodeMeshToVolume",
+      "Inputs": [
+        "mesh:2",
+        "density:fog"
+      ],
+      "Outputs": [
+        "volume"
+      ]
+    },
+    {
+      "Index": 7,
+      "NodeType": "NodeGroupOutput",
+      "Inputs": [
+        "geometry:5",
+        "volume:6"
+      ],
+      "Outputs": []
+    }
+  ],
+  "GeometryNodesScriptHashBlake2b": "78A66CAB5A405883E9EC115D3493A4E189D939334887A811FB34EC1C8C17C6FC",
+  "LookDev": {
+    "PreviewWidth": 64,
+    "PreviewHeight": 64,
+    "PreviewHeightmapHashBlake2b": "3089336649CCB7EB6B89281665F0A8D22BDA260FEA9350151919415D74C77C3B",
+    "ContrastScoreThousandths": 687,
+    "CompositionScoreThousandths": 496,
+    "AtmosphericScoreThousandths": 1000,
+    "LookDevAggregateThousandths": 727
+  },
+  "LookDevAccepted": true,
+  "SynthesisedAtUtcIso": "2026-05-12T12:00:00Z",
+  "WorldHashBlake2b": "79C7C41BE51B2AEC3B2A5DC6D4DC1CAEDCF5D87CB48D1651335CA7523B3AE10F",
+  "SignatureHex": "3D9"
+}

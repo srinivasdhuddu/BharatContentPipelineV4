@@ -1,0 +1,17 @@
+E16.D4 — Story path search [KAN-277][KAN-187]
+
+Surface (`src/SharedLibrary/Intelligence/StoryDiscover/V1/Search/`):
+
+* `PathCandidate(PathNodeIds:ImmutableArray<string>,
+  ScoreMicro:long)`.
+* Pure-static `StoryPathSearch.RankPaths(graph, rootNodeId,
+  maxDepth, e, n)` Ns `cinema.story.discover.search`. Deterministic
+  BFS over signed graph; adjacency sorted by (toNodeId, kindTag,
+  weight) ordinal. Emits terminal simple paths (no outgoing edges
+  available within `maxDepth` edges). Output ordered by ScoreMicro
+  desc; ties broken by ordinal join of node ids.
+
+Refusals (3): graph-unsigned, root-missing, max-depth-non-positive.
+
+Tests `Phase=Real-StoryDiscover-D4` — 8/8 in 94 ms with charter
+triple. Charter §3 §5 §7 §12 honoured.

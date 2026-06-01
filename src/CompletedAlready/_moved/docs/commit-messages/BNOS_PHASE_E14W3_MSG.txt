@@ -1,0 +1,15 @@
+E14.W3 — Discrete event v1 [KAN-264][KAN-194]
+
+Surface (`src/SharedLibrary/Intelligence/WorldSim/V1/Event/`):
+
+* `WorldEvent(Schema, RunId, EventId, AtTick, Kind,
+  TargetEntityId, MoodDeltaMicro, PayloadHashBlake2b,
+  ReceiptHashBlake2b, SignatureHex)` schema
+  `cinema.world.sim.event.v1`.
+* `WorldEventSigner` Ns `cinema.world.sim.event`.
+
+Refusals (6): run-id-empty, event-id-empty, kind-empty,
+target-entity-id-empty, at-tick-negative, payload-hash-empty.
+
+Tests `Phase=Real-World-W3` — 11/11 in 51 ms with charter triple
+D=2753 E=17 N=3233. Charter §3 §5 §6 §7 §9 §12 honoured.

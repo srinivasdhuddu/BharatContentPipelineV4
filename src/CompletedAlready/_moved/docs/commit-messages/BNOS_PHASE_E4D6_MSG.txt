@@ -1,0 +1,17 @@
+E4.D6 — Tier-D end-to-end reseal [KAN-249][KAN-183]
+
+Tests (tests/IntegrationTests/Tiers/D/D6TierDResealTests.cs):
+Trait("Phase","Real-D6") 9/9 in 293 ms covering:
+  - Full Tier-D bundle verifies (images + placement + shot).
+  - Image cache bytes roundtrip.
+  - Determinism on twin builds.
+  - Divergence on image seed.
+  - Divergence on placement role order.
+  - Divergence on voice transcript.
+  - Divergence on music motif.
+  - Tampered placement breaks shot assembly (placement-unsigned).
+  - Tampered image breaks shot assembly (image-unsigned).
+
+Aggregate Real-D1..D6: 58/58 green in 377 ms.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

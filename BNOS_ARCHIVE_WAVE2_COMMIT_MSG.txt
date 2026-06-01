@@ -1,0 +1,30 @@
+[ARCHIVE WAVE 2] Move 14 CLOSED-substrate-shipped TASK_*.md files per TASK_INDEX_2026_05_31.md N31.3 triage.
+
+Each task cross-verified to a sealed LockGate in tests/StackDiscipline/:
+  TASK_221_CELL_SMOKE_PASS              -> Matrix221FullLockGate (14/14)
+  TASK_ARCH_QUARANTINE_FIRSTMOVIE       -> PilotFenceLockGate (12/12)
+  TASK_BROTHER_MEMORY_VOW5              -> MemoryCoverageVow5LockGate (12/12)
+  TASK_CINEMATIC_ENTROPY_ENGINE         -> CeeStepperLockGate (14/14)
+  TASK_OUTPUT_FORMATS_AND_NO_ILLUSION   -> NoIllusionAuditorLockGate + TaxonomyLockGate
+  TASK_PHASE_U_UNIVERSAL_CAST_REGISTRY  -> PhaseUUnifiedLockGate (48/48)
+  TASK_QUALITY_BUDGET_CLOUD_GUARDRAILS  -> IdleStopPolicyLockGate (14/14)
+  TASK_SELF_ASSET_CREATION              -> AssetFactoryLockGate (13/13)
+  TASK_STREAM_05_CAMERA                 -> Tier 6.1 motion+camera grammar
+  TASK_STREAM_07_WORLD_NARRATIVE        -> Stream07NarrativeLockGate (14/14)
+  TASK_STREAM_08_REFLECTIVE_POLICY      -> PhaseEAudienceTwinLockGate (12/12)
+  TASK_STREAM_09_VFX_SYMBOLIC           -> Tier63Stream09VfxSymbolicLockGate (24/24)
+  TASK_STREAM_11_OPERATIONS             -> IdleStop + Tier66DeterministicWatchdog
+  TASK_STREAM_12_LONG_HORIZON           -> Tier64Stream12LongHorizonLockGate (27/27)
+
+Authority: TASK_INDEX_2026_05_31.md (N31 Wave N31.3 triage), kept in place
+as live reference.
+
+Honesty (vow #4): 6 OPEN-PARTIAL + 2 DEFER-STAGE-2 TASK files NOT moved -
+they have named gaps remaining:
+  OPEN-PARTIAL  : TASK_BE_COVERAGE_SUFFICIENCY, TASK_BHARAT_UPSCALER,
+                  TASK_EPIC_DERIVATIONS_E35_E51, TASK_STREAM_03_PERFORMANCE,
+                  TASK_STREAM_04_ENVIRONMENT, TASK_STREAM_06_ACOUSTIC,
+                  TASK_STREAM_10_PCDU_AIM_LEDGER
+  DEFER-STAGE-2 : TASK_FILM1_WATCHABLE_OUTPUT, TASK_POC_30SEC_REAL_RENDER
+
+[ARCHIVE WAVE 2 SEALED]

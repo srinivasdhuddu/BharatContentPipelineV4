@@ -1,0 +1,102 @@
+[Phase M2] T7 asset bundle - signed manifest primitive
+
+Phase M2 of `src/MyBrotherMemory/14_RCO_REAL_OUTPUT.md` (the
+Real-Cinematic-Output locked plan). Builds the signed
+asset-manifest surface that M3 (I1 real scene composition)
+will consume to actually place Krishna + Arjuna + Kurukshetra
+on screen.
+
+INCLUDED
+========
+New primitive `SharedLibrary.Intelligence.Asset.V1`:
+
+* `T7AssetEntry` (sealed record, schema
+  `cinema.asset.t7.entry.v1`) - per-asset slot: Kind +
+  RelativePath + SizeBytes + HashBlake2b. Locks the three asset
+  kinds: krishna-character, arjuna-character,
+  kurukshetra-environment.
+
+* `T7AssetBundleReceipt` (sealed record, schema
+  `cinema.asset.t7.bundle.v1`) - the signed manifest. Cross-binds
+  the locked cell (T7-krishna-arjuna / N1-telugu /
+  F1-full-3d-runtime-cinema), the three entries (Ordinal-sorted
+  by Kind), an EntriesCanonical pipe-joined string, the
+  bundle Blake2b-256 hash, reason-trace, and textbook RSA
+  signature. Stage tags pin every failure axis (none, input,
+  entry-count, entry-kind, entry-path, entry-bytes,
+  duplicate-kind, missing-kind). RequiredPathPrefix is
+  `assets/T7_N1_F1/`; RequiredEntryCount is 3.
+
+* `T7AssetBundle` (pure static kernel, Ns = `cinema.asset.t7`)
+  with three entry points:
+    - `Bundle(inputs, d, e, n)`: caller supplies
+      `(kind, relPath, bytes)` triples; kernel validates,
+      hashes per-entry, sorts, builds canonical entries,
+      signs.
+    - `Sign` / `Verify`: mirror the EspBgmSynthesiser
+      signing pattern - canonical JSON over
+      `r with { BundleHashBlake2b="", SignatureHex="" }`,
+      Blake2b-256, RsaModularSign.Sign, manual ModPow verify.
+  Throws `T7AssetBundleFailedException(stage, reason)` on
+  every validation failure; never silent fallback.
+
+Charter tests `tests/IntegrationTests/AssetT7/T7AssetBundleTests`
+(charter-safe namespace + class - no Live/E2E/LiveService
+substring). 14 facts:
+
+  * Happy_path_signs_and_verifies
+  * Entries_are_sorted_ordinal_by_kind
+  * Replay_is_byte_identical
+  * Different_bytes_change_signature
+  * Tamper_on_bundle_hash_breaks_verify
+  * Tamper_on_entries_canonical_breaks_verify
+  * Entry_count_below_required_throws
+  * Entry_count_above_required_throws
+  * Unknown_kind_throws
+  * Duplicate_kind_throws
+  * Empty_path_throws
+  * Path_outside_prefix_throws
+  * Empty_bytes_throws
+  * Per_entry_hash_recorded_is_blake2b_256_hex_64
+
+GATE
+====
+* M2 slice: 14/14 green (`--filter
+  "FullyQualifiedName~T7AssetBundleTests"`).
+* Charter zero-regression confirmed: 8993 passed / 62 failed /
+  5 skipped vs baseline 8979/62/5 -> +14 passed, ZERO new
+  failures. Charter filter
+  `FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService`.
+
+DEBT
+====
+* OPENED: D-ASSET (T7 asset bundle quality) - recorded in
+  `/memories/repo/cinema-os-substitution-debt.md`. The receipt
+  proves the manifest is signed + cross-bound to the locked
+  cell + has the three required slots filled; it does NOT prove
+  the assets are professional 3D art. Charter tests use
+  synthetic deterministic byte stubs. D-ASSET retires under
+  Phase M7 + M9 UAT when brother accepts a watchable 30s mp4.
+
+VOW 8 HONESTY
+=============
+Per `src/MyBrotherMemory/14_RCO_REAL_OUTPUT.md` and the
+lock-practice charter:
+* This commit does NOT yet ship real .glb/.blend binaries -
+  asset bytes are stubbed at the charter layer; live engine /
+  M3+ runtime supplies real bytes via the same surface.
+* This commit does NOT render anything yet - that is M3
+  (I1 real scene composition).
+* The bundle signature ONLY proves the manifest is
+  cryptographically bound; it does NOT prove the resulting
+  scene is "real-world attractive". That is judged at M7
+  Sreeni-eyeball gate and at M9 UAT.
+
+NEXT
+====
+Phase M3 (I1 real scene composition) starts immediately under
+the in-effect trigger `brother make cinema os real`. M3 will
+upgrade RiggedArmatureBpyScript.EmitScript to import the M2
+asset bundle, build 3-point cinematic lighting, place a
+cinematic camera, and produce a single 1920x1080 still proving
+Krishna + Arjuna + Kurukshetra appear together on screen.

@@ -1,0 +1,26 @@
+P-CLEAN S1: quarantine folder DustForTheCinemaOS scaffolded
+
+Authorised by brother 2026-05-30 ("use this path to keep the dust
+for this universal cinema os that you felt slips multiple times and
+refactor the product and make it as world class as went with the
+about analysis").
+
+DustForTheCinemaOS/ is outside the .sln, no build participation. It
+will receive POC contamination in P-CLEAN stages S3-S9:
+
+  S3 - FirstMovie pilot (Krishna-Arjuna canonical script, identity rig,
+       speaker presets, voice controller, acceptance verifier, EEVEE-
+       xvfb dispatcher, kurukshetra route, KurukshetraWorldId const)
+  S4 - TierA Lab producers (SharedLibrary/Intelligence/Lab/TierA/)
+  S5 - Tier-A/B/C router & dispatcher (replaced by 9-dial Format
+       routing in product)
+  S6 - T01..T13 hard-coded matrix rows
+  S7 - Character-branching extracts
+  S8 - Hard-coded keyword/character whitelists
+  S9 - Slideshow/parallax fallback engines
+
+Plan: /memories/repo/P_CLEAN_SUBPLAN.md
+Vision: BharatCinemaOSAIM/AIM.md + 14_TAXONOMY_9_DIALS.md
+Debt ledger: /memories/repo/cinema-os-substitution-debt.md
+
+No product code changed in this commit.

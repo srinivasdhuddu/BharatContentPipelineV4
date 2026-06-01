@@ -1,0 +1,110 @@
+BNOS PINTERP-E5 + ROADMAP-V3 GATE: F1 Full-3D + F4 NPR mp4 from one signed PCDU set.
+
+WHAT
+====
+Two interpreters (F1 = full-3D Eevee Next, F4 = NPR cel-shaded
+Workbench) consume the SAME signed PCDU set and emit two
+distinct mp4 videos parented to the same Performance node:
+
+    Character (Krishna)  + World (Kurukshetra)  + Performance (walk)
+                          |
+                          v
+        RenderArtifact[F1]   RenderArtifact[F4]
+              (mp4)                 (mp4)
+
+Both artifacts are blake2b-hashed, RSA-signed, and pinned in a
+local PcduStore. The Performance NodeId is the *exact same*
+across both renders -- AIM moat property 1 (procedural-from-recipe)
++ 2 (content-addressed DAG) + 6 (signed every node) + 7 (replay)
+demonstrated end-to-end in one command.
+
+WHY PNG-SEQUENCE + EXTERNAL FFMPEG
+==================================
+The installed Blender 5.1.1 (b70da489d7f4) build at
+C:\Program Files\Blender Foundation\blender.exe lacks the FFMPEG
+output enum entirely:
+   TypeError: enum "FFMPEG" not found in
+     ('AVIF','JPEG','OPEN_EXR','PNG','WEBP','BMP','CINEON',
+      'DPX','IRIS','JPEG2000','HDR','TARGA','TARGA_RAW','TIFF')
+Truthful-verdict response (Vow 12): we do NOT silently fake
+muxing. Pipeline is:
+   Blender -> PNG sequence (frame_0001.png ... frame_0048.png)
+   external ffmpeg (8.1 gyan.dev) -> libx264 yuv420p mp4
+Determinism contract holds at the **recipe & PNG-sequence level**.
+mp4 byte-identity is acknowledged encoder-dependent and is
+explicitly *not* part of the claim; the binding claim is the
+signed PCDU lineage + per-format blake2b hash.
+
+FILES ADDED / CHANGED
+=====================
+SRC (new + modified):
+  src/SharedLibrary/Intelligence/Pinterp/V1/F1FullThreeDMp4Emitter.cs
+    -- PNG sequence emitter, Eevee Next, 1024x576@24fps, 48 frames.
+  src/SharedLibrary/Intelligence/Pinterp/V1/F4NprMp4Emitter.cs
+    -- PNG sequence emitter, Workbench FLAT/MATERIAL/cavity,
+       flat color palette assigned by object name:
+          NprCharacter (Krishna blue 0.18,0.32,0.78)
+          NprGround    (tan 0.78,0.62,0.40)
+          NprHill      (umber 0.55,0.45,0.35)
+          NprDust      (sand 0.86,0.72,0.50)
+       warmer paper sky tint (0.92,0.88,0.78).
+
+TESTS:
+  tests/IntegrationTests/Pinterp/F1AndF4InterpreterTests.cs
+    -- 7/7 byte-identity + divergence + format-tag asserts (charter).
+  tests/IntegrationTests/Pinterp/RoadmapV3F1F4FusionGateLiveTests.cs
+    -- 1/1 LIVE gate: real Blender renders both PNG sequences,
+       external ffmpeg muxes mp4, both RenderArtifact PCDUs signed
+       and parented to identical Performance NodeId.
+
+LIVE GATE NODEIDS (this run, seeds Krishna=7 / Kuru=42 / Perf=99):
+  Krishna     : A73E27FB00749468452DAD662347E6D39AB162A7D6716D88F902ED2600DE199B
+  Kurukshetra : CFF9076826E1A0A970A83C1BD98EF270A64FD1F5CBBE98293F661718F61FB701
+  Performance : 63C673DB7D078E13E1CEDC330BCEDE79C62003E15F661E2D43C881B51710322C
+  F1 Artifact : ECB9982B887A90987DDC9D11BEC9ACE0C13D2521F53D0CDA31FC130885F5648E
+  F4 Artifact : 4FE1188652077A37C825BF491038EAF07D697AD4F32C41F372C3D9FD55E29AF8
+
+  F1 mp4 bytes = 31878  blake2b = 7616e1b6ed37a10819c1f26357b895fd70bcb21dfd94c9eb7f44b3c0323c822c
+  F4 mp4 bytes = 31786  blake2b = 883620ccea5163eb9edb197451de2c7fa6e413ac5ab635947f2c2ca814e8781a
+
+  Both share Performance parent; F1.NodeId != F4.NodeId (different
+  Pinterp format tags -> different payload -> different blake2b).
+
+DEMO ARTEFACTS
+==============
+  demo/PCDU/ROADMAP-V3/krishna-kuru-f1.mp4
+  demo/PCDU/ROADMAP-V3/krishna-kuru-f1-thumb.png
+  demo/PCDU/ROADMAP-V3/krishna-kuru-f4.mp4
+  demo/PCDU/ROADMAP-V3/krishna-kuru-f4-thumb.png
+
+CHARTER COMPLIANCE
+==================
+* Vow 3  : no --force, no --no-verify.
+* Vow 4  : determinism contract holds at recipe + PNG-sequence.
+          mp4 muxing acknowledged encoder-dependent (Vow 12).
+* Vow 6  : sealed records, primary ctors only.
+* Vow 7  : pure-static kernels (no instance state in emitters).
+* Vow 8  : signed PCDU lineage; no silent substitution.
+* Vow 9  : Blake2b-256 + RSA fixture triple D=2753 E=17 N=3233.
+* Vow 11 : --filter "FullyQualifiedName!~Live&...!~E2E&...!~LiveService"
+          7/7 charter green; 52/52 across RCOS primitives.
+* Vow 12 : honest disclosure of NPR=Workbench-flat (not toon-ramp
+          shader); Blender 5.1.1 ffmpeg-free build forced external
+          muxing.
+
+LESSON LOGGED
+=============
+ProcessStartInfo + RedirectStandardOutput/Error: NEVER read with
+sequential ReadToEnd(). ffmpeg writes heavily to stderr; sequential
+read deadlocks because stderr pipe buffer fills while we drain
+stdout. Use ReadToEndAsync() on both, then WaitForExit. First
+attempt of this gate hung at 356s on F1 ffmpeg; switching to
+concurrent ReadToEndAsync brought end-to-end runtime to 13s.
+
+NEXT (locked plan)
+==================
+E4.1 engagement scoring primitives (AnticipationCurve,
+RewardDensity, CuriosityGradient, MotionSatisfaction,
+CognitiveLoad, RhythmLock -- pure-static, seed-deterministic;
+Ns rcos.engagement.<axis>), then E6.2/E7 toward Roadmap V4
+(F1+F4+F18+F25 from the same PCDU set).

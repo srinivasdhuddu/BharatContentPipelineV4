@@ -1,0 +1,87 @@
+BNOS-P1.6.1 — Role taxonomy on all 74 prod controllers. Closes the honest
+deferral recorded in P1.6 (commit 6ba0194): every controller now carries
+[Authorize(Roles = BharatRoles.<Tier>)] drawn from the locked 5-tier CSV
+constants. Brother free-hand sub-item.
+
+Reason-trace Ns: cinema.prelaunch.auth.
+
+# Audit (before-state)
+
+P1.6 mechanically applied bare [Authorize] to all 74 prod controllers
+(authentication only). ASP.NET's Roles attribute is an OR-list and does
+not honor BharatRoles.Hierarchy at runtime, so to express
+"floor-role-and-above" we ship explicit CSV constants per tier.
+
+# Work delivered
+
+NEW constants — src/SharedLibrary/Security/Roles.cs
+  BharatRoles.ViewerOrAbove   = "Viewer,Reviewer,Editor,Operator,Admin"
+  BharatRoles.ReviewerOrAbove = "Reviewer,Editor,Operator,Admin"
+  BharatRoles.EditorOrAbove   = "Editor,Operator,Admin"
+  BharatRoles.OperatorOrAbove = "Operator,Admin"
+  BharatRoles.AdminOnly       = "Admin"
+
+NEW tool — tools/apply-controller-roles.ps1
+  Locked 74-entry path -> tier map (audit asserts 74/74 coverage with
+  zero stale entries). Rewrites bare [Authorize] -> role-aware variant.
+  Injects `using SharedLibrary.Security;` where missing.
+
+LOCKED TAXONOMY (74 controllers, 5 tiers)
+  Viewer   (4)  : Stats, Receipts, ReceiptsHub, AssetManifests
+  Reviewer (2)  : ContentService/Review, Orchestrator/Approval
+  Editor   (37) : All AssetFactory + Bgm + Cinematic{LipSync,Render}
+                  + Intelligence + Lab + MotionDirector + Narrative
+                  {AudienceTraces,MultiverseDiag} + SceneIntel +
+                  ScriptAnalyzer + Script + Style + Timeline +
+                  Translation + Validation + Voice (4) + Content
+  Operator (21) : RenderQueue + ContentService/Orchestrator +
+                  Narrative/Conductor + Orchestrator{Adaptive,
+                  Cinematic, CognitivePlan, Content, Experience,
+                  FinalAcceptance, FirstMovie, Intent,
+                  MultilingualRecipe, Orchestrator, Outcome, Pipeline,
+                  PublishProvenance, RenderPath, SlideshowRecipe,
+                  World, WorldSynthesis} + YouTube
+  Admin    (10) : Rum + Orchestrator{CILBus, CilFlow, ConductAndTrace,
+                  Cost, Erse, Multiverse, Parallax, PrivacyLedger,
+                  Reflection}
+
+MODIFIED — 74 production controllers
+  Each: bare [Authorize] -> [Authorize(Roles = BharatRoles.<Tier>)].
+  Each: `using SharedLibrary.Security;` injected where absent.
+
+NEW TESTS — 12 cases in
+  tests/IntegrationTests/Security/ControllerRoleLintTests.cs
+    1. Every_Controller_Has_RoleAware_Authorize  (74/74 pin)
+    2. Every_Controller_Role_Is_Known_Tier       (only the 5 CSV consts)
+    3. No_Bare_Authorize_On_Controllers          (no P1.6 survivor)
+    4. BharatRoles_Exposes_Five_Tier_Constants   (value pin)
+    5. Distribution_Covers_Every_Tier            (no dead tier)
+    6. Sensitive_Controllers_Are_AdminOnly       (Privacy/CIL/Cost/etc.)
+    7. Review_And_Approval_Are_ReviewerOrAbove
+    8. Read_Only_Views_Are_ViewerOrAbove
+    9. Publish_And_Pipeline_Are_OperatorOrAbove
+   10. Every_Controller_Imports_SharedLibrary_Security
+   11. Hierarchy_Csv_Is_Consistent
+   12. Map_Coverage_Equals_Controller_Count
+   13. Distribution_Matches_Locked_Snapshot      (4/2/37/21/10)
+
+# Gates
+
+  Slice (IntegrationTests.Security):  47 / 0 / 0
+       12 new P1.6.1 + 12 P1.6 + 22 P1.5 + 1 misc, all green
+  Charter (Vow-11 filter):            7823 / 43 / 5
+       +13 vs P1.6 baseline 7810/43/5
+       0 new regressions, 43 pre-existing failures unchanged
+       (ADR / RealInventory / Deploy / Intel / Tracker / etc. —
+        same set as P1.1..P1.6 ACK reports).
+
+# Charter discipline
+
+  • No --force, no --no-verify, no shortcut flags.
+  • Audit-before-draft (Rule 13): completed.
+  • Vow-8 gap check: failure set identical to P1.6 baseline.
+  • Reason-trace Ns echoed in every error string.
+  • Hierarchy via CSV (Roles attribute is OR-list); no policy churn.
+
+Trigger to ACK (verbatim only, do not paraphrase):
+  brother lock p1.6.1 controller roles done

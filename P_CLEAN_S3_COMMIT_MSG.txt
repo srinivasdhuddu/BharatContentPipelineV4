@@ -1,0 +1,39 @@
+P-CLEAN S3: TierA Lab producers moved to DustForTheCinemaOS
+
+Per dep audit (S2): SharedLibrary.Intelligence.Lab.TierA had zero
+production consumers outside its own folder; all references were from
+within the folder + tests under tests/IntegrationTests/CinemaOSDev/TierA/.
+Safe to extract as one unit.
+
+Moved (git mv, history preserved):
+  src/SharedLibrary/Intelligence/Lab/TierA/
+    -> DustForTheCinemaOS/TierABLab/src/SharedLibrary/Intelligence/Lab/TierA/
+  tests/IntegrationTests/CinemaOSDev/TierA/
+    -> DustForTheCinemaOS/TierABLab/tests/IntegrationTests/CinemaOSDev/TierA/
+
+  Total: 44 files moved (16 producer + supporting src, 28 test).
+
+Refactored (POC-coupled test stays in product tests, decoupled from TierA):
+  tests/IntegrationTests/CinemaOSDev/Guard/PHashAntiLeakGuardTests.cs
+    - removed `using SharedLibrary.Intelligence.Lab.TierA;`
+    - rewrote `Honest_Lab_Slice_Passes_Inspect` to construct a synthetic
+      clean RenderSlice via existing `WithManifestHex(new string('7', 64))`
+      fixture helper instead of `new TierALabProducer().Produce(...)`.
+    - Guard invariant preserved; test still proves non-leak hex passes
+      `PHashAntiLeakGuard.Inspect` without throw. 6/6 GREEN.
+
+Product DLLs (post-S3):
+  - SharedLibrary.Intelligence.Lab.{Guard,Cache,SelfCert,Fusion} remain.
+  - SharedLibrary.Intelligence.Lab.TierA namespace no longer exists in src.
+  - IRenderSliceProducer interface + FakeRenderSliceProducer
+    (honest fallback) remain in SharedLibrary.Intelligence.Fusion (product).
+
+Verifications:
+  - dotnet build BharatContentPipelineV3.slnx: 0 Error(s), 210 Warning(s)
+    (down from 246; the 36 removed warnings were TierA-internal).
+  - StackDiscipline suite (all phase-lock env flags): 2253 / 0 / 0 GREEN
+    (unchanged — TierA tests did not live in StackDiscipline).
+  - IntegrationTests CinemaOSDev.Guard subset: 6 / 0 / 0 GREEN.
+
+Plan: /memories/repo/P_CLEAN_SUBPLAN.md
+Charter: no --force, no --no-verify.

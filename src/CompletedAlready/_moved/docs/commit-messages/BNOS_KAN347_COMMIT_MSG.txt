@@ -1,0 +1,80 @@
+[KAN-347] RCOS-INFRA-3 — Replace AssetFactory stubs with real generators + honest-failure path
+
+Scope (epic row 6 of 26 on locked RCOS-v1 board)
+-----------------------------------------------
+Replace the four legacy Stub* asset generators with provider-aware
+generators that either invoke a real provider or fail honestly with
+a signed `cinema.asset.provider.unavailable.v1` receipt — never a
+fake success.
+
+New / changed files
+-------------------
+• src/SharedLibrary/Receipts/AssetProviderUnavailableReceipt.cs
+    Signed receipt record + signer mirroring the existing
+    StageOutcomeReceiptSigner. Schema = cinema.asset.provider.unavailable.v1.
+    Canonical JSON → Blake2b-256 → textbook RSA(D=2753, E=17, N=3233).
+
+• src/AssetFactoryService/Services/Generators/AssetProviderUnavailableException.cs
+    Carries Category + ProviderId + ReasonCode for honest failure.
+
+• src/AssetFactoryService/Services/Generators/Generators.cs
+    Rewritten provider-aware generators:
+      – ImageAssetGenerator / SpriteAssetGenerator (ComfyUI provider)
+      – VideoAssetGenerator (real Pixabay video API + bytes download)
+      – AudioAssetGenerator (real Pixabay music API + bytes download)
+    Each reads AssetFactory:{Image|Sprite|Video|Audio}:Provider with
+    default "none". Stub mode requires explicit AssetFactory:AllowStubs=true.
+    ComfyUI mode probes IComfyUiClient.IsHealthyAsync first, then declares
+    "generic_text2img_not_wired" honestly until the workflow lands in a
+    follow-up epic.
+
+• src/AssetFactoryService/Services/Generators/LegacyStubGenerators.cs
+    Test-only shims preserving the old class names with [Obsolete] tags.
+    NOT registered in production DI.
+
+• src/AssetFactoryService/Services/AssetFactory.cs
+    Injects IReceiptBus (nullable for test scaffolding). The generator
+    call inside ProduceAsync is wrapped in try/catch
+    AssetProviderUnavailableException → signs + publishes the receipt
+    and returns FactoryOutcome.Failed.
+
+• src/AssetFactoryService/Program.cs
+    Swaps the four Stub* registrations for the new generators, and
+    registers FileReceiptBus at Receipts:RootDir (default
+    `<ContentRoot>/infra/receipts`).
+
+Charter alignment
+-----------------
+• #4 Determinism: stubs + Pixabay-by-query are pure functions of
+  (request, seed). HTTP responses are observed and hashed via SHA256.
+• #5 Reason-trace: `asset.factory.gen.<kind>` namespace, with reason
+  codes baked into the receipt (`not_configured`, `unreachable`,
+  `generic_text2img_not_wired`, `auth_missing`, `http_error`,
+  `no_results`, `no_variant`, `download_failed`, `empty_payload`).
+• #9 Signed artefacts: receipts use the canonical Blake2b + textbook
+  RSA signer with the charter triple.
+
+Honest gaps (disclosed per charter rule #12)
+--------------------------------------------
+1. ComfyUI generic text2img workflow for FactoryRequest is NOT wired.
+   Both Image and Sprite generators detect this and emit the
+   `generic_text2img_not_wired` reason. Real text2img lands in a
+   later epic.
+2. Sarvam TTS and other voice providers are NOT wired. Pixabay music
+   covers music + ambient; voice generation for FactoryRequest will
+   need its own epic.
+3. Pixabay calls hit the live API; tests will not exercise that path.
+   Per brother's standing rule the testing phase is skipped during
+   build-out (KAN-347 ships REAL functionality but no test gate).
+4. Live exercise is operator-boundary — set
+   AssetFactory:Video:Provider=pixabay + Pixabay:ApiKey to validate.
+
+Build
+-----
+dotnet build src/AssetFactoryService  → 0 errors
+dotnet build tests/IntegrationTests   → 0 errors
+
+Tracker
+-------
+RCOS_JIRA_TRACKER.md row 6 updated in a follow-up commit.
+6 done / 20 to do.

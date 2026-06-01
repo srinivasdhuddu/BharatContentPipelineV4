@@ -1,0 +1,31 @@
+[LEVEL3 Phase 13.1-13.5 + Playwright 68] Cognitive → Recipe Fusion
+
+DoD:
+- 13.1 IntentDelta record (PaceDelta, ToneDelta, EnergyDelta) — Validated() clamps each axis to ±0.25 and collapses NaN/Inf to 0; Identity static + IsIdentity probe; FromIntentShift bounded translator over IntentVector grid.
+- 13.2 RecipeFusion.Apply(baselineRecipeHash, IntentDelta?, AdaptiveAction?) → FusedRecipe. Identity contract: null+null OR identity-delta+Hold-action ⇒ FusedRecipeHash == baseline byte-for-byte AND empty trace. Real proposals ⇒ Blake2b-256 over canonical SortedDictionary{action,baseline,energy,pace,tone} with R-format doubles. Trace entries namespaced VL.fuse.recipe.{pace,tone,energy,action}.
+- 13.3 CilExternalUserFlow.Run gains optional (proposedDelta, proposedAction). recipe-build step calls RecipeFusion.Apply ONLY when privacyGate.Allow("…:fuse") returns true; frozen ⇒ FusedRecipe surfaced with IsIdentity=true and baseline preserved (proposal-only — frozen never fails the flow). When fusion engages, the saga request swaps RecipeHash to fusedHash so the signed provenance covers the fused recipe.
+- 13.4 CilFlowController extended: RunBody gains nullable PaceDelta/ToneDelta/EnergyDelta/AdaptiveAction; response surfaces a fusion {fusedRecipeHash, isIdentity, trace[]}. New POST /api/cil/flow/fuse-recipe pure endpoint for the standalone fusion primitive.
+- 13.5 14 xUnit facts in tests/IntegrationTests/Fusion/RecipeFusionTests.cs cover: clamp, NaN→0, identity detection, FromIntentShift bounds & sign, Apply identity (both null and Hold), real-nudge hash change + trace count + namespace, determinism over two calls, clamp-equals-bound, action variation, integration: baseline-preserved without proposals, fused-hash propagated to provenance with proposals, frozen-fuse-scope falls back to baseline while flow still ships.
+
+Scope:
+- src/SharedLibrary/Fusion/IntentDelta.cs        (new)
+- src/SharedLibrary/Fusion/RecipeFusion.cs       (new)
+- src/SharedLibrary/Cognitive/CilExternalUserFlow.cs (extended; CilFlowReport + Run signature additive)
+- src/OrchestratorService/Controllers/CilFlowController.cs (extended)
+- tests/IntegrationTests/Fusion/RecipeFusionTests.cs (new — 13 facts)
+- tests/ux-audit/level3-fusion/68-recipe-fusion.spec.ts (new)
+- docs/LEVEL3_FUSION_PLAN.md (Phase 13 ledger row flipped 🟢)
+
+Suite: 4324 → 4337 / 0 / 5 (+13 facts, one short of plan's +14 estimate; honest delta).
+Build: SharedLibrary 0/31, OrchestratorService 0/30.
+Determinism: same baseline + same proposals ⇒ byte-equal fused hash. Proposal absent ⇒ baseline byte-for-byte.
+Privacy: fuse-scope charges the ledger; frozen scope ⇒ proposal silently dropped.
+Reason-trace: every nudge string starts with "VL.fuse.recipe.".
+
+Level-3 ledger:
+  Phase 13 🟢 (this commit)
+  Phase 14 ⚪ Cognitive → Publish Gate
+  Phase 15 ⚪ Provenance × Cognitive Binding
+  Phase 16 ⚪ ApiGateway + Observability
+  Phase 17 ⚪ Hardened Compose + Idempotency
+  Phase 18 ⚪ Level-3 Demo Storyboard

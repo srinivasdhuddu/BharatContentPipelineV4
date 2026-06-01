@@ -1,0 +1,124 @@
+{
+  "Schema": "cinema.rcos.multiverse.selection.v1",
+  "JobId": "job_kan_365_multiverse",
+  "BeatIndex": 7,
+  "ParentSeedHashBlake2b": "EEC05B33D525D6B28C6D5527FDC0C1E872FE8562D555C09B388D6AF595726F89",
+  "VariantCount": 12,
+  "Variants": [
+    {
+      "VariantIndex": 0,
+      "ChildSeedHashBlake2b": "D246F3969E9B29E33C3380AA9BB22999C5154B51A3B3545438B736ADA911CA74",
+      "BundleHashBlake2b": "654227707018812B3A310BAF1FF3792411B44CEA3A4E47F9513B0C5336244E78",
+      "EmotionScoreThousandths": 819,
+      "PacingScoreThousandths": 743,
+      "BalanceScoreThousandths": 831,
+      "AggregateScoreThousandths": 797
+    },
+    {
+      "VariantIndex": 1,
+      "ChildSeedHashBlake2b": "5CAA665C18842601F4DBFE1F7F353786755F8EAE6E3A857CA41E7C706D2616EC",
+      "BundleHashBlake2b": "4702EF8597B3EC7DDEBDB0FD86F84A56F6F3E9AB5BBF8D428D4D414EBC598DE0",
+      "EmotionScoreThousandths": 231,
+      "PacingScoreThousandths": 40,
+      "BalanceScoreThousandths": 656,
+      "AggregateScoreThousandths": 309
+    },
+    {
+      "VariantIndex": 2,
+      "ChildSeedHashBlake2b": "4075E1D1F5489801BE8D4052740C1D6AAB02DD0266F8246DBFA0581557504DDB",
+      "BundleHashBlake2b": "FCE05A5CD940849875BB512E7ABFE6A98BBDB9554D7AAF7A7B0DB2CBED7B15BB",
+      "EmotionScoreThousandths": 613,
+      "PacingScoreThousandths": 861,
+      "BalanceScoreThousandths": 689,
+      "AggregateScoreThousandths": 721
+    },
+    {
+      "VariantIndex": 3,
+      "ChildSeedHashBlake2b": "42AED3F4C7D9384DFF2B4DA892703633FDC4A061DA598C39BD3B50DE8B2BDA63",
+      "BundleHashBlake2b": "3280BE7111C5A4CD0138F2D4C4C28AE4C6BC528B9F2DA499DA44C4F13848070F",
+      "EmotionScoreThousandths": 808,
+      "PacingScoreThousandths": 895,
+      "BalanceScoreThousandths": 716,
+      "AggregateScoreThousandths": 806
+    },
+    {
+      "VariantIndex": 4,
+      "ChildSeedHashBlake2b": "463013470D19BFA804E9A6B846A949991121807E69EBC776BBA7CA114AA002E7",
+      "BundleHashBlake2b": "A8A5689B2178412C23EB5F38EBE901A20CE9AF9B439021F81867E60451B2A1CF",
+      "EmotionScoreThousandths": 701,
+      "PacingScoreThousandths": 413,
+      "BalanceScoreThousandths": 909,
+      "AggregateScoreThousandths": 674
+    },
+    {
+      "VariantIndex": 5,
+      "ChildSeedHashBlake2b": "9A91ECA274EA0AF8CC12CF5E09168D4FF45FA3EFA8A571B68326722F3C053F0E",
+      "BundleHashBlake2b": "C309643ABB13294D95FF653FF96C6B6D31DD074EA10EE9C0670883D992426EA7",
+      "EmotionScoreThousandths": 65,
+      "PacingScoreThousandths": 927,
+      "BalanceScoreThousandths": 606,
+      "AggregateScoreThousandths": 532
+    },
+    {
+      "VariantIndex": 6,
+      "ChildSeedHashBlake2b": "22BF1285CA1F456FA3567C785DD1A25B4715462B2210B083606A18C7C62296A1",
+      "BundleHashBlake2b": "E64D923114AA6E16AFF0C89078EB6C53C5B33ED4283AB1CB7150A269CBF1ADDD",
+      "EmotionScoreThousandths": 247,
+      "PacingScoreThousandths": 208,
+      "BalanceScoreThousandths": 804,
+      "AggregateScoreThousandths": 419
+    },
+    {
+      "VariantIndex": 7,
+      "ChildSeedHashBlake2b": "34827492583547B7FC8E7A7AC47F8E3E4D54F40F78FBCD25EBF33409FE4B4B80",
+      "BundleHashBlake2b": "F7C041F7266F6A9D963A153909D78E4C4DC470B0C35604444650FADEF42FED4F",
+      "EmotionScoreThousandths": 606,
+      "PacingScoreThousandths": 60,
+      "BalanceScoreThousandths": 663,
+      "AggregateScoreThousandths": 443
+    },
+    {
+      "VariantIndex": 8,
+      "ChildSeedHashBlake2b": "B058CADB2A0771AF7BF4F54B2A818120AD97C0AA564EA8F38E47AE343CE02DDA",
+      "BundleHashBlake2b": "408D008072E8AD60751D224536DA5A45ED41AB5518B142D2F4BE07820362200A",
+      "EmotionScoreThousandths": 847,
+      "PacingScoreThousandths": 463,
+      "BalanceScoreThousandths": 708,
+      "AggregateScoreThousandths": 672
+    },
+    {
+      "VariantIndex": 9,
+      "ChildSeedHashBlake2b": "D77CCFB355402D3DB33D6167A9E64B17D5DC4D43D710695BD43A58C8750739D7",
+      "BundleHashBlake2b": "CDE604FF3211E0E56A9659277C692BA03FE4AEB019993D443BB1D69384DB03ED",
+      "EmotionScoreThousandths": 138,
+      "PacingScoreThousandths": 739,
+      "BalanceScoreThousandths": 933,
+      "AggregateScoreThousandths": 603
+    },
+    {
+      "VariantIndex": 10,
+      "ChildSeedHashBlake2b": "7F98E887C346F0798AD015BF86883293D5D38ADF4DBDDC90D515CB304387CA34",
+      "BundleHashBlake2b": "D97CA427FA111A7DB1E63D115D3DCE42E8BEAA8CB49020697BA4A96F2A67EDB9",
+      "EmotionScoreThousandths": 590,
+      "PacingScoreThousandths": 727,
+      "BalanceScoreThousandths": 670,
+      "AggregateScoreThousandths": 662
+    },
+    {
+      "VariantIndex": 11,
+      "ChildSeedHashBlake2b": "BCB432DB2081B555B808AD01AEEEB5FB9D00D49EAD240BA3C687F0ED9766AB07",
+      "BundleHashBlake2b": "BBD74AAADC3D7C525B99CCBC4C23AE96A08FC9D8D560F32898BC03E422BA53FA",
+      "EmotionScoreThousandths": 790,
+      "PacingScoreThousandths": 268,
+      "BalanceScoreThousandths": 698,
+      "AggregateScoreThousandths": 585
+    }
+  ],
+  "SelectedVariantIndex": 3,
+  "SelectedVariantBundleHashBlake2b": "3280BE7111C5A4CD0138F2D4C4C28AE4C6BC528B9F2DA499DA44C4F13848070F",
+  "SelectedAggregateScoreThousandths": 806,
+  "FrontierMerkleHashBlake2b": "C967B724F8904C48FEE592F4A088DCD21F1004803AFB6E56C798C596398FD869",
+  "ExploredAtUtcIso": "2026-05-12T12:00:00Z",
+  "SelectionHashBlake2b": "57932A3959A5BD6816A6FB461A3893D8E3A353A2C58DCF1834F327D0E5F99E4B",
+  "SignatureHex": "248"
+}

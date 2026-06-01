@@ -1,0 +1,30 @@
+E28 — Living Dashboard [KAN-201 under KAN-175]
+
+Operator sees world simulator ticking, taste deliberating, music
+composing, twin scoring — all in real time. Observability surfaced
+as living art via signed live snapshots, not log-tail.
+Per Master Plan v2 §11.4 and Jira KAN-201.
+
+Primitives delivered:
+  - LivePanelTick schema cinema.ux.live.tick.v1:
+      PanelTag, PanelEpochCounter, PanelTickCounter,
+      PanelStateHashBlake2b, TickHash, Sig.
+  - LiveDashboardSnapshot schema cinema.ux.live.snapshot.v1:
+      DashboardId, SnapshotAtMicros, Panels,
+      PanelsMerkleHash, SnapshotHash, Sig.
+      Canonical panel tags: world-sim | taste-engine
+        | music-composer | twin-scoring.
+
+Refusals:
+  tick → panel-tag-empty | panel-epoch-negative
+       | panel-tick-negative | panel-state-hash-empty.
+  snapshot → dashboard-id-empty | snapshot-at-non-positive
+           | panels-default/-empty | panel-unsigned
+           | panel-tag-duplicate.
+
+Tests Phase=Real-UxLive-E28 = 12/12 in 82 ms. Four-panel snapshot
+verifies; merkle root over tick-hashes; duplicate panel-tag refused;
+unsigned panel refused; tamper detected.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E29 Creator Surface.

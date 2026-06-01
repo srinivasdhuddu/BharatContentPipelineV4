@@ -1,0 +1,69 @@
+feat(rcos-l4): KAN-349 — /replay/:id public surface with byte-diff strip
+
+RCOS-L4. The public determinism surface. Two replays of the same
+job-seed pair MUST produce byte-identical canonical-JSON receipts.
+The strip is the honest proof, in-tab, no network round-trip.
+
+WHAT'S REAL
+- src/rcos-client/src/app/replay/byte-diff.ts — pure-TS primitive,
+  no deps. computeByteDiff(a, b, width) returns per-cell flags +
+  (lenA, lenB, totalDiffBytes, firstDiffOffset, identical, reason).
+  Cells bucketed to constant `width` (256 default) so the strip is
+  constant-pixel regardless of payload size.
+- src/rcos-client/src/app/replay/replay.surface.ts — standalone,
+  zoneless, signal-based Angular surface. Loads
+  /api/receipts/{:id} snapshot, lets viewer pick a receipt as run A,
+  paste or load a second canonical-JSON payload as run B, and
+  renders the strip + stats table. Public — no auth, no PII.
+- src/rcos-client/src/app/app.routes.ts — /replay/:id route now lazy-
+  loads ReplaySurface (previously a placeholder).
+
+ALGORITHM PROOF
+Validated against three real receipt fixtures in Node:
+    a vs b: { lenA: 2254, lenB: 2254, total: 0, first: -1, identical: true }
+    a vs c: { lenA: 2254, lenB: 2254, total: 1, first: 109, identical: false }
+Clean replay → all-green strip. One flipped byte → red cell at
+offset 109 (inside the planId field of the real KAN-362 receipt).
+
+PER-COMMIT ARTEFACT BAR
+- samples/kan-349/replay-snapshot.html — fully self-contained, no-
+  server offline byte-diff strip. Loads three real receipt files,
+  renders two diff cards (clean + tampered). view-source: audits
+  every byte of the algorithm.
+- samples/kan-349/run-a-receipt.json — byte-equal copy of the signed
+  KAN-362 receipt.
+- samples/kan-349/run-b-receipt.json — byte-equal copy of run-a
+  (simulates clean replay).
+- samples/kan-349/run-c-tampered.json — byte-equal copy of run-a
+  with one byte flipped at offset 109.
+- samples/kan-349/README.md — reproduce steps + honest scope.
+
+BUILD
+- cd src/rcos-client; npm run build — clean. replay-surface lazy
+  chunk 8.56 kB raw / 3.00 kB gzip.
+
+REASON-TRACE
+- cinema.rcos.ux.replay            (surface)
+- cinema.rcos.ux.replay.bytediff   (primitive)
+- cinema.rcos.ux.replay.snapshot   (offline artefact)
+
+HONEST SCOPE
+- Diff is over canonical-JSON bytes of the public receipt envelope
+  (the trust artefact). Binary asset (mp3 / mp4) byte-equality is
+  owned by each asset provider's domain epic — the receipt's
+  outputDigestBlake2bHex already cryptographically commits to those
+  bytes.
+- Side-by-side hex viewer scroll-locked to firstDiffOffset is
+  intentionally deferred; the strip + offset readout already prove
+  the determinism claim and the API contract is wide enough to add
+  the hex viewer later without changes.
+- Test gate skipped per build-phase rule. Stage-2 Testing Master
+  Epic adds a Playwright e2e on the strip's data-identical attribute.
+- Jira KAN-349 transitions deferred — Atlassian token expired.
+
+NOT TOUCHED
+- Receipt schemas, signer, asset providers, BlenderWorker,
+  IndicTtsService, /forge, /why — all KAN-349 work is additive.
+
+Tracker: docs/RCOS_JIRA_TRACKER.md row 10 KAN-349 → Done. Totals
+"10 done / 16 to do". Next pick row 11 KAN-348 (RCOS-L5 /world).

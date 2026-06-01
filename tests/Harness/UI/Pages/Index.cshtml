@@ -1,0 +1,36 @@
+@page
+@{
+    ViewData["Title"] = "Bharat Harness Dashboard";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <style>
+        body { font: 14px/1.5 system-ui; max-width: 980px; margin: 1rem auto; padding: 0 1rem; }
+        h1 { font-size: 1.4rem; }
+        table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background: #f4f4f8; }
+        button { padding: 6px 14px; cursor: pointer; }
+        .ok { color: #16a34a; } .fail { color: #dc2626; }
+    </style>
+</head>
+<body>
+    <h1>Bharat Harness Dashboard</h1>
+    <p>HARNESS.8 — minimal Razor Pages UI.  Lists all built-in scenarios; click <em>Run</em>
+       to invoke a scenario against the in-process Testcontainers fixture.  Logs stream in
+       below; artefacts (MP4, JSON, screenshots) are linked when complete.</p>
+    <div id="scenarios">Loading…</div>
+    <script>
+        fetch('/api/scenarios').then(r => r.json()).then(rows => {
+            const tbl = ['<table><tr><th>Id</th><th>Description</th><th>Action</th></tr>'];
+            rows.forEach(r => tbl.push(`<tr><td>${r.id}</td><td>${r.description}</td>` +
+                `<td><button disabled title="full impl at HARNESS.7+8 wire-up">Run</button></td></tr>`));
+            tbl.push('</table>');
+            document.getElementById('scenarios').innerHTML = tbl.join('');
+        });
+    </script>
+</body>
+</html>

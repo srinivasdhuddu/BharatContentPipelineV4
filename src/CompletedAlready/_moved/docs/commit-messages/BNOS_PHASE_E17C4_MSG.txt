@@ -1,0 +1,12 @@
+E17.C4 — Canon lookup [KAN-283][KAN-186]
+
+Surface (`src/SharedLibrary/Intelligence/Canon/V1/Lookup/`):
+
+* Pure-static `CanonLookup.MatchByArchetype(corpus, archetypeTag,
+  e, n) → ImmutableArray<CanonEntry>` Ns `cinema.canon.lookup`.
+  Re-verifies corpus signature, then filters entries by ordinal
+  match on `ArchetypeTag` and sorts ordinal by `EntryId`.
+
+Refusals (2): corpus-unsigned, archetype-tag-empty.
+
+Tests `Phase=Real-Canon-C4` — 6/6 in 61 ms with charter triple.

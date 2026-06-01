@@ -1,0 +1,20 @@
+{
+  "id": "generic_forest",
+  "displayName": "Generic Forest",
+  "description": "Reusable forest clearing — for travel, exile, hermit scenes.",
+  "scale": "intimate",
+  "sky":   { "fallback_rgb": [0.4, 0.6, 0.5], "strength": 1.0 },
+  "sun":   { "loc": [4, -4, 8], "rotation_deg": [50, 0, 40], "energy": 3.0, "color": [1.0, 0.95, 0.8] },
+  "ground":{ "kind": "plane", "size": 80, "color": [0.3, 0.42, 0.22], "roughness": 0.9 },
+  "geometry_hints": [
+    { "name": "TreeTrunk", "kind": "cylinder", "count": 6, "loc": [-10, 6, 1.5], "spacing": [4, 0, 0], "size": [0.7, 0.7, 3.5], "color": [0.32, 0.22, 0.12] },
+    { "name": "TreeCanopy","kind": "sphere",   "count": 6, "loc": [-10, 6, 4.5], "spacing": [4, 0, 0], "size": [3.0, 3.0, 3.0], "color": [0.18, 0.4, 0.18] }
+  ],
+  "camera":{ "loc": [0, -7, 1.6], "rotation_deg": [86, 0, 0], "focal_mm": 50 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/forest_slope_2k.exr"
+  ],
+  "mattePrompts": [
+    "generic ancient Indian forest, dappled light, mossy trunks, tranquil, painterly classical art"
+  ]
+}

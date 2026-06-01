@@ -1,0 +1,22 @@
+{
+  "_comment": "DOC.6 — canonical example of a render.locked terminal event for the talking-shorts mode.",
+  "messageId": "9d8c7b6a-5f4e-3d2c-1b0a-908f7e6d5c4b",
+  "correlationId": "5fa3a311-1c1a-4b21-9bb6-6b3f3bb9a7f1",
+  "causationId": "1f4d6c3b-9c1a-4d7e-9f3b-2b14e8d7f8b1",
+  "occurredAtUtc": "2026-04-25T12:04:55Z",
+  "schemaVersion": 1,
+  "messageType": "render.locked",
+  "headers": {
+    "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-9af067aa0ba902b7-01"
+  },
+  "payload": {
+    "jobId": "5fa3a311-1c1a-4b21-9bb6-6b3f3bb9a7f1",
+    "renderMode": "ts",
+    "outputUrl": "/media/jobs/5fa3a311.../final/en.mp4",
+    "thumbnailUrl": "/media/jobs/5fa3a311.../final/en.thumb.jpg",
+    "durationSeconds": 58.4,
+    "byteSize": 12058432,
+    "auditPassed": true,
+    "renderer": "CinematicRenderService"
+  }
+}

@@ -1,0 +1,60 @@
+BNOS C16a — Causal Entity Layer / UNPE-lite (entity model + propagator) (closes critic gap G4 — first half)
+
+Pure SharedLibrary causal substrate that promotes the four locked species (Human / Animal / Nature / Material) to first-class influence sources, plus a deterministic single-forward-pass propagator. Zero HTTP / DB / content generation here — strictly the substrate Commit 16b will integrate into WorldService + CameraOrchestrator.
+
+Files (8 prod, 5 test):
+
+  src/SharedLibrary/Narrative/Causal/EntityType.cs
+    - locked enum [Human=0, Animal=1, Nature=2, Material=3] + CausalTagKeys.EntitySources
+
+  src/SharedLibrary/Narrative/Causal/InfluenceProfile.cs
+    - record (Energy, Stability, Aggression, Reactivity), [0,1] clamped, Neutral baseline,
+      Create/Clamped, internal Clamp01
+
+  src/SharedLibrary/Narrative/Causal/NarrativeEntity.cs
+    - record (Id, Name, Type, Profile); Create rejects blank id/name/null profile
+
+  src/SharedLibrary/Narrative/Causal/EntityState.cs
+    - record (EntityId, Energy, Stability, Aggression, Reactivity); From(entity); Clamped();
+      InfluenceMagnitude() = mean of four axes (consumed by C16b camera focus)
+
+  src/SharedLibrary/Narrative/Causal/InteractionEffect.cs
+    - additive delta record + Zero singleton
+
+  src/SharedLibrary/Narrative/Causal/InteractionRule.cs
+    - record (Name, SourceType, TargetType, MinSourceEnergy, Effect); validating Create
+
+  src/SharedLibrary/Narrative/Causal/InteractionRuleRegistry.cs
+    - IInteractionRuleRegistry + DefaultInteractionRuleRegistry with locked 6-rule order:
+        1. nature-rattles-human
+        2. nature-spooks-animal
+        3. human-pressures-human
+        4. human-charges-material
+        5. material-startles-human
+        6. animal-alerts-human
+
+  src/SharedLibrary/Narrative/Causal/CausalPropagator.cs
+    - pure static Propagate(entities, currentStates, sourceEntityIds, registry, maxDepth=3)
+    - BFS by hop, sources Ordinal-sorted per level, rules walked in registry order,
+      (sourceId|ruleName|targetId) triple deduped per beat, effect scaled by target reactivity,
+      saturation skips edge emission, bounded by maxDepth (default 3, hard cap on explosion).
+    - Emits CausalEdge(SourceEntityId, RuleName, TargetEntityId, Effect, Depth) +
+      CausalPropagationResult(States, Edges).
+
+  tests/IntegrationTests/Narrative/Causal/InfluenceProfileTests.cs
+  tests/IntegrationTests/Narrative/Causal/NarrativeEntityTests.cs
+  tests/IntegrationTests/Narrative/Causal/EntityStateTests.cs
+  tests/IntegrationTests/Narrative/Causal/InteractionRuleRegistryTests.cs   (pins locked rule order)
+  tests/IntegrationTests/Narrative/Causal/CausalPropagatorTests.cs
+
+Locks honoured:
+  - §I-2 deterministic: no clock, no random, no IO; replay-equal byte-identical edge trace.
+  - §I-3 inert: no graph mutation, no content generation.
+  - §I-4 / ADR-0010: no intel.* writes (single-writer surface lands in C16b).
+  - ADR-0012: pure utility BELOW ICinematicConductor.
+  - §K rule #5: 372 / 700 prod LOC.
+
+Verification:
+  - xUnit suite: 1861 / 0 / 5 (+33 from 1828; floor +28 — exceeded by +5).
+  - Prod LOC: 372 / 700.
+  - Branch: feature/bnos-16-causal-entity (off 3ae743b — Commit 15).

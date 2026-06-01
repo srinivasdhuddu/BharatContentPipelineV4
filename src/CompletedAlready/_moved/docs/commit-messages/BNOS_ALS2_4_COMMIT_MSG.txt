@@ -1,0 +1,81 @@
+[ASSET-LIBRARY ALS2-4] Drift approval pump · approved-only · retry-safe
+
+Phase ALS2-4 of the Asset Library Stage-2 lock plan: hosted background
+service that polls drift proposals where OperatorVerdict='Approved'
+AND ResolvedAssetId IS NULL, and pipes each one into the V2 predictive
+queue.  Operator approval still gates; the pump is a pure projection
+of approved-not-yet-resolved proposals onto IAssetPredictiveQueue.
+
+Charter rules upheld
+- Sealed records, primary-constructor only.
+- Reason-trace Ns="asset.drift.pump" echoed in every row Reason
+  (and Ns="asset.drift.resolver" on the EF resolver mutations).
+- No --force, no --no-verify, no shortcut flags.
+- No silent fallback. Enqueue exceptions surface honestly as
+  DriftPumpAction.Failed + log WARN; the pump leaves the proposal
+  untouched (no ResolvedAssetId stamp), so the next tick retries.
+- No silent re-route in the resolver: MarkResolved refuses to stamp
+  Pending/Rejected rows, refuses silent re-stamp to a different asset.
+- Honest verdict: this phase's gate uses fakes for both
+  IDriftApprovalResolver and IAssetPredictiveQueue. The EF resolver
+  (EfDriftApprovalResolver) is wired in DI but its EF coverage lands
+  in the Stage-2 epic (real ai schema verify), not in this gate.
+
+Files landed
+- src/AssetIntelligenceService/Services/Drift/IDriftApprovalResolver.cs (NEW)
+  - Tiny query/mutate surface: ApprovedAndUnresolved() + MarkResolved().
+- src/AssetIntelligenceService/Services/Drift/EfDriftApprovalResolver.cs (NEW)
+  - EF impl over ai.AssetGenerationProposals.
+  - Singleton-safe via per-call IServiceScope (mirrors ALS2-2 stores).
+  - MarkResolved is idempotent for same (proposalId, assetId);
+    refuses non-Approved rows + refuses silent re-stamp.
+- src/AssetIntelligenceService/Services/Drift/DriftApprovalPump.cs (NEW)
+  - Sealed BackgroundService, primary-ctor.
+  - PumpOnce() — sync test entrypoint (no timer spin).
+  - ExecuteAsync — PeriodicTimer @ DefaultInterval=30s.
+  - Sealed records DriftPumpRow / DriftPumpReport;
+    enum DriftPumpAction { Enqueued, AlreadyQueued, Failed }.
+- src/AssetIntelligenceService/Program.cs
+  - +3 lines: AddSingleton<IDriftApprovalResolver, EfDriftApprovalResolver>;
+    AddHostedService<DriftApprovalPump>.
+- tests/IntegrationTests/AssetLibrary/Stage2/DriftApprovalPumpTests.cs (NEW, 6 facts)
+  - Pump_Enqueues_All_Three_Approved_With_Reason_Trace
+  - Pump_Never_Touches_Pending_Or_Rejected
+  - Pump_Second_Tick_Is_All_AlreadyQueued
+  - Pump_Is_Retry_Safe_When_Enqueue_Throws_Transiently
+  - Pump_Reason_Trace_Ns_Is_Echoed_On_Every_Row
+  - Pump_Order_Matches_Resolver_Deterministic_Order
+- docs/ASSET_LIBRARY_STAGE2_LOCK_PLAN.md
+  - ALS2-4 row → "🟢 gate-sealed (development)".
+
+Gate verdict
+- DriftApprovalPumpTests: 6/0/0 passed.
+- Asset Library suite (excl. Live/E2E/LiveService): 459/0/0
+  (was 453 after ALS2-3; +6 exactly for the new gate facts).
+- No regression in pre-existing AL1..AL10 / ALS2-1 / ALS2-2 / ALS2-3
+  facts.
+
+Honest call-outs
+1. Pump is enqueue-only. Stamping `ResolvedAssetId` once a factory
+   completion signal lands is genuinely deferred to ALS2-5 (provenance
+   write-back at dispatcher). The pump leaves resolution to whoever
+   downstream learns of factory success; MarkResolved is exposed on
+   the resolver for that future caller.
+2. Gate exercises fakes for both dependencies. EfDriftApprovalResolver
+   is registered in DI but its real-EF query path is verified in the
+   Stage-2 testing epic against a live ai schema, not in this
+   development-stage gate.
+3. The 30 s polling interval is the production default; tests override
+   to call PumpOnce() directly to avoid timer spin.
+4. IAssetPredictiveQueue.Enqueue's own dedup invariant (same
+   Kind+Bcp47+Name pending row) is what produces AlreadyQueued on
+   second tick — the pump itself does not maintain a dedup set.
+
+Stage-2 progress
+- ALS2-1 ✅ sealed (c266479 + 3389d4d, gate 15/0/0)
+- ALS2-2 ✅ sealed (e685f12 + ea66a43, gate 9/0/0)
+- ALS2-3 ✅ sealed (fdacaac + b6ae0d7, gate 6/0/0)
+- ALS2-4 🟢 this commit (gate 6/0/0)
+- ALS2-5..6 ⏳ awaiting phase trigger.
+
+Next trigger phrase: "brother proceed asset library stage 2 phase ALS2-5".

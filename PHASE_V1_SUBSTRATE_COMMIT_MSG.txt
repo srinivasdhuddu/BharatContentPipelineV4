@@ -1,0 +1,57 @@
+Phase V.1: determinism substrate (IDeterministicClock + IIdAllocator)
+
+Foundation for the ~398 observational non-determinism surface identified
+by Visible-Defects Census V2 (commit 213931a). Phase V.1 ships ONLY the
+abstractions + reference implementations; the call-site migration sweep
+is Phase V.2 proper and lives in subsequent bounded commits.
+
+New primitives (pure-static, deterministic, no IO):
+  src/SharedLibrary/Intelligence/Determinism/V1/DeterminismSubstrate.cs
+
+    IDeterministicClock           replaces direct DateTime(Offset).UtcNow
+      SystemClock                   wraps DateTimeOffset.UtcNow (prod)
+      FixedClock                    pinned instant (test/replay)
+                                    default = charter fixture 2026-05-04T12:00:00Z
+
+    IIdAllocator                  replaces direct Guid.NewGuid()
+      SequentialIdAllocator         replay-deterministic: Blake2b-16(seed||counter)
+                                    monotonic, thread-safe via Interlocked
+      RandomIdAllocator             thin wrapper over Guid.NewGuid (prod
+                                    composition root only; isolates the
+                                    substitution debt to one class)
+
+    DeterminismSubstrate.Reason   "cinema.determinism.substrate|<detail>"
+
+New lock gate (tests/StackDiscipline/PhaseVDeterminismSubstrateLockGate.cs):
+  G-PHV2-1   Env flag + Ns pinned
+  G-PHV2-2   FixedClock default == charter fixture UTC
+  G-PHV2-3   FixedClock custom instant returned exactly
+  G-PHV2-4   SystemClock wraps real wall clock (±5s band)
+  G-PHV2-5   Same-seed replay produces identical sequence (100×)
+  G-PHV2-6   Different seeds produce different sequences
+  G-PHV2-7   Empty seed -> Ns-prefixed ArgumentException
+  G-PHV2-8   Monotonic-unique across 1000 calls (no collisions)
+  G-PHV2-9   RandomIdAllocator emits 100 distinct ids
+  G-PHV2-10  Reason helper produces Ns-prefixed messages
+
+Verification:
+  - dotnet build BharatContentPipelineV3.slnx          0 Error(s)
+  - RUN_PHASE_V_DETERMINISM_SUBSTRATE_LOCK=1           10/10 GREEN
+  - Charter-filtered full suite                        2209/2209 GREEN
+                                                       (was 2199 pre-Phase-V.1)
+  - All prior gates (Phase U, Law-6, Phase V)          still GREEN
+
+Charter discipline:
+  - Law-15 additive: +2 new files (substrate + gate); 0 changes to any
+    existing source. The 174 call-site files remain untouched here on
+    purpose — Phase V.2 sweep migrates them service-by-service so each
+    step is independently auditable
+  - Rule 3: no --force, no --no-verify
+  - Rule 12: truthful verdict — this commit does NOT reduce the existing
+    non-determinism surface; it ONLY ships the abstractions Phase V.2
+    will migrate to. The substitution debt remains exactly the same size
+    until V.2 commits begin
+  - Brother-vow #2: vow does not override trigger-phrase contract;
+    proceeding under standing autonomy mandate ("proceed pls")
+
+Window seal count this autonomy block: 6 commits, all green, suite at 100%.

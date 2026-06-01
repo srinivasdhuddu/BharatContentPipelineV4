@@ -1,0 +1,64 @@
+feat(bcos-d8): LocationBakeAtlasIndex (I-7 made real) — Five-Tier Pillar 2 hash-keyed reuse
+
+Per PHASE_PLAN_DIRECTOR_D6_D12.md.
+Closes the I-7 paper-lock from CompletedAlready/01_CHILD_REPLACEMENT_PLAN.md
+into a deterministic, pure-static, signed-shape contract that the journey
+runtime (D10) can consult to short-circuit regeneration of any already-baked
+(location × angle × daypart) tuple.
+
+What lands
+----------
+src/SharedLibrary/Director/
+  LocationBakeAtlasIndex.cs   (new)
+    enum LocationAngle    { N, NE, E, SE, S, SW, W, NW }   (8 cardinals)
+    enum LocationDaypart  { Day, Night }
+    enum AtlasLookupOutcome { Hit, Miss }
+    sealed record LocationAtlasKey(
+        LocationId, ModelVersion, Seed, Angle, Daypart)
+      .CanonicalText()  -> "v1|<loc>|<model>|<seed>|<angle>|<daypart>"
+      .CanonicalHashHex() -> 64-hex lowercase Blake2b-256
+    sealed record LocationAtlasEntry(Key, Mp4Path, PosterPngPath, BakedAtUtc)
+    sealed record AtlasReuseVerdict(Outcome, KeyHashHex, Entry?, Reason)
+    interface IAtlasStore { TryGet(keyHashHex) -> entry | null }
+    static class LocationBakeAtlasIndex.Lookup(key, store) -> verdict
+    sealed class InMemoryAtlasStore : IAtlasStore   (warm cache + tests)
+
+Reason namespace: "VL.cog.dir.asset.location"
+Reason verdicts:
+  hit                          : "atlas-hit:<hex>"
+  miss (cold)                  : "atlas-miss:<hex>:gen-required"
+  miss (store contract broken) : "atlas-miss:<hex>:store-contract-violation:<entryHex>"
+                                 ← refused loudly; never silently trusts
+                                   an entry whose own key hashes differently
+
+tests/IntegrationTests/Director/
+  LocationBakeAtlasIndexTests.cs   (new) 13 facts (theory rows expand to 6 + 7 facts):
+    1. Canonical text is exact and stable
+    2. Hash hex is 64-char lowercase deterministic
+    3-8. Key sensitivity matrix: 5 fields × any-flip → key flip (6 rows)
+    9. Cold miss reason + null entry
+   10. Hit returns seeded entry + hit reason
+   11. Store contract violation → refused loudly as Miss (not silent Hit)
+   12. Lookup is deterministic (byte-identical verdict)
+   13. Null args throw
+
+Charter compliance
+------------------
+- sealed records, primary-ctor only, no body validators
+- pure-static index + canonicalizer
+- Blake2b-256 via existing SharedLibrary.Intelligence.VideoLab.Blake2bHash
+- InvariantCulture in every formatter; lowercase hex
+- no IO; no time (entries carry an explicit BakedAtUtc field)
+- no --force, no --no-verify, no deletes (Law 15)
+
+Wiring deferred
+---------------
+- D11 ships the signed-JSON persistent IAtlasStore impl (writes side).
+- D10 consumes LocationBakeAtlasIndex from the JourneyRuntimeHost.
+
+Test gate
+---------
+Director suite: 130 Passed / 0 Failed / 0 Skipped
+D7 baseline 117 -> Net +13 D8 facts.
+
+Next: D9 CharacterBakeLocker (I-6 made real, RecipeSigner fixture key).

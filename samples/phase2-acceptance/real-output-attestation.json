@@ -1,0 +1,15 @@
+{
+  "schema": "cinema.phase-2.real-output-attestation.v1",
+  "rowCount": 0,
+  "rows": [],
+  "rowsCanonical": "",
+  "attestationHashHex": "380C697EFA3F94A3",
+  "parentAcceptanceHashHex": "7879C08E6E61B444",
+  "generatedAtUtcIso": "2026-05-18T11:00:27Z",
+  "operatorId": "srini",
+  "blenderVersion": "5.1.1",
+  "ffmpegVersion": "8.1",
+  "hostMachineLabel": "KADUGOTTI",
+  "contentHashBlake2b": "902E30884ED1D726F6E41532D195CAC879F16964B4BD02E83BDC3DDCF6C338ED",
+  "signatureHex": "7DD"
+}

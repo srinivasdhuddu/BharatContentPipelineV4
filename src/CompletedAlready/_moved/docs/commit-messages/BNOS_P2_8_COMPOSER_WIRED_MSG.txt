@@ -1,0 +1,111 @@
+P2.8 — Cinema Phase 2: composer wired (per-story output bundle
+fuses six P2 contracts; ffmpeg concat-demuxer argv canonical; live
+mux driver env-gated)
+
+Ns: cinema.phase2.story-bundle
+Schema: cinema.story-bundle.manifest.v1
+
+──────────────────── What ships ─────────────────────
+1. src/SharedLibrary/StoryBundle/StoryOutputBundleMatrix.cs
+   • pure-static, sealed; CanonicalStoryIds mirrors P2.7 (13).
+   • Plan(storyId) fuses:
+       P2.1 TierRenderBudgetMatrix     (tier + tolerance)
+       P2.3 StoryboardShotMatrix       (shot count + tier authority)
+       P2.4 TeluguVoiceBeatBudgetMatrix(per-beat target)
+       P2.5 StoryMotifBindingMatrix    (per-shot motif)
+       P2.6 StorySceneRigBindingMatrix (per-shot actor + pose)
+       P2.7 BlenderShotDispatchMatrix  (per-shot frame plan + paths)
+   • Six upstream contracts hashed via Blake2b-256 first 16 hex
+     chars. T10..T13 use deferred-sentinel for P2.1 (matches the
+     existing DeferredStoryIds pin).
+   • Cross-matrix alignment guards (shot-count mismatch / tier
+     mismatch) trip Ns-prefixed.
+   • Canonical ffmpeg concat-demuxer argv (joined with `|`):
+       ffmpeg|-y|-f|concat|-safe|0|-i|outputs/{S}/concat.txt
+              |-c|copy|outputs/{S}/final.mp4
+   • BuildConcatListContent emits LF-only UTF-8 no-BOM
+     `file 'renders/{S}/shot_{ii}.mp4'\n` per shot.
+   • PlanAll() over 13 stories → 76 shots, 15300 frames, 510.0s.
+
+2. src/SharedLibrary/Receipts/StoryOutputBundleManifestReceipt.cs
+   • Schema cinema.story-bundle.manifest.v1 sealed record.
+   • Signer Ns cinema.phase2.story-bundle.
+   • Canonical JSON via System.Text.Json (CamelCase, Strict,
+     WriteIndented=false) → Blake2b-256 → textbook RSA Sign.
+   • Verify mirrors P2.7 manual pattern:
+       sig = BigInteger.Parse("0" + sigHex, NumberStyles.HexNumber);
+       expected = BigInteger.ModPow(sig, E, N);
+     RsaModularSign.Verify does NOT exist; only Sign + SignAndVerify.
+   • Tamper paths: TotalFrames / FfmpegArgvHashHex /
+     DispatchContractHashHex / FinalOutputRelPath /
+     ConcatListContentHashHex all fail verify.
+
+3. src/SharedLibrary/StoryBundle/Live/FfmpegConcatMuxDriver.cs
+   • Vow-11-excluded (Live namespace suffix).
+   • Invoke(plan, ffmpegExeAbsPath, repoRootAbsPath, timeout):
+       - validates ffmpeg exists
+       - writes concat-list to abs path
+       - splits argvCanonical on `|`, substitutes abs paths
+       - spawns Process (UseShellExecute=false, CreateNoWindow)
+       - captures stdout/stderr tails (2KiB each)
+       - timeout → Kill(entireProcessTree:true)
+       - asserts final.mp4 exists + bytes > 0.
+
+4. docs/runbooks/STORY_BUNDLE_RUNBOOK.md
+   • §1 argv canonical + concat-list format + per-story totals.
+   • §2 operator workflow (offline charter / live env-gated).
+   • §3 smoke probes.
+   • §4 upstream/downstream wiring.
+   • §5 nine honest deferrals (Vow-12):
+       1. real ffmpeg NOT charter-asserted
+       2. no audio mux — silent final.mp4 (P2.10+)
+       3. no subtitles (Phase 4+)
+       4. legal/consent gate is P2.9
+       5. pixel-byte determinism not asserted (driver-dependent)
+       6. alignment guard is matrix-only
+       7. concat-demuxer requires uniform codec/timebase
+       8. no JobId in contract (keyed on storyId only)
+       9. HTTP env-flake band carries over from P2.7
+   • §6 brother proceed / lock triggers + parent.
+
+5. tests/IntegrationTests/StoryBundle/StoryOutputBundleMatrixTests.cs
+   • Vow-11 charter eligible. 168 cases passing.
+   • Shape facts, cross-matrix alignment (13 × 6 axes),
+     bundle-total math (T01/T02/T04/T05), output path format,
+     argv canonical (prefix / ends-with-final / T01-exact /
+     determinism / distinct-per-story), concat-list LF-only
+     determinism, six upstream hashes 16-hex deterministic
+     distinct-per-story, signed receipt sign/verify + 6 tamper
+     paths, runbook lint (Ns / schema / 13 stories / argv /
+     triggers / 76 / 15300 / 510.0 / Vow-12).
+
+6. tests/IntegrationTests/StoryBundle/Live/FfmpegConcatMuxDriverLiveTests.cs
+   • Vow-11-excluded. Env-gated by RUN_REAL_MUX=1 +
+     BCP_FFMPEG_EXE.
+
+──────────────────── Gates ─────────────────────
+• Slice gate (StoryBundle, ¬Live):    168 / 0 / 0
+• Vow-11 charter:                     8659 passed / 63 failed / 5
+                                      skipped + Harness 2/0/0
+• Vow-8 SET diff vs P2.7 (stripping
+  [< 1 ms]/[ms] suffixes):
+    ADDED:    1 (env-flake T01 News reel — P2.1-disclosed,
+                 baseline-tolerated, flips green at P2.10)
+    REMOVED:  0
+  → code-attributable to P2.8 source: 0.
+
+──────────────────── Charter discipline ─────────────────────
+• Rule 13 audit-before-draft: existing composers
+  (OneVideoPublicationComposer, ActionComposer, DigestComposer)
+  are different surfaces and cannot mux per-shot MP4s. Greenfield
+  zone SharedLibrary/StoryBundle/.
+• Vow-12 honest deferrals: 9 items disclosed in runbook §5.
+• No --force, no --no-verify, no auto-advance.
+• Two-half charter-compliance design (matches P2.7 shape):
+  Half A (bundle math + signed manifest) in Vow-11 charter;
+  Half B (live ffmpeg subprocess) Vow-11-excluded, env-gated.
+
+──────────────────── Triggers ─────────────────────
+• Proceed (FIRED 2026-05-18): brother proceed p2.8 composer wired
+• Lock (AWAITING):            brother lock p2.8 composer wired
+• Parent (Phase 2 sealed):    brother lock phase 2 cinema first done

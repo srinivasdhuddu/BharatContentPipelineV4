@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<!-- KAN-352 — Pull-to-Regenerate offline snapshot.
+     Reason-trace: cinema.rcos.ux.regen.snapshot
+     No fetch, no scripts touching network. Loads the two signed JSON
+     artefacts that live next to this file via fetch('./erse-bundle.json'),
+     which works under `python -m http.server` and also `file://` in
+     Chromium (with the `--allow-file-access-from-files` flag). View
+     source on this page — every hash you see below is in the JSON. -->
+<meta charset="utf-8">
+<title>RCOS · Pull-to-regenerate · KAN-352</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0d11;
+    --skin: #f4e9dc;
+    --pulse: #ffb479;
+    --axis-pacing:  #f8b4a0;
+    --axis-framing: #fcd34d;
+    --axis-silence: #7dd3fc;
+    --axis-scoring: #f0abfc;
+  }
+  html, body { background: var(--bg); color: var(--skin); margin: 0; }
+  body { font: 15px/1.5 "Inter", system-ui, sans-serif;
+         padding: 32px; max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 36px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  h2 { font-size: 18px; margin: 32px 0 12px; color: var(--pulse); letter-spacing: 0.05em; text-transform: uppercase; }
+  p { color: rgba(244,233,220,.7); }
+  code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; }
+  .meta { font: 12px/1.4 "JetBrains Mono", ui-monospace, monospace; color: rgba(244,233,220,.45); }
+  .ribbon { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+  .card { border: 1px solid; border-radius: 8px; padding: 16px; background: rgba(0,0,0,.3); }
+  .card .axis-label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; }
+  .card .tag { font-size: 18px; font-weight: 600; margin-top: 6px; }
+  .card .score { font-size: 11px; color: rgba(244,233,220,.5); margin-top: 12px; }
+  .bar { height: 4px; border-radius: 2px; background: rgba(244,233,220,.1); overflow: hidden; margin-top: 4px; }
+  .bar > div { height: 100%; }
+  .hash { font-family: "JetBrains Mono", monospace; font-size: 10px; color: rgba(244,233,220,.45); word-break: break-all; margin-top: 8px; }
+  .selected { box-shadow: 0 0 0 2px var(--pulse) inset; }
+  .moment {
+    margin-top: 24px; border: 1px solid rgba(255,180,121,.4); border-radius: 8px;
+    padding: 16px; background: rgba(0,0,0,.25);
+  }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .pill { padding: 2px 8px; border-radius: 4px; background: rgba(255,180,121,.15); color: var(--pulse); font-size: 11px; }
+  .err { color: #f87171; font-family: monospace; }
+</style>
+<body>
+  <h1>Pull to regenerate.</h1>
+  <p>
+    Snapshot of the signed bytes returned by <code>POST /api/erse/propose</code>
+    and <code>POST /api/erse/select</code> on the orchestrator for
+    <code>jobId = job_kan_352_scene_001</code>, <code>beatIndex = 3</code>.
+    Every hash below comes from the JSON next to this file. View source
+    to audit. Reason-trace: <code>cinema.rcos.ux.regen.snapshot</code>.
+  </p>
+
+  <h2>E49 · 4-axis ERSE proposal bundle</h2>
+  <div id="bundle-meta" class="meta"></div>
+  <div id="ribbon" class="ribbon"></div>
+
+  <h2>E29 · Signed creator-moment (Pacing selected)</h2>
+  <div id="moment" class="moment"></div>
+
+<script>
+const AXES = [
+  { axis: "Pacing",  color: "var(--axis-pacing)" },
+  { axis: "Framing", color: "var(--axis-framing)" },
+  { axis: "Silence", color: "var(--axis-silence)" },
+  { axis: "Scoring", color: "var(--axis-scoring)" },
+];
+const colorFor = a => (AXES.find(x => x.axis === a) || {}).color || "#fff";
+
+async function load(path) {
+  try {
+    const r = await fetch(path);
+    if (!r.ok) throw new Error(r.status + " " + r.statusText);
+    return await r.json();
+  } catch (e) {
+    return { __error: String(e) };
+  }
+}
+
+(async () => {
+  const bundle = await load("./erse-bundle.json");
+  const moment = await load("./creator-moment.json");
+
+  const meta = document.getElementById("bundle-meta");
+  const ribbon = document.getElementById("ribbon");
+  const mdiv = document.getElementById("moment");
+
+  if (bundle.__error) {
+    ribbon.innerHTML = `<div class="err">load failed: ${bundle.__error}</div>`;
+  } else {
+    meta.textContent =
+      `schema=${bundle.Schema} · bundleHash=${bundle.BundleHashBlake2b} · ` +
+      `merkle=${bundle.ProposalsMerkleHashBlake2b} · sig=${bundle.SignatureHex}`;
+
+    const selectedAxis = moment && !moment.__error ? "Pacing" : "";
+    ribbon.innerHTML = bundle.Proposals.map(p => `
+      <div class="card${p.Axis === selectedAxis ? ' selected' : ''}"
+           style="border-color: ${colorFor(p.Axis)}"
+           data-rcos-axis="${p.Axis}">
+        <div class="axis-label" style="color: ${colorFor(p.Axis)}">${p.Axis}</div>
+        <div class="tag">${p.VariantTag}</div>
+        <div class="score">score = ${p.ScoreThousandths} / 1000</div>
+        <div class="bar"><div style="width:${p.ScoreThousandths/10}%;background:${colorFor(p.Axis)}"></div></div>
+        <div class="hash">hash: ${p.ProposalHashBlake2b}</div>
+        <div class="hash">sig:  ${p.SignatureHex}</div>
+      </div>
+    `).join("");
+  }
+
+  if (moment.__error) {
+    mdiv.innerHTML = `<div class="err">load failed: ${moment.__error}</div>`;
+  } else {
+    mdiv.innerHTML = `
+      <div class="row">
+        <span class="pill">axis = Pacing</span>
+        <span class="pill">momentIndex = ${moment.MomentIndex}</span>
+        <span class="pill">pullToRegenerateInvoked = ${moment.PullToRegenerateInvoked}</span>
+      </div>
+      <div class="hash" style="margin-top:14px">momentHash:        ${moment.MomentHashBlake2b}</div>
+      <div class="hash">dslBarTextHash:    ${moment.DslBarTextHashBlake2b}</div>
+      <div class="hash">tasteThumbsHash:   ${moment.TasteProposalThumbsHashBlake2b}</div>
+      <div class="hash">pressureTensor:    ${moment.PressureTensorHashBlake2b}</div>
+      <div class="hash">sceneGraph:        ${moment.SceneGraphHashBlake2b}</div>
+      <div class="hash">sig:               ${moment.SignatureHex}</div>
+    `;
+  }
+})();
+</script>
+</body></html>

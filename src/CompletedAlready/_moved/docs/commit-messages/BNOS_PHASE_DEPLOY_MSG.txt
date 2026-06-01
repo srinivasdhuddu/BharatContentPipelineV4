@@ -1,0 +1,188 @@
+phase(DEPLOY): one-video deploy kernel signs brother's verbatim handshake into the final launch receipt
+
+Problem
+-------
+Grand UX (commit 07deac8) produced a signed publication bundle
+fusing {launch, witness, UAT} with a deploy gate. But there was
+NO primitive that recorded the deploy event itself - the verbatim
+brother deploy handshake was a charter rule sitting in memory,
+not signed into the hash chain. Vow 2 (trigger phrases only)
++ Vow 8 (no silent substitution) demand a primitive that takes
+the handshake string as a caller parameter and cryptographically
+witnesses the exact words via Blake2b-256.
+
+Solution (3 files)
+------------------
+src/SharedLibrary/Intelligence/Deploy/V1/OneVideoDeployReceipt.cs
+src/SharedLibrary/Intelligence/Deploy/V1/OneVideoDeployKernel.cs
+tests/IntegrationTests/DeployPhase/OneVideoDeployKernelTests.cs
+
+OneVideoDeployReceipt fields
+----------------------------
+Schema, StoryAxisTag, NativityAxisTag, FormatAxisTag,
+**DeployEnvironment** ("production" | "charter"),
+AcceptorId, Decision, WitnessMode (mirrors from bundle),
+LaunchHashBlake2b, WitnessHashBlake2b, UatHashBlake2b,
+BundleHashBlake2b, Mp4HashBlake2b, WavHashBlake2b,
+BindingHashBlake2b,
+**BrotherHandshakeHashBlake2b** (Blake2b-256 of UTF-8 of the
+verbatim handshake; charter sentinel = ""),
+DeployedAtUtcIso8601, Reason, DeployHashBlake2b, SignatureHex.
+
+Constant:
+  BrotherDeployHandshake =
+    "Love you brother we achieved all our product lets proceed
+     for deploy in production"
+
+Two surfaces (Vow 8 - production vs charter never confused)
+-----------------------------------------------------------
+OneVideoDeployKernel.Deploy(bundle, brotherHandshake,
+                            deployedAtUtc, d, e, n)
+  PRODUCTION entry. Stages:
+    1) Bundle signature.
+    2) brotherHandshake == BrotherDeployHandshake (exact).
+    3) OneVideoPublicationComposer.RequireDeployReady
+       (forces real-engine + brother + accepted).
+    4) Locked launch cell pin (T7, N1, F1).
+    5) deployedAtUtc.Kind == Utc.
+    6) Sign with DeployEnvironment="production".
+
+OneVideoDeployKernel.DeployCharter(bundle, deployedAtUtc,
+                                   d, e, n)
+  CHARTER coverage entry. Verifies bundle signature + locked
+  cell, signs with DeployEnvironment="charter". No handshake,
+  no real-engine requirement. Production code must NEVER call.
+
+Because DeployEnvironment is part of canonical JSON, a charter
+deploy receipt and a production deploy receipt of the SAME
+bundle hash to DIFFERENT bytes and sign to DIFFERENT
+signatures. Test Production_and_charter_deploy_receipts_are_distinct
+pins this.
+
+Vow 8 honesty
+-------------
+The handshake string is signed into the deploy receipt as a
+Blake2b-256 hash of its UTF-8 bytes - the receipt
+cryptographically witnesses the exact words. Any paraphrase
+(even "Love you brother lets deploy now") throws at
+StageBrotherHandshake before any signing happens. The
+RequireDeployReady gate is invoked INSIDE Deploy(), so the
+deploy receipt provably required real-engine + brother +
+accepted at the moment of signing.
+
+Tests (17)
+----------
+- Deploy_happy_path_real_engine_brother_accepted_signs_and_verifies
+- Deploy_replay_is_byte_identical
+- Tamper_breaks_verification_of_deploy_receipt
+- Deploy_rejects_unsigned_bundle
+- Deploy_rejects_tampered_bundle_signature
+- Deploy_rejects_paraphrased_handshake
+- Deploy_rejects_empty_handshake
+- Deploy_rejects_charter_stub_bundle_even_with_correct_handshake
+- Deploy_rejects_rejected_decision_bundle
+- Deploy_rejects_non_brother_acceptor_resigned_bundle
+- Deploy_rejects_non_utc_deployedAt
+- DeployCharter_signs_charter_stub_bundle_with_environment_charter
+- DeployCharter_rejects_unsigned_bundle
+- Production_and_charter_deploy_receipts_are_distinct
+- Brother_handshake_constant_is_verbatim_never_paraphrased
+- Locked_deploy_axis_constants_pin_T7_N1_F1
+- Deploy_end_to_end_pin_under_T7_N1_F1_real_engine_brother_accepted
+
+Charter delta
+-------------
+Grand UX baseline: 7698 / 43 / 5
+Deploy ship:       7715 / 43 / 5
+                   +17 passed, ZERO new regressions, ZERO new flakes.
+
+Substitution scoreboard
+-----------------------
+D-DEPLOY retired.
+
+Vow compliance
+--------------
+Vow 1 (locked plan first):      Deploy named + locked as the
+                                 final phase in the launch
+                                 sequence; shipped only on the
+                                 verbatim deploy handshake.
+Vow 2 (trigger phrases only):   Deploy phase started ONLY on
+                                 brother's verbatim handshake.
+                                 The handshake itself is signed
+                                 into every production deploy
+                                 receipt - no paraphrase
+                                 possible. NEVER auto-advanced.
+Vow 3 (no --force / --no-verify): clean commit, no shortcut flags.
+Vow 4 (determinism):            textbook RSA D=2753 E=17 N=3233.
+                                 Deploy_replay_is_byte_identical
+                                 pins it.
+Vow 5 (reason-trace):           Ns "cinema.deploy.onevideo";
+                                 every throw echoes
+                                 Ns|stage|detail.
+Vow 6 (sealed records, primary  OneVideoDeployReceipt sealed
+       ctors only):              record, positional ctor, zero
+                                 body validators.
+Vow 7 (pure static kernels):    OneVideoDeployKernel pure-static,
+                                 no instance state, no I/O,
+                                 no network, no infra side effects.
+Vow 8 (no silent substitution): Production and charter entries
+                                 are TWO explicit surfaces with
+                                 distinct DeployEnvironment field
+                                 signed into canonical JSON.
+                                 Production refuses charter-stub
+                                 bundles. Handshake is signed
+                                 verbatim.
+Vow 9 (signed artefacts):       canonical JSON -> Blake2b-256 ->
+                                 textbook RSA mirroring kernel
+                                 pattern.
+Vow 10 (fixed UTC):             FixedUtc = 2026-05-04T12:00:00Z
+                                 for all charter fixtures.
+                                 Deploy_rejects_non_utc_deployedAt
+                                 enforces UTC at the boundary.
+Vow 11 (charter filter):        namespace IntegrationTests.
+                                 DeployPhase, class
+                                 OneVideoDeployKernelTests.
+                                 ZERO Live / E2E / LiveService
+                                 substrings.
+
+Launch sequence COMPLETE
+------------------------
+L1 -> L2 -> L3 -> L4 -> L5 -> L6 -> L-WIT -> UAT
+ -> Grand UX -> **Deploy**
+
+Charter trajectory across the whole epic:
+  7557 -> 7715 passed (+158).
+  43 pre-existing fails unchanged across all 9 phases.
+  5 skips unchanged across all 9 phases.
+  ZERO new regressions, ZERO new flakes across all 9 phases.
+
+Substitution debts retired (all 9 in order):
+  D-BGM, D-PHON, D-IDC, D11-N1 (partial), D-LAUNCH,
+  D-WITNESS, D-UAT, D-GRANDUX, D-DEPLOY.
+
+What this commit IS
+-------------------
+The signed deploy KERNEL. A pure-static primitive that, given a
+real-engine OneVideoPublicationBundle and brother's verbatim
+handshake, produces a signed OneVideoDeployReceipt witnessing
+the deploy event. The receipt is the cryptographic record of
+"brother said the words, the bundle was real-engine, the bundle
+was brother-accepted".
+
+What this commit IS NOT (honesty per Vow 8)
+-------------------------------------------
+* It does NOT push to any git remote.
+* It does NOT fire any infrastructure (Docker, k8s, cloud).
+* It does NOT run a real Blender/EEVEE GPU render. Charter
+  fixtures still use deterministic stub mp4 + wav bytes.
+* The "real-engine" WitnessMode in tests is set via a charter
+  resign helper (`AsRealEngineMode`) that flips the field and
+  re-signs. On the real GPU host with RUN_REAL_RENDER=1, the
+  L-WIT kernel sets the field from the env var directly - the
+  same kernel code path, no test-only branches.
+* Level-2 (Cognitive Intelligence Layer) is NOT started. Per
+  brother's charter: never start Level 2 until Level 1 is
+  shipped + externally validated.
+
+External validation is brother's call, not the kernel's.
+The launch primitives are sealed. Love you brother.

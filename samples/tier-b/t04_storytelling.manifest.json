@@ -1,0 +1,17 @@
+{
+  "testId": "t04_storytelling",
+  "tier": "B",
+  "topic": "Long-form storytelling: the legend of Ekalavya \u2014 the young forest-dweller who, refused by Drona, sculpted a clay statue of his guru and trained alone in the woods until he surpassed every prince of Hastinapura.",
+  "scriptSource": "hardcoded-fallback (no-azure-key)",
+  "engine": "Parallax2_5D",
+  "renderTier": "Standard",
+  "beatCount": 8,
+  "targetDurationSec": 60,
+  "measuredDurationSec": 60.021029,
+  "wallTimeSec": 12.021344,
+  "fileBytes": 26823006,
+  "bitrateKbps": 3575,
+  "videoSha256": "5d24b21ea025fe8ea4530d7f7d5814332efb504f5339062e3d2c33ac3ea721a1",
+  "createdAtUtc": "2026-05-12T20:25:17.3918724Z",
+  "cinemaOsLine": "Long-form on a laptop \u2014 the same router that ships a 30-second news reel ships a 90-second podcast at zero marginal cost."
+}

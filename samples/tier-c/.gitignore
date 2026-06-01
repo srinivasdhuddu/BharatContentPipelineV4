@@ -1,0 +1,5 @@
+# Tier C runtime diagnostic frames — written by integration tests on
+# regression sentinel failures (T07_Placeholder_Probe_Test). Never check
+# these in: a green probe leaves this directory empty, and a red probe's
+# diag PNGs are operator-eyeball artefacts, not source.
+_diag/

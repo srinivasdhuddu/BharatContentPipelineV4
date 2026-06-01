@@ -1,0 +1,66 @@
+Epic CTVE-1: PlaceholderPHashGuard - first runtime truth guard
+
+Cinematic Truth Verification Engine (E51 CTVE) axis #1 -
+"is this frame secretly a placeholder?". Pure-static,
+deterministic, no ML.
+
+Algorithm:
+  fingerprint(bytes) = first 8 bytes of Blake2b-256(bytes) as u64
+  distance(a, b)     = popcount(a XOR b)  (Hamming, 0..64)
+  guard.Inspect(...) = for each frame, take min Hamming distance
+                       across the placeholder registry; reject if
+                       any frame's min distance <= threshold.
+
+`Ctve.V1.PlaceholderPHashGuard.Inspect(beatId, frames, registry?,
+rejectionThreshold = 8)` returns an unsigned `PHashGuardReceipt`.
+`Sign / Verify` use the charter kernel (canonical JSON over the
+unsigned shape, Blake2b-256, textbook RSA D=2753, E=17, N=3233).
+Ns = `cinema.ctve.phash`.
+
+Default registry covers:
+  - phase-f-frame-fixture (Phase F placeholder bytes - the
+    payload CTVE DoD #6 explicitly requires this guard to trip)
+  - phase-e-frame-fixture / phase-e-frame-tampered
+  - solid-black-1024 / solid-white-1024 / solid-mid-1024
+
+Receipt fields: Schema, BeatId, FrameCount, RegistryEntryCount,
+RejectionThreshold, MinObservedDistance, MinObservedFrameIndex,
+MinObservedRegistryLabel, Pass, Reason,
+FrameBytesMerkleHashBlake2b (pipe-joined Blake2bHex of each
+frame - bit-identical to I2 EeveeNextRunner merkle so a CTVE-1
+receipt can be cross-checked against a FrameBundleReceipt out
+of band), RegistryHashBlake2b, GuardHashBlake2b, SignatureHex.
+
+Reason format:
+  pass:   cinema.ctve.phash|pass|min-distance=X|threshold=Y
+  reject: cinema.ctve.phash|reject|frame=I|match=<label>|distance=X|threshold=Y
+
+11 tests green (PlaceholderPHashGuardTests):
+  - Real_looking_frames_pass_and_signature_verifies
+  - Phase_F_placeholder_bytes_must_trip_the_guard  (NEGATIVE-PATH, DoD)
+  - Solid_black_frame_trips_the_guard
+  - Replay_is_byte_identical
+  - Tamper_breaks_verification
+  - Custom_registry_is_honoured_and_changes_registry_hash
+  - Empty_frame_list_throws_with_namespace
+  - Empty_frame_at_index_throws_with_namespace
+  - Threshold_out_of_range_throws_with_namespace
+  - Empty_beat_id_throws_with_namespace
+  - Hamming_zero_for_identical_fingerprints
+
+Charter delta: 7432 -> 7443 passed (+11), failed stable at 67,
+skipped stable at 5. Zero regression.
+
+Vow 8 disclosure: this is a deterministic Blake2b-based
+fingerprint, not a real perceptual hash (no DCT, no Haar
+wavelet). It is honest-named "PlaceholderPHashGuard" because
+its job is to detect KNOWN placeholder payloads, not to be a
+general-purpose pHash. A future hardening pass can swap in a
+DCT-based fingerprint without changing the receipt schema.
+
+Substitution debt: D13 STAYS OPEN. CTVE-1 ships the first of
+four guards. D13 retires only after CTVE-1..6 all ship and
+the I4 runner refuses to write mp4 on any guard failure.
+Scoreboard unchanged: 9 retired / 4 open.
+
+Next paste-phrase: brother proceed epic CTVE-2 motion liveness

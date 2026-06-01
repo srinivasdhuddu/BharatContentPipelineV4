@@ -1,0 +1,16 @@
+E15.T4 — Hash-keyed inference cache [KAN-271][KAN-195]
+
+Surface (`src/SharedLibrary/Intelligence/Taste/V1/Cache/`):
+
+* `TasteCacheKey(WeightsHashBlake2b, InputHashBlake2b)` sealed record.
+* Pure-static `TasteEvaluationCache` Ns `cinema.taste.cache`.
+  `Store(eval, e, n)` and `TryLookup(key, e, n, out eval)` —
+  both verify signature + assert key/hash binding.
+
+Refusals (2): evaluation-unsigned, key-mismatch.
+
+CIL #2 honoured (seed-replayable inference cache keyed by
+(weightsHash, inputHash)).
+
+Tests `Phase=Real-Taste-T4` — 9/9 in 66 ms with charter triple.
+Charter §3 §5 §6 §7 §9 §12 honoured.

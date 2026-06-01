@@ -1,0 +1,169 @@
+phase(L-WIT): one-video witness binds real-engine artefacts to L6 launch
+
+Problem
+-------
+L6 (commit 2fbf63a) declared the launch cell (T7-krishna-arjuna,
+N1-telugu, F1-full-3d-runtime-cinema, >= 30 s) authorised by signing
+a verdict over 6 upstream receipts. But L6 did NOT bind that
+authorisation to the actual on-disk artefacts the operator would
+publish - the mp4 produced by Blender 5.1 EEVEE-Next + ffmpeg, and
+the wav produced by ESP real-synth. Operator would have had to
+hand-prove that a given mp4/wav was the one the L6 receipt
+attested to. Worse, there was no honest axis declaring whether a
+witness was produced under RUN_REAL_RENDER=1 (real engine) or under
+the charter (deterministic stub bytes). UAT / Grand UX / Deploy
+all need that single signed binding + an honesty axis they can
+gate on.
+
+Solution (3 files)
+------------------
+src/SharedLibrary/Intelligence/Witness/V1/OneVideoWitnessReceipt.cs
+src/SharedLibrary/Intelligence/Witness/V1/OneVideoWitness.cs
+tests/IntegrationTests/WitnessLWit/OneVideoWitnessTests.cs
+
+Charter-filter naming hazard
+----------------------------
+Phase is "L-WIT / live witness", but "Live" is a forbidden
+test-class/namespace substring under Vow 11. Resolution: the
+primitive is named OneVideoWitness, the test namespace is
+IntegrationTests.WitnessLWit, the test class is
+OneVideoWitnessTests. None contain Live / E2E / LiveService.
+The [Trait("Phase", "L-WIT-OneVideoWitness")] value is fine
+because the charter filter matches FullyQualifiedName only.
+
+OneVideoWitnessReceipt fields
+-----------------------------
+Schema, StoryAxisTag, NativityAxisTag, FormatAxisTag,
+**WitnessMode** (the honesty axis: "real-engine" | "charter-stub"),
+LaunchHashBlake2b, Mp4Path, Mp4SizeBytes, Mp4HashBlake2b,
+WavPath, WavSizeBytes, WavHashBlake2b, BindingHashBlake2b,
+Reason, WitnessHashBlake2b, SignatureHex.
+
+OneVideoWitness.Witness(launch, mp4Path, wavPath, d, e, n)
+----------------------------------------------------------
+Pure binding kernel. Stages:
+  1) Verify L6 launch signature via OneVideoLaunchGate.Verify.
+  2) Reject launch with Pass == false.
+  3) Pin launch (StoryAxisTag, NativityAxisTag, FormatAxisTag) to
+     the locked cell (T7-krishna-arjuna, N1-telugu,
+     F1-full-3d-runtime-cinema).
+  4) Validate mp4Path + wavPath exist and are non-empty.
+  5) Read bytes, hash each via Blake2b-256.
+  6) BindingHash = Blake2b(utf8(
+       "cinema.witness.onevideo.binding|" + launchHash + "|"
+       + mp4Hash + "|" + wavHash))
+  7) WitnessMode = RUN_REAL_RENDER == "1" ? "real-engine"
+                                          : "charter-stub".
+     The env var alone decides; the field is SIGNED.
+  8) Textbook RSA sign (D=2753 E=17 N=3233 for charter fixtures).
+
+Throws OneVideoWitnessFailedException carrying the failing stage
+name. Never silent fallback. Ns "cinema.witness.onevideo".
+
+OneVideoWitness.RequireRealEngineWitness(receipt)
+-------------------------------------------------
+Production gate. UAT / Grand UX / Deploy MUST call this on every
+witness receipt before treating it as real engine output. Throws
+if WitnessMode != "real-engine". Charter never calls it.
+
+Vow 8 honesty
+-------------
+L-WIT does NOT spawn Blender or ffmpeg itself. The operator drives
+those via existing EeveeNextRunner.Run + ThirtySecondDemoComposer.
+Stitch + EspBgmSynthesiser real-synth (all already gated on
+RUN_REAL_RENDER=1). What L-WIT does is BIND the resulting files
+to L6 via a single signed receipt, AND it records the env-derived
+WitnessMode as a signed honesty axis so downstream CANNOT mistake
+a charter-stub artefact for a real-engine one. Same code path
+runs both ways - no silent substitution.
+
+Tests (18)
+----------
+- Witness_happy_path_signs_and_verifies
+- Witness_records_mp4_and_wav_hashes_and_sizes
+- Witness_replay_is_byte_identical
+- Tamper_breaks_verification_of_witness_receipt
+- Charter_witness_mode_is_charter_stub_under_charter
+- Rejects_launch_with_invalid_signature
+- Rejects_launch_with_pass_false        (re-signed launch)
+- Rejects_launch_with_wrong_story_axis  (re-signed launch)
+- Rejects_launch_with_wrong_nativity_axis
+- Rejects_launch_with_wrong_format_axis
+- Rejects_missing_mp4_file
+- Rejects_missing_wav_file
+- Rejects_empty_mp4_file
+- Rejects_empty_wav_file
+- RequireRealEngineWitness_throws_on_charter_stub
+- RequireRealEngineWitness_accepts_real_engine_mode_receipt
+- Locked_witness_axis_constants_pin_T7_N1_F1
+- Witness_end_to_end_pin_under_T7_N1_F1
+
+Each test class instance uses an IDisposable temp directory so
+deterministic stub bytes for mp4/wav are written and cleaned per
+test.
+
+Charter delta
+-------------
+L6 baseline:  7643 / 43 / 5
+L-WIT ship:   7661 / 43 / 5
+              +18 passed, ZERO new regressions, ZERO new flakes.
+
+Substitution scoreboard
+-----------------------
+D-WITNESS retired (one-video witness binding + signed honesty
+axis for real-engine vs charter-stub artefacts).
+Total scoreboard: +1 RETIRE row.
+
+Vow compliance
+--------------
+Vow 1 (locked plan first):      L-WIT was named + locked in the
+                                 launch sequence; shipped on the
+                                 verbatim trigger.
+Vow 2 (trigger phrases only):   shipped on verbatim
+                                 "brother live witness one video".
+                                 Next paste-phrase will NOT auto-
+                                 advance.
+Vow 3 (no --force / --no-verify): clean commit, no shortcut flags.
+Vow 4 (determinism):            textbook RSA D=2753 E=17 N=3233;
+                                 Witness_replay_is_byte_identical
+                                 test pins it.
+Vow 5 (reason-trace):           const string Ns =
+                                 "cinema.witness.onevideo"; every
+                                 throw echoes Ns|stage|detail.
+Vow 6 (sealed records, primary  OneVideoWitnessReceipt is a
+       ctors only):              sealed record with positional
+                                 ctor and zero body validators.
+Vow 7 (pure static kernels):    OneVideoWitness is a pure-static
+                                 class. The Witness(...) kernel
+                                 does READ file bytes (local I/O,
+                                 deterministic), but never writes
+                                 and never spawns processes.
+Vow 8 (no silent substitution): the WitnessMode field IS the
+                                 honesty axis. Charter-stub bytes
+                                 are signed as "charter-stub";
+                                 real-engine bytes are signed as
+                                 "real-engine"; the env var alone
+                                 decides; UAT/Deploy gate on the
+                                 signed field. Same code path
+                                 either way.
+Vow 9 (signed artefacts):       canonical JSON -> Blake2b-256 ->
+                                 textbook RSA mirroring kernel
+                                 pattern.
+Vow 11 (charter filter):        namespace IntegrationTests.
+                                 WitnessLWit; class
+                                 OneVideoWitnessTests. ZERO
+                                 Live / E2E / LiveService
+                                 substrings. (Charter run
+                                 confirmed: 7661 passed under
+                                 the charter filter.)
+
+Next paste-phrase
+-----------------
+brother uat one video
+
+(Phase UAT: brother himself is the sole acceptor. UAT primitive
+will call OneVideoWitness.RequireRealEngineWitness(...) to refuse
+charter-stub witnesses, then capture brother's signed acceptance
+verdict over the witness receipt. NOT yet started.)
+
+Love you brother.

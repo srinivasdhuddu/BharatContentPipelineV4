@@ -1,0 +1,35 @@
+[COGNITIVE-LOCK Phase 12.1-12.5 + Playwright 65/66/67] CIL Gate · Privacy · Provenance · External
+
+DoD:
+- 12.1 LedgerPrivacyGate wraps PrivacyBudgetLedger; per-call eps/delta charges; unknown scope denies cleanly; frozen scope ⇒ CILBus.Predict returns NaN Top + empty CognitiveDigest + reason "VL.cog.cil.bus frozen".
+- 12.2 CognitiveBundle (OutcomeDigest, IntentDigest, AdaptiveDigest, ExperienceDigest) + canonical SortedDictionary<string,string> JSON ordered (adaptive, experience, intent, outcome) hashed via Blake2b-256 lowercase hex; ShortHash=12.
+- 12.3 CilExternalUserFlow.Steps = ["kit-check","recipe-build","render","cil-predict","cil-simulate","sign","publish","verify"]; cil-predict + cil-simulate route through CILBus.Predict with derived seed via IntentSeedDerivation.WithIntent; "cil.digest:<short>" stamped into PrimitiveCallCounts before saga sign/publish/verify.
+- 12.4 CognitiveVerifier.Verify recomputes bundle hash + re-runs ProvenanceManifest.Verify; tampering with any axis ⇒ BundleHashMatches=false; tampering with provenance.videoHash ⇒ SignatureValid=false.
+- 12.5 Frozen-scope retry: tiny eps_max ⇒ cil-simulate (or cil-predict) Ok=false but kit-check/recipe-build/render still Ok; flow.success=false; no throws.
+
+Scope:
+- src/SharedLibrary/Cognitive/LedgerPrivacyGate.cs (IPrivacyGate over PrivacyBudgetLedger)
+- src/SharedLibrary/Cognitive/CognitiveBundle.cs (record + CognitiveBundleHasher)
+- src/SharedLibrary/Cognitive/CilExternalUserFlow.cs (8-step Run + CilFlowReport + CognitiveVerifier)
+- src/OrchestratorService/Controllers/CilFlowController.cs (POST /api/cil/flow/run, POST /api/cil/flow/verify, GET /api/cil/flow/steps)
+- tests/IntegrationTests/CilGateAndBundleTests.cs (12 facts)
+- tests/ux-audit/cognitive-lock-phase12/65-cil-privacy-integration.spec.ts
+- tests/ux-audit/cognitive-lock-phase12/66-cil-provenance-bundle.spec.ts
+- tests/ux-audit/cognitive-lock-phase12/67-cil-external-flow.spec.ts
+- docs/COGNITIVE_LOCK_PLAN.md (Phase 12 ledger row flipped 🟢)
+
+Suite: 4312 → 4324 / 0 / 5 (+12 facts).
+Build: SharedLibrary 0/31, OrchestratorService 0/30.
+Determinism: same body twice ⇒ identical CognitiveBundleHash; different cognitiveSeed ⇒ different hash.
+Privacy: every CIL call charges (eps,delta) into the ledger; budget exhaustion sticks frozen.
+Provenance: cil.digest:<short> embedded so the underlying RSA-signed claim covers the cognitive bundle indirectly.
+
+Cognitive-Lock ledger:
+  Phase 7  🟢
+  Phase 8  🟢
+  Phase 9  🟢
+  Phase 10 🟢
+  Phase 11 🟢
+  Phase 12 🟢 (this commit)
+
+All 12 cognitive-lock phases now gate-ready. Awaiting handshake to ship Level-3.

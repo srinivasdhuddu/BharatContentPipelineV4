@@ -1,0 +1,41 @@
+P-CLEAN S4a: VoiceService FirstMovie leaf moved to Dust
+
+Moved (git mv, history preserved):
+  src/VoiceService/Services/FirstMovieSpeakerPresets.cs
+    -> DustForTheCinemaOS/FirstMovie/src/VoiceService/Services/
+  src/VoiceService/Controllers/FirstMovieVoiceController.cs
+    -> DustForTheCinemaOS/FirstMovie/src/VoiceService/Controllers/
+  tests/IntegrationTests/FirstMovie/FirstMovieVoiceControllerTests.cs
+    -> DustForTheCinemaOS/FirstMovie/tests/IntegrationTests/FirstMovie/
+  tests/IntegrationTests/FirstMovie/FirstMovieSpeakerPresetsTests.cs
+    -> DustForTheCinemaOS/FirstMovie/tests/IntegrationTests/FirstMovie/
+
+  Total: 4 files moved.
+
+Why safe to move (per dep audit S2):
+  - No DI registration in VoiceService/Program.cs (controllers auto-
+    discover; presets is static).
+  - No upstream consumers outside the FirstMovie controller itself.
+  - EditorAgent.cs (tests/IntegrationTests/FiveTier/) only has comment/
+    string references — no compile dependency.
+
+Stale-but-harmless whitelist entries remain (will be cleaned up in S11
+when product-purity lock gate is introduced):
+  - src/Analyzers/Cinema.Cast.Analyzers/ForbiddenLiteralAnalyzer.cs:256
+  - src/SharedLibrary/Intelligence/Cast/V1/Registry/ForbiddenLiteralManifestSigner.cs:94
+
+Both whitelist a now-non-existent path. They don't fail any test today
+(they only allow literals at that path; with no file there, no allowance
+is needed). Removal deferred to S11 to keep this commit minimal-scope.
+
+Verifications:
+  - dotnet build BharatContentPipelineV3.slnx: 0 Error(s), 246 Warning(s).
+  - IntegrationTests filter ~FirstMovie&!~Live: 136 / 1 / 0.
+    The 1 failure is `LipSyncAnimatorArtefactsLintTests.RequiredFile_Exists`
+    asking for `src/LipSyncAnimatorService/README.md`. That README was
+    deleted in commit fdcb640 (a long-ago memory-consolidation commit
+    well before this session). PRE-EXISTING, unrelated to S4a. The test
+    matches the charter filter; will be fixed in a separate hygiene
+    commit or restored README during S11 product-purity work.
+
+Plan: /memories/repo/P_CLEAN_SUBPLAN.md

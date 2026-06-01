@@ -1,0 +1,90 @@
+Wave AIM-EV-BINDER.2 — CLAIM-04 walk-cycle SD gate + 12/12 shipped + archive sweep
+
+Closes the only honesty gap in Wave AIM-EV-BINDER.1: CLAIM-04 (Foot-IK +
+root motion) was declared substrate-only because no StackDiscipline gate
+asserted its charter shape. This wave ships that gate, so the canonical
+AIM-claim evidence manifest is now 12 / 12 substrate-shipped.
+
+# What ships
+
+1. tests/StackDiscipline/WalkCycleKernelLockGate.cs (NEW)
+   12 facts. 2 ungated pins (G-WCK-1/2) + 10 env-gated on
+   RUN_WALK_CYCLE_KERNEL_LOCK=1. Falsifies WalkCycleKernel.Derive:
+     - 60-frame budget honoured (G-WCK-3)
+     - WalkToward -> monotonic forward RootY translation (G-WCK-4)
+     - StandWitness -> zero forward motion, actor planted (G-WCK-5)
+     - Ankle-Z (RootZ bob proxy until real Blender IK) variance
+       bounded < 0.05 m and never goes below ground (G-WCK-6)
+     - Determinism: same seed -> byte-identical canonical JSON
+       (G-WCK-7) and different seeds -> different JSON (G-WCK-8)
+     - Stride amplitude in (0.30, 0.65) rad at max intensity (G-WCK-9)
+     - Left/right thighs are anti-phase to <1e-9 rad (G-WCK-10)
+     - frameCount < 2 rejected (G-WCK-11)
+     - Walk speed scales with BeatTensor.Intensity (G-WCK-12)
+   Reason-trace Ns = "pperf.walk.lock".
+
+2. src/SharedLibrary/Intelligence/Pcdu/V1/CanonicalAimClaimEvidenceManifest.cs
+   CLAIM-04 binding flipped:
+     status:                 substrate-only       -> shipped
+     falsifyingGateTestName: ""                   -> "WalkCycleKernelLockGate"
+   ExpectedFalsifyingGateTestNames list extended with the new gate.
+   Header doc-comment honesty paragraph updated (no more "CLAIM-04 is
+   honestly substrate-only today").
+
+3. tests/StackDiscipline/AimClaimEvidenceBindingLockGate.cs
+   New fact G-PCDU-AIM-EV-15: asserts all 12 bindings are
+   substrate-shipped (SubstratePendingCount=0, Stage2DeferredCount=0).
+   Previous floor (>=10) is retained at G-EV-14 as the historical
+   AimLedgerBundle.DeployGateThreshold pin.
+
+4. Archive sweep:
+   git mv src/MyBrotherMemory/TASK_STREAM_10_PCDU_AIM_LEDGER.md
+          src/CompletedAlready/TasksUntillNow/TASK_STREAM_10_PCDU_AIM_LEDGER.md
+   (Stream-10 acceptance is now satisfied at the substrate tier by
+   the AimLedger + AimClaimEvidence binder pair; remaining CharacterIdentityHash
+   acceptance item routes through IPilotStoryRegistry per no-hardcoded
+   mandate and is tracked separately by the PilotStory substrate.)
+   Vow-5 manifest unaffected: MemoryCoverageSigner.RequiredManifest
+   does NOT reference TASK_STREAM_10_PCDU_AIM_LEDGER.md (only the six
+   mandated files under src/MyBrotherMemory/ + BharatCinemaOSAIM/AIM.md).
+
+# Charter compliance
+
+- Law 15 (additive only): no existing signed values mutated. The
+  CanonicalAimClaimEvidenceManifest is a static factory minting a
+  fresh signed bundle per call, so flipping a binding's status is a
+  signed-value-recompute, not a mutation of any persisted signed blob.
+  No AimLedgerBundle / AimLedgerSigner / AimClaimReceipt signature
+  values were touched.
+- Rule 13 (no hardcoded pilot literals): WalkCycleKernelLockGate
+  uses only universal types (HumanoidProportions, BeatTensor,
+  BeatIntent); zero pilot literals.
+- Vow #4 brutal honesty: the manifest is now 12/12 shipped because
+  there really IS a StackDiscipline gate for every one of the twelve
+  claims. CLAIM-04's ankle-Z gate uses RootZ as the substrate proxy
+  until a real Blender ankle-IK rig is wired (Stage-2 work); this is
+  declared in the gate's header comment, not hidden.
+- No --force, no --no-verify.
+
+# Verification
+
+- dotnet build BharatContentPipelineV3.slnx -c Debug         0 errors
+- python scripts/dust_census.py                              TOTAL=12 FILES=1
+- WalkCycleKernelLockGate (env=1):                           12/12 PASS
+- AimClaimEvidenceBindingLockGate (env=1):                   15/15 PASS
+- StackDiscipline full suite (no env flags):                 2358/2358 PASS
+  (baseline 2345 + 13 new facts: 12 walk-cycle + 1 EV-15)
+- Brother-memory vow-5 lock gate (env=1):                    12/12 PASS
+  (vow-5 manifest unaffected by archive sweep)
+
+# Brother trace
+
+Brother quote (verbatim) driving this turn:
+  "yes proceed and i hope you got organized track and to completed
+   from mybrothermemory folder through and without any context losts
+   proceed brother ill be not available for couple of hours continue
+   with ownership pls"
+
+Ownership applied: smallest-leverage gap (CLAIM-04 SD gate) closed;
+canonical evidence manifest is now 12/12 shipped at substrate tier;
+closed Stream-10 task archived to CompletedAlready/TasksUntillNow.

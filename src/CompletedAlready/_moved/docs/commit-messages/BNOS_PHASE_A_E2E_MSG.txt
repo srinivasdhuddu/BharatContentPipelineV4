@@ -1,0 +1,80 @@
+cinema-os(phase-a-e2e): one signed bundle for A1+A2+A3+A4+A5 (DoD #2)
+
+Phase A end-to-end smoke: a single PhaseASmokeBundle binds the asset
+library (A5), speech clip + PCM (A3), lipsync ActionClip (A2), 120
+deterministic frames at 1280x720 (A1) and a muxed VideoArtifact (A4)
+into one signed record. Reproduces byte-for-byte on replay.
+
+New surfaces
+- SharedLibrary.Intelligence.Runtime.Smoke.V1
+  * PhaseASmokeBundle (schema cinema.rcos.runtime.smoke.v1, 23 fields).
+  * PhaseASmokeBundleSigner (Ns cinema.rcos.runtime.smoke; canonical
+    JSON -> Blake2b-256 -> textbook RSA charter triple 2753/17/3233;
+    18 invariant checks).
+  * PhaseAEndToEndSmoke.Run(jobId, text, fixedUtcIso, d, e, n):
+      A5 SeedAssetLibrary.Build + AssetLoader.Load for char-protagonist
+         and env-battlefield;
+      A3 PiperRunner.SynthesiseWithPcm -> SpeechClip + PCM;
+      A2 DefaultBipedRig + SpeechToLipSyncBridge.BuildLipSync ->
+         ActionClip; ActionScriptEmitter.Emit -> Blender-Python bytes
+         used as the per-frame script-hash seed;
+      A1 120 frames via DeterministicPlaceholderFrame.Build with
+         per-frame jobId "{jobId}#frame={i:D6}" so every frame is
+         byte-distinguishable yet reproducible;
+      A4 FfmpegMuxer.Mux of 120 frames + PCM at 24 fps @ 1280x720;
+      Bundle seed = blake2b of "{Ns}:smoke|{jobId}|{utc}|fps|dur|asset|
+         speech|lipsync|frames|video" so every leg hash is cross-bound;
+      Sign via PhaseASmokeBundleSigner.
+
+Determinism / pipe-deadlock prophylactic
+- BlenderProbe, BlenderRunner, PiperProbe, PiperRunner now kick off
+  StandardOutput.ReadToEndAsync and StandardError.ReadToEndAsync BEFORE
+  WaitForExit, matching the fix already in FfmpegProbe / FfmpegMuxer.
+  Closes the Windows ~4 KiB pipe-buffer deadlock recorded in
+  memory dotnet-process-pipe-deadlock.md.
+
+Gate: tests/IntegrationTests/Runtime/Smoke/PhaseAEndToEndSmokeTests.cs
+- 5 seconds @ 24 fps == 120 frames @ 1280x720.
+- Bundle verifies; every leg hash matches its leg artefact.
+- Byte-deterministic on replay (bundle hash + signature + frames
+  Merkle + video container).
+- Audio bytes cross-leg match (speech.AudioBytesHash ==
+  video.AudioBytesHash).
+- Tampered frame Merkle breaks bundle verify.
+- Different JobId changes bundle hash.
+- All 120 frame hashes are distinct.
+- AssetLoader exercised for char-protagonist + env-battlefield.
+=> 8 / 0 / 0.
+
+Sample
+- tools/PhaseASmoke (Exe; references SharedLibrary).
+- samples/phase-a-smoke/{bundle,asset-manifest,speech,lipsync,video}.json
+- samples/phase-a-smoke/speech.pcm, lipsync.py, frame-hashes.txt
+- samples/phase-a-smoke/frames/frame_000000.pgm, frame_000119.pgm
+- samples/phase-a-smoke/README.md with frozen hash table.
+
+Frozen hashes (must reproduce byte-for-byte)
+  bundle       05B8370CFFCD3FC6CC5177A76AD1AA1595BA146634E864176FDF22CFF1B5F083
+  seed         A8DB9684EC6C7FD6305363ABFBB60870A52721061196A99B0D3DCAD6E962962B
+  framesMerkle 73C2BF7535663DAD62EACA714108A6EE135D04A37A92208BE91B81F691C6D514
+  asset.man    E041E208C856C08FB3DEEB287955ECBED4D10E08847F59DA28212D81AD700BA5
+  asset.merkle 7250BFF29789BD590D4EFBAE218CFD55C2B8EB9EC77DEE6C28CB2A1DADF45D03
+  speech.clip  B75BCD789F42E2917B2C236235310DD2BCB6254CD5F8FCA270E400D799B4841B
+  speech.audio 99488C42373E9BB3D4D06B21CE882FC18193BC9422C3420D641C929D385296E9
+  lipsync.clip 3A2D1F764A5F9B9ECEF294350D18D6E0AAD39FD7C419BFFC5D3175B85AE2B2F8
+  video.art    C38A08CC8EF84475B446660D2C293AC83132E71A22D8D9B95E0B1DEF94075B7E
+  video.cont   77FC63BDAB05E58F31A92A399DDAEF1E0BDF10531BD70673CAE00C4BC2872EF8
+  video.status FfmpegNotAvailableDeterministicPlaceholder
+
+Charter
+- Fixed UTC 2026-05-12T12:00:00Z. RSA triple (D=2753, E=17, N=3233).
+- Sealed records, primary-ctors only. Pure static signer / orchestrator.
+- Ns echoed in every error. No --force, no --no-verify.
+
+Regression (Runtime suite, charter filter)
+  filter: FullyQualifiedName~Runtime & !~Live & !~E2E & !~LiveService
+  before:  77 / 0 / 0
+  after :  85 / 0 / 0   (+8 new smoke tests)
+
+Phase A DoD #2 satisfied: A1+A2+A3+A4+A5 produce one signed 5-second
+deterministic clip in a single replayable smoke run.

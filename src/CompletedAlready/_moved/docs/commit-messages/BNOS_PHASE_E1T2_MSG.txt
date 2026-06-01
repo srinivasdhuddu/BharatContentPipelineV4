@@ -1,0 +1,56 @@
+E1.T2 — Hash-keyed Tier-A frame cache (KAN-227, parent KAN-182)
+
+Pure-static, immutable, in-memory cache keyed by RequestHashBlake2b.
+Refuses unsigned/tampered tuples on Store; refuses tampered stored
+state on TryLookup. Establishes the cache contract feeding T3
+(producer adapter).
+
+Files
+- src/SharedLibrary/Intelligence/Tiers/A/V1/Frame/TierAFrameCacheEntry.cs
+  Sealed record (RequestHashBlake2b, Receipt, FrameBytes).
+- src/SharedLibrary/Intelligence/Tiers/A/V1/Frame/TierAFrameCache.cs
+  Pure-static. Ns `cinema.tier.a.real.frame.cache`. Operates over
+  `ImmutableDictionary<string, TierAFrameCacheEntry>`.
+  - `Store(map, signedRequest, signedReceipt, bytes, e, n)` refuses:
+    * `request-unsigned`
+    * `receipt-unsigned`
+    * `request-receipt-hash-mismatch`
+    * `bytes-hash-mismatch`
+  - `TryLookup(map, hash, e, n, out entry)` re-verifies stored
+    receipt and re-hashes stored bytes; returns false on any
+    mismatch.
+  - `Empty` exposes `ImmutableDictionary.Empty`.
+
+Tests (Trait Real-T2): 9/9 passed (70 ms)
+1. Store + Lookup round-trips bytes + receipt.
+2. Lookup miss returns false + null entry.
+3. Store refuses unsigned request (Ns-stamped).
+4. Store refuses unsigned receipt.
+5. Store refuses request-receipt-hash-mismatch.
+6. Store refuses bytes-hash-mismatch (receipt says A, bytes are B).
+7. Lookup refuses tampered stored receipt (direct-dict injection).
+8. Lookup refuses tampered stored bytes (receipt OK but bytes
+   re-hash differs).
+9. Store is deterministic for same inputs.
+
+Honest scope: in-memory immutable cache only. No disk persistence,
+no sidecar IO. Persistence is operator-boundary work and is
+deferred. The cache is the deterministic primitive feeding T3
+producer adapter (fixture impl in CI, live gpt-image-1.5 gated by
+RUN_TIER_A_REAL_LIVE=1 out-of-band).
+
+Charter rules honoured
+- §3 no shortcut flags.
+- §5 Ns reason-trace on every refusal.
+- §6 sealed records primary-ctor only.
+- §7 pure-static.
+- §9 every artefact in the cache is signed; integrity re-checked
+  on read.
+- §12 honest scope held.
+
+DoD
+- ≥6 tests (delivered 9) ✔.
+- No new failures.
+- Charter triple D=2753, E=17, N=3233 throughout.
+
+[KAN-175] [KAN-182] [KAN-227]

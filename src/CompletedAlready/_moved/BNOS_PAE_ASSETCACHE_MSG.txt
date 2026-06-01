@@ -1,0 +1,155 @@
+pae: AssetCache surface on SQL Server [pae] schema (§3.4)
+
+Brother's correction (2026-05-22): SQL Server is already provisioned and
+consumed by 9 services on Microsoft.EntityFrameworkCore.SqlServer 10.0.6
+(docker-compose `bharat_sqlserver`, database `BharatPipelineV3`). An
+earlier sketch in src/MyBrotherMemory/13_PROCEDURAL_ASSET_NOTE.md §3.4
+named SQLite "zero extra infra" — wrong: a second persistence story
+would fragment migrations, backups, healthchecks, and the
+`sqlserver_data` volume. AssetCache is a peer to ai.* and pae.* sits
+beside it on the same instance, same single-writer convention as
+ADR-0010.
+
+What this commit ships
+======================
+
+1. Note correction
+   src/MyBrotherMemory/13_PROCEDURAL_ASSET_NOTE.md §3.4 rewritten:
+   names the [pae] schema explicitly, points at the existing
+   bharat_sqlserver / BharatPipelineV3 instance, references the
+   ADR-0010 single-writer rule. Latency targets unchanged.
+
+2. IAssetCache surface (charter-clean)
+   src/SharedLibrary/Intelligence/Pae/V1/IAssetCache.cs
+   • TryGet(requestHashBlake2b) -> EngineEmission?
+   • Put(signedRequest, emission)
+   Content-addressed by AssetRequest.RequestHashBlake2b. Verify-on-read
+   contract: a row whose AssetManifestSigner.Verify no longer holds is
+   evicted and TryGet returns null. Storage is not authority; signing is.
+
+3. InMemoryAssetCache (charter-filter-safe)
+   src/SharedLibrary/Intelligence/Pae/V1/InMemoryAssetCache.cs
+   Pure ConcurrentDictionary, takes (eExp, n) in constructor.
+   Reason-trace Ns = "rcos.pae.cache". Refusals carry explicit reason:
+     • request-hash-empty
+     • manifest-request-hash-mismatch
+     • request-unverified
+     • manifest-unverified
+     • content-addressed-conflict
+   Idempotent re-Put with identical payload is a no-op; any drift on
+   script bytes or manifest hash is refused.
+
+4. SqlServerAssetCache (durable, cross-process)
+   src/SharedLibrary/Intelligence/Pae/V1/SqlServerAssetCache.cs
+   Uses Microsoft.Data.SqlClient directly (already a SharedLibrary dep
+   per SqlProcessedMessageStore). Same IAssetCache contract, same
+   verify-on-read tamper-eviction, same content-addressed Put semantics
+   as InMemoryAssetCache. Transactional Put across pae.AssetRequests +
+   pae.AssetManifests. Reads coalesce both tables and rehydrate the
+   exact signed AssetRequest + AssetManifest + bpy script.
+
+5. PaeSchemaMigration (idempotent raw-SQL bootstrap)
+   src/SharedLibrary/Intelligence/Pae/V1/PaeSchemaMigration.cs
+   • ApplySql:
+       CREATE SCHEMA [pae] AUTHORIZATION dbo (guarded)
+       pae.AssetRequests  (RequestHashBlake2b PK, JobId, Archetype,
+                           Role, NativityCode, StyleHash, Seed, UtcIso,
+                           SignatureHex, CachedAtUtc)
+       pae.AssetManifests (ManifestHashBlake2b PK, RequestHashBlake2b,
+                           Archetype, Role, BlendPathHint,
+                           EmittedScriptHashBlake2b, ScriptSchema,
+                           ShapeKeyCatalogSchema, VisemeChannelCount,
+                           EmotionChannelCount, CreatedUtcIso,
+                           SignatureHex, EmittedScript NVARCHAR(MAX),
+                           CachedAtUtc)
+       IX_pae_AssetRequests_RoleNativity (Role, NativityCode)
+       IX_pae_AssetManifests_Request     (RequestHashBlake2b)
+   • DropSql: exact inverse, guarded, safe to re-run.
+   • ApplyAsync / DropAsync wrappers (Microsoft.Data.SqlClient) refuse
+     blank connection strings with rcos.pae.cache.migration|connection-
+     string-empty.
+   Mirrors the AssetLibraryV1Migration pattern (single source of truth
+   for DDL, idempotent, no EF design-time migrations).
+
+6. AssetIntelligenceService bootstrap
+   src/AssetIntelligenceService/Program.cs picks up the pae schema
+   alongside the ai schema at startup, same try/catch shape, same
+   logging.
+
+Tests (+31 facts, all green under charter filter)
+=================================================
+
+Fast layer — tests/IntegrationTests/Pae/AssetCacheTests.cs
+  • Put -> TryGet returns identical EngineEmission (script bytes +
+    manifest hash + signature).
+  • Miss returns null; empty/whitespace key returns null; Count
+    reflects inserts; idempotent re-Put with identical payload.
+  • Wrong public-key pair returns null on TryGet (verify-on-read
+    defence).
+  • Put refusals: manifest-request-hash mismatch; unverified request;
+    unverified manifest.
+  • PaeSchemaMigration ApplySql contains every table / index / schema
+    create guard (9 anchors x Theory).
+  • PaeSchemaMigration ApplySql guards every CREATE for idempotency
+    (3 guards x Theory).
+  • PaeSchemaMigration DropSql is the exact inverse (5 anchors x
+    Theory).
+  • ApplyAsync / DropAsync reject blank connection string.
+  • CreatedTables surface enumerates pae.AssetRequests + pae.AssetManifests.
+  • SqlServerAssetCache ctor rejects blank connection string.
+
+Live layer — tests/IntegrationTests/Pae/LiveSqlServerAssetCacheTests.cs
+  Env-gated RUN_PAE_CACHE_LIVE=1 + PAE_CACHE_LIVE_CONN (or fallback
+  ConnectionStrings__SqlServer). FQN carries "Live" so the whole class
+  is auto-excluded from the charter filter
+  --filter "FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService"
+  Round-trip: Put -> TryGet, miss, idempotent re-Put, manifest-request-
+  hash-mismatch refusal, wrong public-key TryGet auto-eviction (proves
+  cross-process verify-on-read), migration Apply idempotency.
+
+Verification
+============
+
+  Pae namespace, charter filter:
+    Passed!  Failed: 0, Passed: 71, Skipped: 0, Total: 71  (115 ms)
+
+  Full charter-filtered suite:
+    Failed: 72 (pre-existing infra-lint, zero Pae.* failures),
+    Passed: 9397, Skipped: 5, Total: 9474  (1 m 16 s)
+    Delta vs prior commit: +31 new tests, all green. Pre-existing
+    failures unchanged in shape.
+
+Charter compliance
+==================
+
+  • Sealed records / primary-ctor only: AssetCache uses existing
+    AssetRequest + AssetManifest records (no new records introduced).
+  • Pure-static kernel preserved: ProceduralAssetEngine untouched;
+    cache is a separate IAssetCache seam.
+  • Reason-trace: every refusal carries Ns "rcos.pae.cache" or
+    "rcos.pae.cache.migration" prefix.
+  • Fixture triple D=2753, E=17, N=3233 used only in tests (production
+    code is parameterised on (eExp, n) at construction).
+  • Fixed UTC 2026-05-04T12:00:00Z used in every test fixture.
+  • No new trigger phrase. No new locked plan. No --force, no --no-
+    verify. No EF design-time migration.
+
+Files
+=====
+
+new:
+  src/SharedLibrary/Intelligence/Pae/V1/IAssetCache.cs
+  src/SharedLibrary/Intelligence/Pae/V1/InMemoryAssetCache.cs
+  src/SharedLibrary/Intelligence/Pae/V1/SqlServerAssetCache.cs
+  src/SharedLibrary/Intelligence/Pae/V1/PaeSchemaMigration.cs
+  tests/IntegrationTests/Pae/AssetCacheTests.cs
+  tests/IntegrationTests/Pae/LiveSqlServerAssetCacheTests.cs
+
+modified:
+  src/MyBrotherMemory/13_PROCEDURAL_ASSET_NOTE.md  (§3.4 SQLite -> SQL Server)
+  src/AssetIntelligenceService/Program.cs           (pae bootstrap)
+
+Reason-trace namespaces
+=======================
+  rcos.pae.cache              IAssetCache + In-memory + SqlServer
+  rcos.pae.cache.migration    PaeSchemaMigration

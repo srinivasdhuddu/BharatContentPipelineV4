@@ -1,0 +1,23 @@
+{
+  "id": "vaikuntha",
+  "displayName": "Vaikuntha Cosmic Realm",
+  "description": "Vishnu's cosmic abode. Lotus platform on milky ocean, golden glow, infinite cosmos backdrop.",
+  "scale": "cosmic",
+  "sky":   { "fallback_rgb": [0.95, 0.85, 0.55], "strength": 2.0 },
+  "sun":   { "loc": [0, 0, 15], "rotation_deg": [10, 0, 0], "energy": 6.0, "color": [1.0, 0.92, 0.7] },
+  "ground":{ "kind": "plane", "size": 120, "color": [0.95, 0.92, 0.85], "roughness": 0.2 },
+  "geometry_hints": [
+    { "name": "Lotus",  "kind": "torus", "count": 1, "loc": [0, 0, 0.2], "size": [6, 6, 0.6], "color": [1.0, 0.78, 0.78] },
+    { "name": "Pillar", "kind": "cylinder", "count": 4, "loc": [-8, -8, 4], "spacing": [5, 5, 0], "size": [1.2, 1.2, 8.0], "color": [1.0, 0.85, 0.5] }
+  ],
+  "camera":{ "loc": [0, -8, 2.0], "rotation_deg": [85, 0, 0], "focal_mm": 50 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/satara_night_2k.exr",
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/aristea_wreck_puresky_2k.exr"
+  ],
+  "mattePrompts": [
+    "Vishnu's Vaikuntha cosmic realm, lotus throne on milky ocean of milk, golden divine light, infinite cosmos, painterly mythological art",
+    "Vaikuntha at the dawn of creation, swirling galaxies, Vishnu reclining on Ananta serpent, dreamlike beauty",
+    "ksheera sagara churning, devas and asuras, mount mandara, cosmic divine scene"
+  ]
+}

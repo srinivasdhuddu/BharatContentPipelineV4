@@ -1,0 +1,94 @@
+BNOS-PAE-SHOT-BUNDLE-AUDITOR: top-level cross-bind that closes the §3 graph for one shot.
+
+Adds a new PAE primitive that proves the three already-signed §3
+receipts for a single shot refer to each other consistently before
+the runner emits a single byte of bpy. Honest: no schema is mutated,
+no existing receipt is replaced — this is a pure cross-bind layer
+on top of (AssetManifest, MaterialBinding, SceneSpec).
+
+  src/SharedLibrary/Intelligence/Pae/V1/ShotBundleReceipt.cs
+    sealed record, schema "rcos.shot.bundle.v1", primary-ctor only.
+    Fields: Schema/JobId/ShotId/PlanHash/SceneHash/MaterialBindingHash/
+    FocalAssetRequestHash/ManifestCount/CharacterCount/Pass/Reason/
+    CreatedUtcIso/BundleHash/Signature.
+
+  src/SharedLibrary/Intelligence/Pae/V1/ShotBundleAuditor.cs
+    Pure-static, deterministic, no I/O. Ns = "rcos.shot".
+    Audit(manifests[], binding, scene, jobId, utcIso, d, e, n):
+      (1) Verify every AssetManifest signature.
+      (2) Verify the MaterialBinding signature.
+      (3) Verify the SceneSpec signature.
+      (4) scene.MaterialBindingHash == binding.BindingHash.
+      (5) binding.RequestHash in {m.RequestHash for m in manifests}.
+      (6) Every CharacterPlacement.AssetRequestHash in the scene is
+          backed by exactly one signed manifest.
+    Canonical JSON -> Blake2b-256 -> textbook RSA, mirrors the
+    AssetManifestSigner / SceneComposer pattern exactly (fixture
+    triple D=2753 E=17 N=3233).
+
+    Refusals (no quiet downgrade — charter rule 12, "truthful
+    verdicts"):
+      manifests-empty / job-id-empty / utc-empty / manifest-null|index=
+      manifest-unverified|index= / binding-unverified / scene-unverified
+      scene-binding-mismatch / binding-asset-orphan
+      scene-characters-empty / scene-character-orphan|role=
+
+  tests/IntegrationTests/Pae/ShotBundleAuditorTests.cs (+14, all pass)
+    Happy path:
+      * Two real ProceduralAssetEngine emissions (krishna+balarama)
+        + signed MaterialBinding bound to krishna's request hash
+        + signed SceneSpec referencing the binding hash, with both
+        characters in scene blocking -> Audit returns Pass=true.
+      * Verify(true) on returned receipt.
+      * Byte-identical replay (same inputs -> same hash + signature).
+      * Tampered Pass / empty hash / empty signature break Verify.
+    Refusals:
+      * Empty manifest list / empty jobId / empty utc.
+      * Tampered manifest -> manifest-unverified|index=0.
+      * Tampered binding -> binding-unverified.
+      * Tampered scene -> scene-unverified.
+      * Scene against a different binding hash -> scene-binding-mismatch.
+      * Binding's focal asset omitted from manifest list (with a scene
+        that doesn't reference it either) -> binding-asset-orphan.
+      * Manifest list missing the ally character -> scene-character-orphan
+        (role=ally).
+
+Why this matters:
+  Before this commit, the §3 axis had five independently-signed
+  primitives (asset manifest, material binding, environment, scene,
+  scene-bpy emitter) but no single attestation that the three runtime
+  receipts (manifest+binding+scene) form a coherent graph for ONE
+  shot. PaeContractAuditor proves the 8 No-Illusion attestations for
+  ONE CHARACTER. ShotBundleAuditor proves the CROSS-BIND graph for
+  ONE SHOT. The two are complementary, not overlapping.
+
+Test deltas
+  ShotBundleAuditorTests:     0 -> 14 passes
+  Pae namespace total:      176 -> 190 (+14)
+  Full charter suite:      9502 -> 9516 passes (+14)
+  Pre-existing failures:     72 -> 72 (unchanged; PipelineApi axis)
+  Skipped:                    5 -> 5 (unchanged)
+  Regressions:                0
+
+Charter compliance
+  * Sealed records primary-ctor only, no body validators.
+  * Pure stateless static auditor.
+  * Reason-trace Ns "rcos.shot" echoed on every refusal AND in the
+    happy-path Reason field.
+  * No --force, no --no-verify, no shortcut flags.
+  * Determinism: integer-only canonical form, no floats, byte-replay
+    locked by test.
+  * Truthful verdicts: every cross-bind failure throws with an
+    explicit reason; nothing is silently downgraded.
+
+NOT IN SCOPE (intentionally deferred — pickable next):
+  * Multi-binding support (currently SceneSpec.MaterialBindingHash is
+    single-valued by locked schema; a future schema version could
+    promote it to a list, and ShotBundleAuditor would gain a per-
+    character binding map).
+  * Runner-level glue that takes a verified ShotBundleReceipt and
+    drives EeveeRenderScriptEmitter + SceneSpecPythonEmitter +
+    ProceduralAssetEngine emissions into one .blend.
+  * Integration of ShotBundleReceipt into ProvenanceClaim alongside
+    the cognitive-bundle hash (Level 3 fusion concern; see
+    LEVEL3_FUSION_PLAN.md — NOT authorized in this run).

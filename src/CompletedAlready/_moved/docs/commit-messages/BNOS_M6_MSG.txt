@@ -1,0 +1,82 @@
+[Phase M6] Telugu voice verse - signed bundle + D-VOICE
+
+Phase M6 / Real Cinematic Output ships the voice-bytes primitive
+for the locked T7-krishna-arjuna / N1-telugu / F1-full-3d-runtime-
+cinema cell. One signed mono 22050 Hz 16-bit LE PCM .wav per
+verse, with PhonemeOnset list embedded directly in the receipt
+so downstream `CTVE-3 LipsyncTruthGuard` can validate alignment
+on a single sealed record.
+
+## Definition of Done
+- VoiceVerseReceipt (sealed record, schema cinema.voice.verse.v1)
+  carrying StoryAxisTag, NativityAxisTag, EmbodimentId,
+  BackendKind, DurationSeconds + SampleRate/ChannelCount/BitDepth
+  /SampleCount, VerseText (transparent) +
+  VerseTextHashBlake2b, PhonemeCount + IReadOnlyList<PhonemeOnset>
+  Phonemes + PhonemeTrackHashBlake2b, VoicePcmHashBlake2b,
+  VoiceWavBytesHashBlake2b, VoiceVerseHashBlake2b, Reason,
+  SignatureHex. Allowed embodiments {krishna, arjuna, narrator}.
+- EspVoiceVerseRenderer (pure static, Ns="cinema.voice.verse"):
+    * Mix(beatId, storyAxisTag, nativityAxisTag, embodimentId,
+      verseText, durationSeconds, sampleRate=22050) PURE -
+      returns (unsigned receipt, raw .wav bytes). Tokenises
+      verse text into Unicode letters (mirrors PhonemeAligner).
+      Per-letter formant triple (F0,F1,F2) derived via
+      Blake2b("cinema.voice.verse|"+nativity+"|"+embodiment+"|"+
+      letter) into ([120,240], [300,1000], [800,2500]) Hz.
+      Hann-windowed three-formant sine sum per phoneme slot.
+      Phoneme onsets spread strictly inside (0, durMs);
+      monotonic non-decreasing.
+    * Sign / Verify - textbook RSA over canonical-JSON Blake2b-256
+      with r with { VoiceVerseHashBlake2b="", SignatureHex="" };
+      Verify manual ModPow recompute (no Verify on
+      RsaModularSign).
+    * Render(...) LIVE - gated on RUN_REAL_TTS=1 (NEW gate,
+      distinct from RUN_REAL_RENDER). Charter never sets it; the
+      gated path asserts-throws "live-tts-gate-off" rather than
+      silently using the stub (vow 8).
+- 15 facts + 3 theory rows in
+  tests/IntegrationTests/VoiceVerse/EspVoiceVerseRendererTests.cs
+  - sign+verify, byte-identical replay, tamper rejection, text
+    sensitivity, embodiment sensitivity (PCM differs / track
+    matches), all input-validation negatives, RIFF header
+    correctness, audible-energy floor, RUN_REAL_TTS gate
+    enforcement, phoneme onset monotonicity, and the cross-bind
+    that feeds VoiceVerseReceipt.Phonemes directly into
+    LipsyncTruthGuard.Inspect (pass path).
+- All test names charter-safe (no Live / E2E / LiveService
+  substrings; case-insensitive).
+
+## Charter Delta
+- Slice: 18 / 18 passed (15 facts + 3 theory rows) for
+  EspVoiceVerseRendererTests.
+- Full charter (filter "FullyQualifiedName!~Live&FullyQualifiedName
+  !~E2E&FullyQualifiedName!~LiveService"):
+    P=9052 (+18 vs M5)   F=62   S=5   Total=9119
+- Duration-stripped Compare-Object against .m5-fails-clean.txt:
+  zero new failure identities (the only delta is an encoding
+  variant of a mid-dot character in one pre-existing failure
+  name).
+
+## Substitution Debt (vow 8 - never silent)
+This commit OPENS D-VOICE in
+/memories/repo/cinema-os-substitution-debt.md:
+- Backend is a deterministic three-formant Hann-windowed in-
+  process stub - audible energy verified by the suite, but NOT a
+  trained Telugu TTS and NOT intelligible speech.
+- D-VOICE retires when the RUN_REAL_TTS=1 path is wired to a
+  real IndicTTS sidecar emitting the SAME VoiceVerseReceipt
+  shape AND brother accepts at the M9 UAT with the verbatim
+  "accepted" verdict.
+
+Reason-trace Ns: cinema.voice.verse.
+Receipt SchemaTag: cinema.voice.verse.v1.
+Locked cell: T7-krishna-arjuna / N1-telugu / F1-full-3d-runtime-
+cinema.
+
+## Next
+Phase M7 - HARD GATE. Stitch M3 frames + M5 mixed BGM + M6 voice
+into a single signed mp4 ge 30s under RUN_REAL_RENDER=1 and pause
+for Sreeni eyeball verdict before M8.
+
+Trigger to continue: "brother make cinema os real" (in effect).

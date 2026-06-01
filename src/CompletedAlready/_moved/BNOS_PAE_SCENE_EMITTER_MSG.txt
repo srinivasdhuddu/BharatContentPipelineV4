@@ -1,0 +1,124 @@
+BNOS-PAE-SCENE-EMITTER: deterministic SceneSpec -> bpy bridge
+(§3.3 SceneComposer's "consumed by EeveeRenderScriptEmitter" seam).
+
+WHY
+---
+13_PROCEDURAL_ASSET_NOTE.md §3.3 promised that SceneSpec is
+"consumed by the existing EeveeRenderScriptEmitter." On inspection
+the existing EeveeRenderScriptEmitter is the render-PATH emitter
+(engine pin, view-transform, hero light bank, lookdev) — it owns
+the section 8.3 hero bank and the Vulkan/EEVEE/AgX wiring. A
+SceneSpec describes scene CONTENTS (env, characters, props,
+camera, scene-side three-light rig), which is a different concern
+and a different bpy surface. Wiring SceneSpec into the existing
+emitter's RealtimeRenderPathBundle would force a translation
+between two unrelated domain models and break eight downstream
+callers.
+
+The honest bridge is COMPLEMENTARY, not unifying: a new
+SceneSpecPythonEmitter that writes the scene-contents bpy. The
+runner concatenates the render-path script (existing) and the
+scene-contents script (this commit) at render time, in that order.
+
+WHAT
+----
+A pure-static emitter that turns a signed SceneSpec into ASCII
+deterministic Python bytes which materialize the scene contents
+inside a Blender host:
+
+  src/SharedLibrary/Intelligence/Pae/V1/
+    SceneSpecPythonEmitter.cs   Ns "rcos.scene.emit"
+                                 Emit(SceneSpec) -> byte[]
+                                 Hash(byte[]) -> Blake2b-256 hex
+
+Emitted Python builds:
+  * ground plane at env.GroundElevationCm of extent env.GroundExtentCm
+  * three POINT lights (key/fill/rim) with lumens + temperature_K
+  * one camera at SceneSpec.Camera with TRACK_TO -> LookAt target
+  * one EMPTY per CharacterPlacement, named char.<role>, tagged
+    with the AssetRequestHash (the host appends the real rig)
+  * one EMPTY per PropPlacement in a "Props" collection, named
+    prop.<slot>, rotated in degrees-to-radians by math.radians
+
+DETERMINISM CONTRACT
+--------------------
+  * Identical SceneSpec -> byte-identical script bytes (proven).
+  * Script is PURE ASCII, no UTF-8 BOM (host-locale safe).
+  * No C#-side float ever serialized: every cm dimension emits as
+    "<int> / 100.0" so the integer fact is preserved in the source.
+    Energy in watts emits as "<lumens> / 683.0". Angles emit as
+    "math.radians(<int_deg>)". The C# side stores ZERO doubles in
+    the output stream.
+  * Tested: a regex check refuses any "\b\d+\.\d+\b" inside
+    location/size lines unless that line also contains "100.0",
+    i.e. the deferred-divide pattern.
+
+COMPLEMENTARITY WITH EXISTING EeveeRenderScriptEmitter
+------------------------------------------------------
+This emitter does NOT:
+  * set bpy.context.scene.render.engine
+  * touch view_settings / display_settings
+  * spawn the section 8.3 hero light bank
+  * configure lookdev (multi-scatter SSS, thin-film, NPR contour)
+Those remain owned by RenderPath/V1/EeveeRenderScriptEmitter.
+A runner that wants a full render concatenates render-path bytes
++ scene-contents bytes; the order matters (render path first
+because it pins engine + color before any geometry is created).
+
+CHARTER COMPLIANCE
+------------------
+  * Pure-static.                                                  [PASS]
+  * Ns "rcos.scene.emit" echoed in script header + tests.         [PASS]
+  * No floats in serialized form (verified by regex test).        [PASS]
+  * Determinism: byte-identical replay test.                      [PASS]
+  * ASCII-only + no-BOM tests.                                    [PASS]
+  * No --force / --no-verify / shortcut flags.                    [PASS]
+
+TEST RESULTS
+------------
+New: tests/IntegrationTests/Pae/SceneSpecPythonEmitterTests.cs
+  Trait Phase=Pae-Scene-Emitter: 10 tests, 0 failed.
+  Coverage:
+    Determinism: byte-identical replay; shot/env changes
+    propagate to script hash.
+    Float-safety: ASCII-only, no BOM, no precomputed-decimal cm
+    values (regex-gated).
+    API surface presence: import bpy/math, primitive_plane_add,
+    POINT lights, cameras.new, TRACK_TO.
+    Cardinality: 3 lights, 1 camera, N character empties, M
+    prop empties (each defined-and-called).
+    Trace echo: PlanHash / ShotId / EnvRecipeHash /
+    MaterialBindingHash / SceneHash / Reason-trace all present
+    in header comments.
+    Hash(null) throws ArgumentNullException.
+
+Pae namespace (charter filter):
+  before: 166 passed / 0 failed
+  after:  176 passed / 0 failed (+10 new emitter tests).
+
+Full suite (charter filter):
+  before: 9492 passed / 72 failed / 5 skipped
+  after:  9502 passed / 72 failed / 5 skipped (+10 passes, 0 new
+          failures; 72 pre-existing PipelineApi failures unchanged).
+
+INCIDENT FIXED IN THIS COMMIT (pre-commit)
+-----------------------------------------
+First Emit() draft included a Unicode em-dash and a section
+glyph in two comment strings, which made Script_IsAsciiOnly fail.
+Replaced with ASCII "-" and "section " before commit. The
+ASCII-only invariant is now a permanent test, not a convention.
+
+NOT IN SCOPE
+------------
+- Actual material binding application. The SceneSpec carries the
+  MaterialBindingHash but this emitter does not write per-object
+  material slot assignment. That belongs to a MaterialBinding ->
+  bpy node-group emitter on the §3.2 axis.
+- Hero rig append. CharacterPlacement gets an EMPTY tagged with
+  the AssetRequestHash; appending the real rig from a cached
+  .blend (via §3.4 AssetCache) is the host's job, not this
+  emitter's.
+- Runner-level concatenation with EeveeRenderScriptEmitter. The
+  glue lives in the render-host layer that already orchestrates
+  RealtimeRenderPathBundle; this commit keeps the new emitter
+  free-standing.

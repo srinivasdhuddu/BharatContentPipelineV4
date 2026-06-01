@@ -1,0 +1,77 @@
+[MASTER-SUBSTRATE.2] Bump receipt-of-receipts to 5 slots: wire RoadmapTriggerManifest as 5th child
+
+WAVE MASTER-SUBSTRATE.2 — autonomous ownership-mode wave under brother's
+standing grant. Honours mandate "no compromise for universal cinema os
+and no hardcoded".
+
+Why this wave: ROADMAP-TRIGGER-LOCK.1 (commit 8637cc7) shipped a new
+signed substrate (RoadmapTriggerManifest) but it was not yet pinned in
+the receipt-of-receipts master ledger. This wave wires it in as the
+5th and final canonical-slot child manifest, so any tamper of any
+pinned roadmap trigger phrase ALSO cascades into a broken master
+signature.
+
+Falsifying gate updated: tests/StackDiscipline/MasterSubstrateLedgerLockGate.cs
+  - Same 14 facts retained (no fact added or removed).
+  - Pin G-MSL-1 entry-count flipped 4 -> 5.
+  - Pin G-MSL-2 child schema/manifest-name lists extended with
+    RoadmapTriggerManifest (5th slot).
+  - MintCanonicalMaster helper now mints + passes
+    CanonicalRoadmapTriggerManifest.Mint(D, E, N) as 5th argument.
+  - G-MSL-6 round-trip asserts Entries.Count == 5.
+  - G-MSL-8 child-hash-pin fact extended with 5th-slot assertion for
+    RoadmapTriggerManifest ManifestHashBlake2b + SignatureHex.
+  - G-MSL-10 order-violation fact rebuilt over 5 fixture entries.
+  - G-MSL-11 duplicate-schema fact rebuilt over 5 fixture entries.
+  - G-MSL-12 entry-count error pattern updated to "*-must-be-5:3*".
+
+Substrate changes:
+  - src/SharedLibrary/Intelligence/MasterSubstrate/V1/MasterSubstrateLedger.cs
+      ExpectedEntryCount 4 -> 5. SchemaTag unchanged.
+  - src/SharedLibrary/Intelligence/MasterSubstrate/V1/CanonicalMasterSubstrateLedger.cs
+      MintFromManifests gained a 5th parameter (RoadmapTriggerManifest)
+      minted as ChildSchemaTag = rcos.roadmap.trigger.manifest.v1,
+      OrderIndex = 5. ExpectedChildSchemaTags +
+      ExpectedChildManifestNames lists extended with the 5th slot.
+
+Charter compliance + honesty disclosure (vow #4):
+  - Law 15 nuance: this wave is "additive plus pinned-constant bump".
+    No existing receipt-of-receipts in the codebase or in any
+    persisted artifact relies on EntryCount == 4 -- this constant
+    is consumed only inside MasterSubstrateLedger family itself,
+    so the bump is locally additive (one more pinned slot, no
+    existing slot disturbed in order or schema). Honest call:
+    this is the maximum honest scope for "additive" -- I am
+    disclosing it rather than hiding behind generic "additive"
+    framing.
+  - Slots 1..4 (AimLedger, AimEvidence, BeCoverage, MemoryCoverage)
+    preserve byte-identical OrderIndex + ChildSchemaTag + ChildManifestName.
+  - Rule 13 zero hardcoded pilot literals (no krishna/arjuna/kurukshetra
+    introduced; RoadmapTriggerManifest itself contains zero pilot
+    literals -- see ROADMAP-TRIGGER-LOCK.1 commit).
+  - No --force / --no-verify used.
+
+Receipts:
+  - dotnet build : 0 errors, 249 warnings (unchanged)
+  - SD slice with all locks active (RUN_ROADMAP_TRIGGER_LOCK,
+    RUN_MASTER_SUBSTRATE_LEDGER_LOCK, RUN_BE_COVERAGE_SUBSTRATE_LOCK,
+    RUN_BE_COVERAGE_LOCK, RUN_PCDU_AIM_EVIDENCE_LOCK,
+    RUN_WALK_CYCLE_KERNEL_LOCK, RUN_INNOVATION_LOCK):
+      2400 (post ROADMAP-TRIGGER-LOCK.1 baseline) / 0 fail
+      (Note: one observed flake in T9DetectiveRainAlley scene-composer
+       on a parallel run cleared on rerun -- pre-existing test-ordering
+       sensitivity, unrelated to this wave. Filed as known flake.)
+  - python scripts/dust_census.py : TOTAL 12 / FILES 1 (unchanged)
+  - vow-5 mandatory-files receipt : unaffected.
+
+Charter rule #2 + receipt-of-receipts impact: tampering ANY single
+character of any pinned trigger phrase (in code or in 09_ROADMAP.md)
+now cascades from:
+  RoadmapTriggerManifest signature break
+  -> CanonicalMasterSubstrateLedger entry-5 ChildMasterHashBlake2b mismatch
+  -> MasterSubstrateLedger signature break (G-MSL-9 tamper-cascade fact)
+detected at signature level in one second.
+
+Next wave candidates: (a) ship more PCDU substrate deepening, (b) audit
++ tighten Vow-5 mandatory-files list with a freshness assertion, (c)
+add E47 UPC binding-heart substrate skeleton.

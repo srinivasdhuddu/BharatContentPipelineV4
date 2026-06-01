@@ -1,0 +1,69 @@
+REAL_CINEMA_OS_LOCK_PLAN Phase A4 — signed VideoArtifact (frames + PCM → mp4-or-placeholder)
+
+What landed (under cinema.rcos.runtime.mux):
+
+  src/SharedLibrary/Intelligence/Runtime/Mux/V1/
+    VideoArtifact.cs                     - sealed record + Status enum + cinema.rcos.runtime.mux.video.v1 schema tag.
+    FfmpegProbe.cs                       - stateless probe; drains stdout/stderr async to avoid pipe deadlock.
+    DeterministicPlaceholderContainer.cs - byte-deterministic BCP-PLACEHOLDER-MP4 envelope (per-frame hashes).
+    VideoArtifactSigner.cs               - canonical JSON -> Blake2b -> RSA sign/verify; strict validation.
+    FfmpegMuxer.cs                       - probe -> real ffmpeg (libx264+aac+shortest) -> on empty: placeholder.
+
+  tools/PhaseA4Sample/                   - sample app: A3 speech -> A4 video, prints frozen hashes.
+  samples/phase-a4/README.md             - run instructions + frozen hash table + honest status notes.
+  tests/IntegrationTests/Runtime/Mux/FfmpegMuxerTests.cs - 11 gate tests (Phase=Runtime-Mux-A4).
+
+Wire-through:
+  PiperRunner.SynthesiseWithPcm (A3) -> FfmpegMuxer.Mux (A4).
+  speech.AudioBytesHashBlake2b == video.AudioBytesHashBlake2b — exact PCM bytes signed by both legs.
+
+Determinism + reason-trace:
+  Ns = "cinema.rcos.runtime.mux" echoed in every Reason() / validation error.
+  Per-frame Blake2b hashes inside the signature; tampering any frame breaks Verify.
+  SeedHashBlake2b = blake2b({Ns}:{jobId}|{clipId}|{fps}|{w}x{h}|{rate}|{frames}|{samples}).
+  Canonical JSON (PascalCase, sorted, no whitespace, strict numbers, enum-as-string) -> Blake2b ->
+  textbook RSA (D=2753, E=17, N=3233) via RsaModularSign. Fixed UTC 2026-05-12T12:00:00Z.
+
+Honest Status enum (never silently fakes):
+  MuxedByRealFfmpeg                            - ffmpeg ran, produced real MP4.
+  FfmpegNotAvailableDeterministicPlaceholder   - ffmpeg missing OR ran but produced no output.
+  FfmpegVersionLine carries actual version (or "ffmpeg-not-available"), with
+  "|ffmpeg-emitted-no-output" suffix when ffmpeg was present but rejected inputs.
+
+Bug fix discovered + fixed mid-phase:
+  Both FfmpegProbe.TryGetVersionLine and FfmpegMuxer.RunFfmpeg originally called
+  Process.WaitForExit before draining stdout/stderr. ffmpeg -version prints enough
+  to fill the default Windows pipe buffer (~4 KiB) -> child blocks on write ->
+  WaitForExit never returns -> test runner hangs. Fix: kick off ReadToEndAsync
+  on both streams before WaitForExit, then await after exit. Standard pattern.
+  Same fix applied prophylactically to RunFfmpeg encode path.
+
+Test gate:
+  dotnet test ... --filter "FullyQualifiedName~FfmpegMuxerTests&FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService"
+  -> 11 / 0 / 0 passed.
+
+Runtime regression (A1 + A2 + A3 + A4 combined):
+  --filter "FullyQualifiedName~Runtime&..."  -> 65 / 0 / 0 passed (was 54, +11).
+
+Charter compliance:
+  rule 1  locked plan first                 - docs/REAL_CINEMA_OS_LOCK_PLAN.md Phase A4 entry.
+  rule 3  no --force / no --no-verify       - clean push.
+  rule 4  determinism contract              - seedHash echoes Ns + all dimensions.
+  rule 5  reason-trace                      - Ns echoed in every error/validation message.
+  rule 6  sealed records, primary ctors     - VideoArtifact.
+  rule 7  pure stateless static classes     - FfmpegMuxer, FfmpegProbe, DeterministicPlaceholderContainer, VideoArtifactSigner.
+  rule 8  phase-end test gate               - 11 / 0 / 0.
+  rule 9  signed artifacts                  - canonical JSON -> Blake2b -> RSA via RsaModularSign.
+  rule 10 fixed UTC for fixtures            - 2026-05-12T12:00:00Z.
+  rule 12 truthful verdicts                 - placeholder path is explicitly tagged + emoji-free Status enum.
+
+Frozen reference hashes (this host, ffmpeg present-but-fallback on synthetic frames):
+  SPEECH.audioHash    = 2626B8B831137735866CFA5E6789D05B6A7A8AF17342AD9566E570CB317D1438
+  VIDEO.containerHash = 7E1F6B1975B1B08911AE2850DA220198EA560338F3E2D026C0DE6C1CE2011E83
+  VIDEO.artifactHash  = AEC84CA71CE2BC0184C4A97BEE5CCF08A1499C5DE852F9355A183E8E91E154F0
+
+Next available triggers:
+  - "brother proceed phase A5"     - seed asset library (HDRIs, textures, GLBs, music beds), signed manifests.
+  - "brother freeze output modes"  - lock Phase C axis from {3D, 2.5D, 2D-flat, parallax-stack, stereo-SBS,
+                                     anaglyph, vertical-9x16, square-1x1, hdr10, sdr-rec709}.
+  - "brother extend lock plan"     - fold ~18 items beyond the 9 epics into REAL_CINEMA_OS_LOCK_PLAN.md.

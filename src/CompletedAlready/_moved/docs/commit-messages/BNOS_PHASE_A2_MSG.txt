@@ -1,0 +1,40 @@
+Phase A2 — character rig + deterministic action primitives (REAL_CINEMA_OS_LOCK_PLAN)
+
+What landed
+- Rig schema: Bone / BoneFrame / ActionFrame / ActionClip / Rig records,
+  all int-thousandths transforms (mm + milli-deg). PascalCase canonical
+  JSON; no float in any signed field.
+- DefaultBipedRig: 17 bones, parent-explicit, bind-pose in integer mm.
+- ActionClipSigner: schema/jobid/clipid/rig/fps/framecount/frame-index
+  guards, Blake2b-256 + textbook RSA charter triple (D=2753, E=17, N=3233).
+- ActionPrimitives (Ns cinema.rcos.runtime.action.primitive):
+  Idle (breath + head bob), Walk (phase-locked 24-frame cycle, opposing
+  hips and shoulders), GestureWave, GesturePoint, LipSync (jaw driven
+  by an int-thousandths envelope). Pure stateless static; all signed.
+- ActionComposer (Ns cinema.rcos.runtime.action.compose): Compose(a, b,
+  fadeFrames) using integer smoothstep (cubic Hermite) on thousandths
+  for byte-deterministic crossfade. Refuses rig/fps mismatch.
+- ActionScriptEmitter (Ns cinema.rcos.runtime.action.script): emits a
+  Blender 4.5 Python file that builds the armature, applies any single
+  frame, and honours BCP_OUTPUT_FRAME / BCP_FRAME_WIDTH / BCP_FRAME_HEIGHT
+  / BCP_ACTION_FRAME — wires A2 straight into the A1 BlenderRunner.
+- Sample app tools/PhaseA2Sample writes signed JSON for all 5 primitives
+  + composed clip + walk.py, with frozen Blake2b-256 hashes in
+  samples/phase-a2/README.md.
+
+Honest status
+- All 5 primitives + composer + emitter are real, deterministic, signed,
+  verified. End-to-end test routes the emitted Blender script through
+  BlenderRunner under the charter triple — on hosts without Blender the
+  pipeline falls back to A1's deterministic placeholder (same honest
+  status contract as A1).
+- LipSync envelope source is still synthetic — Phase A3 (Piper TTS)
+  will replace SyntheticEnvelope with a real waveform amplitude curve.
+
+Tests
+- tests/IntegrationTests/Runtime/Action/ActionPrimitivesTests.cs: 13/13 green.
+- Runtime subset (BlenderRunner + Emitter wireup + RenderPath + Action):
+  42/42 green.
+
+No --force, no --no-verify. Charter rules #1, #4, #5, #6, #7, #9, #10,
+#12 all preserved.

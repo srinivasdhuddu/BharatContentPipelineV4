@@ -1,0 +1,39 @@
+E10.M6 — Matrix end-to-end reseal [KAN-322 under KAN-193] — CLOSES KAN-193
+
+End-to-end determinism + tamper proof for the 13x17=221 matrix.
+
+Tests Phase=Real-Matrix-M6 = 7/7. Full Matrix221 suite
+(M1+M2+M3+M4+M5+M6) = 49/49 in 219 ms.
+
+Validated:
+  - Two RunFull(master=9999) invocations produce byte-equal
+    CellHash + OutputHash + ReceiptHash + SignatureHex across all
+    221 entries.
+  - Aggregate hash + Merkle hash + signature equal across two runs.
+  - Full chain verifies (bundle, every cell receipt, aggregate).
+  - Tamper bundle MasterSeedMicro -> Verify=false.
+  - Tamper receipt SelfCertPass -> Verify=false.
+  - Tamper aggregate AllSelfCertPass -> Verify=false.
+  - Different master seed -> different aggregate hash.
+
+E10 sub-phase trail:
+  M1 KAN-317 (3591793) -> cell primitive
+  M2 KAN-318 (07fdef9) -> seed bundle
+  M3 KAN-319 (d76f7ca) -> cell receipt
+  M-FIX  (4e1665b)     -> axis-fix + Master Plan v2 §11 amendment
+                          (story=13 / nativity=17,
+                           No-Illusion Contract, 18 new epics)
+  M4 KAN-320 (667da33) -> matrix runner
+  M5 KAN-321 (36915be) -> aggregate receipt
+  M6 KAN-322 (this)    -> end-to-end reseal
+
+E10 = SEALED. KAN-193 ready for Done.
+
+Charter clauses honoured throughout: sealed records primary-ctor,
+pure-static, Ns reason-trace, Blake2b+textbook-RSA charter triple
+D=2753 E=17 N=3233, no --force / --no-verify, no shortcut flags.
+
+Live mp4 rendering remains operator-boundary (RUN_*_LIVE=1).
+
+Next per amended §11.5 execution order: mint E33..E50 epics, then
+execute E33 (No-Illusion Performance Contract).

@@ -1,0 +1,74 @@
+Epic G6: UpcPerformancePlanSigner.AssembleConverged — wire the
+heart, close the convergence ladder
+
+Adds AssembleConverged overload to
+Upc.V1.UpcPerformancePlanSigner. Same shape as the back-compat
+string-hash Assemble but takes verified signed receipts for the
+four convergent layers:
+
+  CmsRigCurveReceipt   (G1)
+  MeiEnvironmentReceipt (G2)
+  EspBgmReceipt        (G3)
+  RviVfxReceipt        (G4)
+
+Camera-path + lipsync-curves remain string-hash inputs (no
+upstream deriver in scope yet; out of convergence-ladder).
+
+Per-receipt assertions (every failure throws cinema.upc.plan|<tag>):
+  - signed (CurveHashBlake2b / EnvironmentHashBlake2b /
+    BgmHashBlake2b / VfxHashBlake2b non-empty)
+  - BeatId == tensor.BeatId
+  - SourceTensorHashBlake2b == tensor.TensorHashBlake2b
+  - CMS additionally: EmbodimentId == embodimentId
+
+The four canonical hashes are then extracted from the verified
+receipts and delegated to the existing string-hash Assemble
+(preserving back-compat for every existing caller across the
+charter suite — zero regression to the +7000 existing tests).
+
+Result: the resulting plan signature is provably the convergence
+of the four verified upstream layers. UPC is now the heart of
+the deriver mesh, not a string-glue placeholder.
+
+Tests: 10/10 green in 125 ms
+  (happy_path_signs+verifies, replay_byte_identical,
+   tensor_change_changes_signature,
+   unsigned_cms / cms_beat_mismatch / cms_embodiment_mismatch,
+   mei_beat_mismatch, esp_tensor_hash_mismatch, rvi_beat_mismatch,
+   unsigned_tensor).
+
+Charter suite: 7368 / 67 / 5 (gain +10 vs G5 7358; failures
+stable at 67 pre-existing md-sweep + PipelineApi, unchanged
+across every G-track ship per charter rule 12).
+
+Truthful verdict (vow 8):
+  - G6 retires NO new debt entry on its own. It is the wiring
+    that makes the existing D1/D2/D3/D4 retirements provable
+    end-to-end inside a single signed plan receipt.
+  - ERM (G5a) and SML (G5b) are intentionally NOT wired into
+    AssembleConverged yet. They will join when SML/ERM consumers
+    exist downstream (deferred to a future hardening epic;
+    flagged in /memories/repo/cinema-os-substitution-debt.md
+    under the G6 milestone block).
+  - Camera-path + lipsync remain string-hash inputs. No
+    placeholder claim is made about them.
+
+Ledger update: /memories/repo/cinema-os-substitution-debt.md
+  G6 milestone block added under retired entries. Scoreboard
+  unchanged: 13 total / 6 retired / 7 open.
+
+Files:
+  src/SharedLibrary/Intelligence/Upc/V1/UpcPerformancePlanSigner.cs
+    (added AssembleConverged overload + 4 new using directives)
+  tests/IntegrationTests/Upc/UpcAssembleConvergedTests.cs
+  BNOS_EPIC_G6_MSG.txt
+
+Charter rules honoured: locked plan (Epic G6 of G/H/I roadmap),
+sealed records primary-ctor, pure-static kernel, Ns const +
+Reason() helper, fixed UTC 2026-05-04T12:00:00Z, charter test
+filter, no --force, no --no-verify, truthful verdict including
+explicit deferral disclosure for ERM/SML wiring and camera/
+lipsync placeholders.
+
+Epic G complete: 6 derivers + 1 convergence wiring shipped.
+Next paste-phrase: brother proceed epic H1 world memory ledger

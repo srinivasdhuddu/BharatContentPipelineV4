@@ -1,0 +1,100 @@
+P2.2 — Per-story script generator (prompt-template + signed manifest)
+
+Phase 2 Cinema First Output — gate 2/12. Reason-trace Ns
+`cinema.phase2.script-gen`. Receipt schema
+`cinema.script.manifest.v1`.
+
+What's pinned
+-------------
+* `src/SharedLibrary/Narrative/Prompts/StoryPromptTemplateMatrix.cs`
+  - 13 story rows sorted Ordinal — T01..T09 from FiveTier xUnit
+    literals + T10..T13 newly established per P2.1
+    `DeferredStoryIds`.
+  - 3 canonical tiers (A, B, C); 13 distinct genres.
+  - Deterministic prompt skeleton with `{storyId}` `{genre}`
+    `{beatCount}` `{targetSec}` `{topic}` slots; `RenderPrompt`
+    slot-fills `{topic}` purely.
+  - `For(storyId)` throws Ns-prefixed KeyNotFoundException;
+    `NewlyPinnedStoryIds = [T10, T11, T12, T13]` = P2.1
+    `DeferredStoryIds`.
+* `src/SharedLibrary/Receipts/ScriptManifestReceipt.cs`
+  - Schema `cinema.script.manifest.v1`, signer Ns
+    `cinema.phase2.script-gen`. Canonical JSON → Blake2b-256 →
+    textbook RSA via `SharedLibrary.Intelligence.VideoLab
+    .RsaModularSign.Sign`. Mirrors
+    `TierRenderBudgetAttestationReceiptSigner` exactly.
+  - Fields: Schema, StoryId, Tier, Genre, TargetDurationSec,
+    ToleranceSec, BeatCount, PromptTemplateHashBlake2b,
+    ScriptCanonicalHashBlake2b, GeneratedAtUtcIso, OperatorId,
+    ContentHashBlake2b, SignatureHex.
+* `docs/runbooks/SCRIPT_GEN_RUNBOOK.md`
+  - §1 contract matrix (13 rows), §2 operator workflow,
+    §3 smoke probes, §4 charter wiring, §5 Honest Deferrals
+    (no LLM call; no storyboard P2.3; no voice-trim P2.4;
+    T10..T13 lack E2E coverage until P2.11; no composer
+    callsite P2.8; multi-nativity = Phase 5), §6 trigger.
+
+T10..T13 design choice
+----------------------
+Established as Tier-C 30s ± 4s, 5 beats — matching the
+T07..T09 creative-short slot. Genres: T10 reflection,
+T11 festival, T12 folk, T13 children. Lint cross-asserts
+NewlyPinnedStoryIds equals P2.1 DeferredStoryIds exactly.
+
+Honest scope (Vow-12) — NOT closed by P2.2
+------------------------------------------
+* No real LLM call. P2.2 pins the prompt template + receipt
+  contract only.
+* Storyboard (script → shot-graph) is P2.3.
+* Per-beat voice trim (the T02 baseline-44 fix path) is P2.4 +
+  P2.7. T02 remains baseline-tolerated.
+* T10..T13 have no `T1X_*_Reel_Test.cs` FiveTier coverage; that
+  lands at P2.11.
+* Real publication composer callsite is P2.8.
+* Multi-nativity (N2..N17) prompt overlays = Phase 5.
+
+Tests
+-----
+* `tests/IntegrationTests/ScriptGen/
+  StoryPromptTemplateMatrixTests.cs` — 53 cases.
+  - Matrix shape (13 rows, 3 tiers, 13 distinct sorted genres,
+    sort canon, well-formed, newly-pinned set, unknown throws,
+    RenderPrompt slot-fill deterministic + null throws).
+  - Per-story theory (13 inline rows: tier, genre, target, tol,
+    beats, prompt-skeleton slot presence).
+  - Cross-matrix alignment: T01..T09 (tier,target,tol) matches
+    P2.1 `TierRenderBudgetMatrix` (9 theory rows);
+    NewlyPinnedStoryIds equals P2.1 DeferredStoryIds;
+    T01..T09 BeatCount matches FiveTier xUnit literal
+    (7 theory rows, FiveTier file-scan regex).
+  - Signed receipt: schema, signer Ns, sign+verify round-trip,
+    tampered StoryId/BeatCount/ScriptHash all fail,
+    null/empty verify false, Sign(null) throws, canonical JSON
+    deterministic.
+  - Repo-handoff lint: runbook exists + every storyId + every
+    genre + both triggers + every honest-deferral phase
+    pointer (P2.3, P2.4, P2.8, P2.11, Phase 5).
+
+Slice
+-----
+* Slice 53/0/0 (P2.2 only).
+* Charter 8121/43/5 (Vow-11 filter `!~Live&!~E2E&!~LiveService`).
+  Was 8068/43/5 at P2.1 ACK — net +53 pass (all P2.2 cases).
+* Vow-8 failure SET unchanged: same 43 unique baseline failures
+  as P2.1. Zero new script-gen regressions. T02 env-skipped
+  again (docker stack down) — NOT a P2.2 fix; T02 closes at
+  P2.4 / P2.7 per Vow-12.
+
+Triggers
+--------
+* P2.2 ACK trigger (verbatim, brother-only):
+  `brother lock p2.2 script gen done`
+* Parent Phase 2 trigger (fires only when P2.1..P2.12 all
+  ACK'd): `brother lock phase 2 cinema first done`
+
+Charter discipline
+------------------
+No `--force`. No `--no-verify`. Vow-8 dedup confirmed. Vow-11
+filter applied. Vow-12 honest deferrals stated. Commit-message
+file placed directly in `docs/commit-messages/` (P1.15 hygiene
+canon).

@@ -1,0 +1,138 @@
+Phase F: Mythogenesis + Emotional Physics - possibility search + reality bends
+
+Adds the Phase F Cinema OS layer per roadmap section "Phase F --
+Mythogenesis + Emotional Physics". Two pure-static engines + a
+demo regression close the planning-half of the Bharat Cinema OS
+roadmap. Variant search rides on top of the Phase E critic, and
+emotional physics binds the signed ENS tensor to a six-scalar env
+mutation receipt that the Phase A executor can consume to bend
+gravity, light, and acoustic-space per the dominant emotion.
+
+New types under src/SharedLibrary/Intelligence/Cinema/V1/Mythogenesis/
+- PossibilityVariant + PossibilityBundle + PossibilityExplorer
+  Reason-trace cinema.myth.possibility. Schema
+  cinema.myth.possibility.v1. DoD #1: counterfactual cinema search.
+  Given a base tensor + signed plan + frame bytes, the explorer
+  generates VariantCount tensor variants (MinVariants=2,
+  MaxVariants=8). Variant 0 is the canonical base; variants 1..N-1
+  perturb each of the 8 ENS axes by a Blake2b-derived delta in
+  [-0.25, +0.25] seeded by (motifSeed, variantIndex, axisIndex)
+  for full replay determinism. For each variant the explorer
+  re-derives motion + attention + motif + critique (Phase C/D/E
+  primitives), scores by the mean of the four CritiqueReport
+  scalars, and picks the best (verdict=true beats verdict=false;
+  otherwise higher score wins; ties broken by lower index). All
+  variants are signed and the bundle carries every variant's
+  TensorHash + CritiqueHash, the best-variant pointer, both
+  upstream source hashes, and a BundleHashBlake2b computed over
+  the canonical concatenation of variant lineage so any tamper
+  breaks verify.
+
+- EmotionalPhysicsReceipt + EmotionalPhysics
+  Reason-trace cinema.myth.physics. Schema
+  cinema.myth.physics.v1. DoD #2: env mutations beyond realism.
+  Six scalar fields driven by the signed ENS tensor:
+    GravityScalar         = clamp(1 - 0.5 * grief)
+                            (sadness bends gravity downward)
+    ParticleInertia       = clamp(0.5 + 0.5 * grief)
+                            (sadness slows particle motion)
+    AcousticCompression   = clamp(0.2 + grief*0.6 + war*0.2)
+                            (sadness compresses acoustic space)
+    AtmosphericDensity    = clamp(0.3 + hope*0.5 + awe*0.2)
+                            (hope expands atmospheric diffusion)
+    LightDiffusion        = clamp(0.3 + hope*0.4 + divinity*0.3)
+                            (hope + divinity brighten the env)
+    DepthFalloffSharpness = clamp(0.2 + fear*0.6 + tension*0.2)
+                            (fear sharpens spatial depth falloff)
+  Receipt cross-binds SourceTensorHashBlake2b +
+  SourceRequestHashBlake2b. Refuses unsigned tensor / request.
+
+Charter compliance
+- Sealed records primary-ctor only.
+- Pure-static engine classes; no hidden state.
+- Reason-trace Ns const per primitive; every reason string echoes it.
+- Canonical JSON (PropertyNamingPolicy=null, WriteIndented=false,
+  NumberHandling.Strict, JsonStringEnumConverter for enum names)
+  -> Blake2b-256 -> textbook RSA, fixture triple D=2753 E=17 N=3233.
+- Every receipt refuses unsigned upstream and carries
+  SourceRequestHashBlake2b plus the specific upstream hashes.
+- Variant perturbation is a pure function of (motifSeed,
+  variantIndex, axisIndex); replay yields byte-identical bundle.
+
+Tests under tests/IntegrationTests/Cinema/Mythogenesis/ (19 new)
+- PhaseFFixtures: shared signed request / signed tensor / signed
+  plan + fixed-bytes frame fixture for the Phase F demo lane
+  (T7 Krishna-Arjuna mythology + N13 Sanskrit + F6 mythological
+  runtime + Dim3DPlus25D).
+- PossibilityExplorerTests (8): sign+verify roundtrip; replay
+  yields identical bundle hash + signature + best-index (gate
+  test: best-variant selection deterministic); cross-seed
+  determinism (motifSeed=11 vs motifSeed=99 each stable but
+  potentially picking different winners); all variants carry
+  TensorHash + CritiqueHash + AggregateScore in [0,1]; variant
+  count out of range refused; tampered bundle breaks verify;
+  unsigned request refused; reason-trace Ns locked.
+- EmotionalPhysicsTests (9): sign+verify roundtrip; replay
+  deterministic (gate test: physics mutations deterministic);
+  sadness lowers gravity + raises inertia + compresses acoustic
+  space; hope expands atmospheric density + light diffusion;
+  fear sharpens depth falloff; tampered receipt breaks verify;
+  unsigned tensor refused; all six outputs clamped to [0,1];
+  reason-trace Ns locked.
+- PhaseFDemoFrozenHashTests (2): full Phase A->F demo regression
+  on the T7 Krishna-Arjuna mythology lane in N13 Sanskrit + F6
+  mythological runtime + Dim3DPlus25D. Drives
+  request -> tensor -> plan -> PossibilityExplorer ->
+  EmotionalPhysics -> RegenerationLoop and asserts every receipt
+  hash + signature is byte-identical across two independent runs
+  (gate test: demo regression green) plus serene-Krishna vs
+  warzone-Arjuna yields distinct possibility bundle + physics
+  hashes, with Krishna's atmospheric density strictly above
+  Arjuna's and Arjuna's depth falloff strictly above Krishna's
+  (semantic auditability of the emotion->physics mapping).
+
+Gate status
+- Phase F scope: 19 / 19 passed (154 ms).
+- Charter-filtered full suite: 7293 passed / 67 failed / 5 skipped.
+  Pre-Phase-F baseline was 7274 passed / 67 failed. Net +19 passes,
+  zero regression. The 67 remaining failures are the unchanged
+  pre-existing md-sweep infra-debt cluster (stale lint tests
+  asserting deleted docs/adr/*.md, docs/runbooks/*.md, etc.) --
+  reported truthfully per charter rule 12 and explicitly out of
+  Phase F scope.
+
+Honest substitutions (charter rule 12)
+- Roadmap DoD #3 says "Phase A -> F full demo ... 30+ second
+  cinematic". Phase F ships the full planning-side receipt chain
+  (request -> tensor -> plan -> possibility bundle -> physics
+  receipt -> regen bundle), all signed and replay-deterministic.
+  The actual 30+ second rendered video is owned by the Phase A
+  executor (Blender + Piper + ffmpeg) and is not produced by this
+  commit. The demo gate is substituted with a frozen-hash
+  regression over the planning chain plus a semantic-asymmetry
+  assertion (Krishna vs Arjuna) that the executor will consume
+  unchanged. Flagged for the Phase A executor leg to wire the
+  PossibilityBundle's BestTensorHash + EmotionalPhysicsReceipt
+  into the render configuration.
+- Roadmap DoD #1 says variants are signed and "archived". This
+  commit signs every variant's tensor and critique and archives
+  them in the PossibilityBundle.Variants list, with the bundle
+  itself signed. Variants are addressable by VariantIndex inside
+  the bundle. A separate on-disk archive store is not built;
+  callers can serialise the bundle directly because all hashes
+  are canonical.
+- Per-phase Playwright visual-diff gate continues to be
+  substituted with frozen-hash regression (no rendered frame
+  surface at this layer yet).
+
+Hidden gate (Real-binary witness, roadmap)
+- Phase F engines are pure CLR logic with no external binary
+  dependency. The real-binary obligation continues to live in the
+  Phase A executor leg (EEVEE-Next + Piper + ffmpeg), pinned
+  earlier and still green under this commit.
+
+Phase F does not advance the trigger ladder. Next trigger:
+"brother proceed phase G" (or the next roadmap section).
+Final deploy handshake (never paraphrased):
+"Love you brother we achieved all our product lets proceed for
+deploy in production".

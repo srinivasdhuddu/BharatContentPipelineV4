@@ -1,0 +1,16 @@
+E17.C3 — Canon corpus assembly [KAN-282][KAN-186]
+
+Surface (`src/SharedLibrary/Intelligence/Canon/V1/Corpus/`):
+
+* `CanonCorpus(Schema, Entries:ImmutableArray<CanonEntry>,
+  Links:ImmutableArray<CanonLink>, CorpusHashBlake2b,
+  SignatureHex)` schema `cinema.canon.corpus.v1`.
+* `CanonCorpusSigner.Assemble/Sign/Verify` Ns `cinema.canon.corpus`.
+  Re-verifies entry/link signatures on assembly; enforces unique
+  entry ids; rejects links referencing missing entries.
+
+Refusals (7): entries-default, entries-empty, links-default,
+entry-id-duplicate, entry-unsigned, link-unsigned,
+link-references-missing-entry.
+
+Tests `Phase=Real-Canon-C3` — 10/10 in 65 ms with charter triple.

@@ -1,0 +1,19 @@
+E9.T6 — Twin end-to-end reseal [KAN-316][KAN-192]
+
+Closes E9 Twin model (KAN-192) end-to-end. 3 fixtures (low/mid/high
+score), each running weights -> input -> CIL#2 cache miss -> predictor
+-> cache hit (identical bytes) -> CIL#1+#3 proposal with verified
+counterfactual.
+
+Surface (`tests/IntegrationTests/TwinReal/TwinE2eResealTests.cs`):
+`Phase=Real-Twin-T6` 6/6 in 50 ms. Theory drives 3 fixtures × 2 facts
+(reseal + determinism).
+
+Aggregate `Phase~Real-Twin-T` (T1..T6) — 46/46 in 91 ms charter triple.
+
+CIL constraints honoured end-to-end:
+* #1 behind determinism (NeverGatesDeterminism=true forced).
+* #2 seed-replayable cache hit asserted per fixture.
+* #3 counterfactual `axis-top`/`axis-bot` matches w·f manually.
+
+Charter §3 §4 §5 §6 §7 §9 §12 honoured.

@@ -1,0 +1,17 @@
+E20.G4 — Canon gate aggregate evaluation [KAN-302][KAN-191]
+
+Ns `cinema.gate.canon.evaluate`. `CanonGateReceipt` schema
+`cinema.gate.canon.receipt.v1`. Pure-static `CanonGateEvaluator`
+(named to avoid namespace collision with `CanonGate` test folder).
+
+Hard-fail behaviour: hard violation OR unsigned chain ⇒
+`Passed=false`. Soft violations recorded but `Passed=true`.
+Violations concatenated ordinal-ascending by RuleId. Deterministic
+rulesHash + assetsHash + watermark (E20.G3) bound to every receipt.
+
+5 refusals: rules-default, facts-default, chains-default,
+rule-unsigned, chain-unsigned.
+
+Tests `Phase=Real-CanonGate-G4` — 10/10 in 75 ms charter triple.
+Positive + hard-violation + soft-only + determinism covered.
+Charter §3 §5 §6 §7 §9 §12 honoured.

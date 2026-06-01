@@ -1,0 +1,21 @@
+{
+  "code": "hi-IN",
+  "displayName": "Hindi (हिन्दी)",
+  "script": "Devanagari",
+  "isRtl": false,
+  "isLatinScript": false,
+  "silencePhoneme": "_",
+  "phonemes": [
+    "_",
+    "A", "AA", "I", "II", "U", "UU", "RI", "E", "AI", "O", "AU",
+    "AM", "AH",
+    "K", "KH", "G", "GH", "NG_VELAR",
+    "C", "CH", "J", "JH", "NY",
+    "TT", "TTH", "DD", "DDH", "NN",
+    "T", "TH", "D", "DH", "N",
+    "P", "PH", "B", "BH", "M",
+    "Y", "R", "L", "V",
+    "SH", "SS", "S", "H",
+    "KSH", "GY"
+  ]
+}

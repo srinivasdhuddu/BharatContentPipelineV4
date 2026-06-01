@@ -1,0 +1,53 @@
+E50 — ACS + Cinematic Discovery + CPBR [KAN-335 under KAN-175]
+
+Trio epic:
+  (1) deterministic audience-mind simulator emits per-beat
+      resonance scores (CIL);
+  (2) cinematic-discovery proposer records _novel_ grammar
+      combinations;
+  (3) CPBR allows emotion-bent physics
+      (sadness-gravity / hope-wind / fear-depth) as a signed,
+      reproducible per-beat parameter set.
+Slideshow exempt.
+
+Primitives delivered:
+  - AcsResonanceScore schema cinema.acs.resonance.v1
+      (BeatIndex, ResonanceScoreThousandths∈[0..1000],
+       MoodTensorHashBlake2b, AcsHashBlake2b, Sig).
+      Ns cinema.acs.resonance.
+  - DiscoveryNovelty schema cinema.disc.novelty.v1
+      (NoveltyTag, GrammarCombinationHashBlake2b,
+       RarityScoreThousandths∈[0..1000],
+       DiscoveryHashBlake2b, Sig).
+      Ns cinema.disc.novelty.
+  - CpbrEmotionAxis {Sadness, Hope, Fear}.
+  - CpbrBendKind {Gravity, Wind, Depth}.
+  - CpbrPhysicsBend schema cinema.cpbr.physics.v1
+      (BeatIndex, Emotion, Bend,
+       BendMagnitudeThousandths∈[0..1000],
+       PhysicsHashBlake2b, Sig).
+      Canonical mapping enforced:
+        Sadness→Gravity | Hope→Wind | Fear→Depth.
+      Ns cinema.cpbr.physics.
+  - E50TrioAttestation schema cinema.e50.trio.v1
+      (BeatIndex, Acs, Disc, Cpbr,
+       TrioMerkleHashBlake2b, AttestationHashBlake2b, Sig).
+      Ns cinema.e50.trio. Verifies all three sub-receipts;
+      enforces beat-index alignment on Acs+Cpbr.
+
+Refusals: acs→score-out-of-range | mood-tensor-hash-empty |
+          beat-index-negative;
+          disc→novelty-tag-empty | grammar-hash-empty |
+               rarity-out-of-range;
+          cpbr→beat-index-negative | magnitude-out-of-range |
+               emotion-bend-mapping-non-canonical;
+          trio→beat-index-negative | acs/disc/cpbr-unsigned |
+               acs-beat-index-mismatch | cpbr-beat-index-mismatch.
+
+Tests Phase=Real-E50-E50 = 12/12 in 99 ms. ACS resonance, Disc
+novelty, CPBR canonical Sadness→Gravity/Hope→Wind/Fear→Depth all
+verified; trio attestation rolls them up under merkle; tamper on
+acs inside trio detected.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E27 Launch.

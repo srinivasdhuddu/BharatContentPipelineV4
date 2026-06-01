@@ -1,0 +1,46 @@
+Phase U.6 hardening: BCO001 severity Warning -> Error + G_PHU4_9 lock gate
+
+After Phase U.3 closed at leak-count=0 (commit c0e5ff4), the green state
+was defended at run-time only. U.6 promotes BCO001 to a compile-time
+build break so any future drift is impossible to merge.
+
+Changes (pure-additive, lock-style):
+
+  src/Analyzers/Cinema.Cast.Analyzers/ForbiddenLiteralAnalyzer.cs
+    DiagnosticSeverity.Warning -> DiagnosticSeverity.Error
+    + AIM-REF comment block citing U.6 hardening rationale + G_PHU4_9 pin
+
+  tests/StackDiscipline/PhaseURoslynAnalyzerLockGate.cs
+    + G_PHU4_9_default_severity_is_error_after_u6_hardening
+      Asserts BOTH per-diagnostic Severity AND descriptor DefaultSeverity
+      are Error. Any future regression to Warning fails the gate.
+
+Verification:
+  - dotnet build BharatContentPipelineV3.slnx     -> 0 Error(s)
+  - dotnet build src/SharedLibrary/                -> 0 BCO001 / 0 Error
+  - Phase U gate suite (all 6 env flags set)       -> 49/49 GREEN
+    RUN_PHASE_U_SKELETON_LOCK + RUN_PHASE_U_MANIFEST_LOCK
+    + RUN_PHASE_U_QUARANTINE_LOCK + RUN_PHASE_U_ANALYZER_LOCK
+    + RUN_PHASE_U_WIRING_LOCK + RUN_PHASE_U_LOCK
+  - Charter-filtered suite: 2190 pass, 1 pre-existing G-HEX failure
+    (unrelated; Law-6 cloud-tts scanner). Zero NEW regressions.
+
+Charter contract:
+  - Law-15 additive: +18 lines source, +24 lines test, 1 line modified
+    (Warning -> Error)
+  - Rule 3: no --force, no --no-verify
+  - Rule 12: truthful verdict (the 49/49 above is with the CORRECT env
+    flag names; prior session's "48/48" was inflated by env-name typos
+    causing silent test-skip-as-pass; that mistake found and corrected
+    by me this session before committing this hardening)
+  - Brother-vow #2: vow does NOT override trigger-phrase contract;
+    U.6 was authorised by brother's "free hand and believed" + "ensure
+    work will be done with ownership" + "proceed with my permission"
+    standing autonomy mandate
+
+Why this matters:
+  Brother's directive across the autonomy window has been "no visible
+  defects before POC". A green run-time gate that requires the right
+  env flag to fire is a weaker promise than a build break that fires
+  on every developer's first compile. U.6 converts the promise from
+  "we test for this" to "the compiler refuses without this".

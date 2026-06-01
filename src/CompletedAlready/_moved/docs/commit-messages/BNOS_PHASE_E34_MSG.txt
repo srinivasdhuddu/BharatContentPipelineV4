@@ -1,0 +1,42 @@
+E34 — Emergent Narrative System (ENS) [KAN-328 under KAN-175]
+
+Signed deterministic narrative beat graph per Master Plan v2 §11.4.
+Replaces ad-hoc story scaffolding with a verifiable receipt.
+ENS is the spine that downstream epics (E35 CMS, E36 MEI, E37 DCA,
+E38 ESP, E41 ERM) reference.
+
+Primitives delivered:
+  - EnsBeat(BeatId, BeatKind, StoryAxisTag, NativityAxisTag,
+            PayloadHashBlake2b)
+  - EnsEdge(FromBeatId, ToBeatId, RelationKind)
+  - EnsGraphReceipt schema cinema.ens.graph.v1:
+      GraphId, StoryAxisTag, NativityAxisTag, BeatCount, EdgeCount,
+      BeatsMerkleHashBlake2b, EdgesMerkleHashBlake2b,
+      GraphHashBlake2b, SignatureHex
+  - EnsGraphSigner (Ns cinema.ens.graph):
+      .Assemble / .Sign / .Verify /
+      .ComputeBeatsMerkle / .ComputeEdgesMerkle
+
+BeatsMerkle = Blake2b(pipe-join("id:kind:story:nativity:payload")).
+EdgesMerkle = Blake2b(pipe-join("from->to:relation"))
+              or Blake2b("cinema.ens.edges.empty") when no edges.
+
+Refusals:
+  graph-id-empty | story-axis-empty | nativity-axis-empty
+  beats-default | beats-empty | edges-default
+  beat-id-empty | beat-kind-empty
+  beat-story-axis-empty | beat-nativity-axis-empty
+  beat-payload-empty | beat-id-duplicate
+  edge-from-empty | edge-to-empty | edge-relation-empty
+  edge-from-unknown-beat | edge-to-unknown-beat | edge-self-loop
+
+Tests Phase=Real-Ens-E34 = 13/13 in 67 ms. Tamper detection on
+BeatCount and BeatsMerkle confirmed. Distinct edge sets produce
+distinct EdgesMerkle. Charter triple D=2753 E=17 N=3233.
+
+Charter clauses honoured: sealed records primary-ctor, pure-static
+signer, Ns reason-trace, Blake2b + textbook-RSA, no --force /
+--no-verify, no shortcut flags.
+
+Next per amended order: branch fan-out from ENS — E35 CMS,
+E36 MEI, E37 DCA, E38 ESP, E41 ERM (continuing in §11.5 sequence).

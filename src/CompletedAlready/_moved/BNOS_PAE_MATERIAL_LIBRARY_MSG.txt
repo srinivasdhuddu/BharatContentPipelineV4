@@ -1,0 +1,124 @@
+BNOS-PAE-MATERIAL-LIBRARY: five locked EEVEE-Next stylized packets
+(§3.2 MaterialLibrary).
+
+WHY
+---
+13_PROCEDURAL_ASSET_NOTE.md §3.2 locks five EEVEE-Next stylized
+material packets (TeluguPainterly / MythicGold / ChildStorybook /
+DevotionalAura / SliceOfLifeNatural) and states the
+`(AssetId, MaterialId)` pair is itself cache-keyed for the §3.4
+AssetCache. Until now PAE shipped geometry archetypes
+(§3.1 + §3.1-expansion) and contract gating (§3.5) but no
+deterministic resolver for the visual identity layer — every
+archetype's emitted Python script was geometry-only with no
+node-group recipe attached, leaving the visual axis F0-shaped.
+
+WHAT
+----
+A pure-static material resolver with five code-defined recipes, plus
+a signed binding primitive that ties (AssetRequestHash, PacketId) to
+the resolved recipe hash so the pair becomes a stable cache key.
+
+  src/SharedLibrary/Intelligence/Pae/V1/
+    MaterialPacketId.cs        enum, declared order is the canonical
+                                order; reordering would break every
+                                pre-existing signed binding.
+    MaterialRecipe.cs          schema rcos.mat.recipe.v1
+                                sealed record, primary-ctor only.
+                                ALL parameters are int (no floats)
+                                so canonical JSON is byte-identical
+                                across platforms.
+    MaterialLibrary.cs         Ns "rcos.mat"
+                                Resolve(id), RecipeHash(id), All()
+                                Resolve on out-of-range id throws
+                                rcos.mat|unknown-packet|id=<n>.
+    MaterialBinding.cs         schema rcos.mat.binding.v1
+                                signed (RequestHash, PacketId,
+                                PacketName, RecipeHash, Utc, ...)
+    MaterialBindingSigner.cs   Ns "rcos.mat.binding"
+                                canonical JSON -> Blake2b-256 -> RSA
+                                Assemble refusals:
+                                  request-hash-empty, utc-empty.
+
+RECIPE SHAPE
+------------
+Every recipe carries:
+  * Three sRGB integer colors (highlight / mid / shadow), 0..255.
+  * RimIntensity 0..100  - stylized rim halo.
+  * SssApproxStrength 0..100  - cheap EEVEE-Next SSS substitute.
+  * OutlineThicknessPx 0..10  - 0 means "no Freestyle outline".
+  * PaperGrainSeed (int)      - deterministic noise input.
+
+Five locked packets (values committed; never mutate by charter,
+mutation = new packet id, never replace):
+
+  TeluguPainterly-N1    warm ochre/turmeric, paper grain on, mid rim.
+  MythicGold-N1         high-rim gold, deep maroon shadow.
+  ChildStorybook-N1     pastel, thick outline, soft SSS.
+  DevotionalAura-N1     saffron-cream, strong rim halo.
+  SliceOfLifeNaturalN1  low-saturation natural, outline=0.
+
+BINDING / CACHE CONTRACT
+------------------------
+Per §3.2 the cache key is `(AssetId, MaterialId)`. This commit makes
+that key concrete:
+  AssetId    = AssetRequestHashBlake2b (already minted by §3.1).
+  MaterialId = MaterialBinding.BindingHashBlake2b, which signs over
+               (RequestHash + PacketId + RecipeHash + Utc).
+A binding never carries the recipe by value — only its
+Blake2b-256 hash — so a downstream change to MaterialLibrary's
+locked tables (forbidden by charter) would invalidate every binding
+that depends on the old recipe instead of silently re-routing.
+
+CHARTER COMPLIANCE
+------------------
+  * Sealed records, primary-ctor only.                            [PASS]
+  * Pure-static library + signer.                                 [PASS]
+  * Ns "rcos.mat" / "rcos.mat.binding" echoed in every refusal +
+    failure path.                                                 [PASS]
+  * Canonical JSON -> Blake2b-256 -> textbook RSA mirroring
+    AssetManifestSigner; verify via BigInteger.ModPow.            [PASS]
+  * Fixture triple D=2753 E=17 N=3233 / fixed UTC 2026-05-04...   [PASS]
+  * Determinism: identical inputs -> byte-identical hash + sig
+    (proven by test).                                             [PASS]
+  * Int-only recipe params -> no float canonicalization risk.     [PASS]
+  * No --force / --no-verify / shortcut flags.                    [PASS]
+
+TEST RESULTS
+------------
+New: tests/IntegrationTests/Pae/MaterialLibraryTests.cs
+  Trait Phase=Pae-Material-Library: 19 tests, 0 failed.
+  Coverage: resolve-locked-packet ×5 theory, All ordering,
+  unknown-packet refusal, RecipeHash stability + 64-hex-shape +
+  pairwise-distinct, Assemble pulls resolved name+hash, Assemble
+  refusals ×2 theory, Sign+Verify round-trip, byte-identical replay,
+  packet-differs-changes-hash, request-differs-changes-hash,
+  tampered-recipe-hash breaks verify, unsigned binding fails verify.
+
+Pae namespace (charter filter):
+  before: 109 passed / 0 failed
+  after:  128 passed / 0 failed (+19 new MaterialLibrary tests).
+
+Full suite (charter filter):
+  before: 9435 passed / 72 failed / 5 skipped
+  after:  9454 passed / 72 failed / 5 skipped (+19 passes, 0 new
+          failures; 72 pre-existing PipelineApi failures unchanged).
+
+NOT IN SCOPE
+------------
+- Wiring MaterialBinding into ProceduralAssetEngine output. The
+  engine currently emits geometry-only bpy. The next §3.3
+  SceneComposer pass will be the natural place to apply a
+  MaterialBinding to a scene shot (per §3.3 "lights per material
+  packet's expected response"); doing it inside §3.1 would couple
+  geometry emission to visual identity in a way the note keeps
+  separate.
+- Real bpy node-group emission from MaterialRecipe. The recipe is
+  the deterministic input; the bpy code that walks `nodes.new(...)`
+  to realize ramps/rim/SSS will live alongside the §3.3 composer
+  (which owns the per-shot scene mutation surface) and is a
+  separate primitive.
+- AssetCache key extension to (AssetId, MaterialId). The §3.4
+  cache today keys on AssetRequestHashBlake2b alone; broadening
+  the key to a composite touches the cache schema and migration
+  story, which belongs to its own commit on the §3.4 axis.

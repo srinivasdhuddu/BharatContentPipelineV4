@@ -1,0 +1,87 @@
+BNOS-PAE-SHOT-RENDER-SCRIPT-COMPOSER: pure-static three-segment concatenator for the §3 visual-identity loop.
+
+Lands the "runner-level concatenation glue" item that has been on
+every prior commit's NOT-IN-SCOPE list. The composer turns the
+three pure-static §3 emitters into a single deterministic byte
+stream so the runner becomes a thin wrapper (ask for bytes, write
+to .py file) and no host-side stitching can drift.
+
+  src/SharedLibrary/Intelligence/Pae/V1/ShotRenderScriptComposer.cs
+    Pure-static, deterministic, no I/O. Ns = "rcos.shot.script".
+    Compose(scene, binding, recipe) -> byte[]:
+      Refusals (mirror MaterialSlotBinderPythonEmitter):
+        * recipe-packet-mismatch
+        * binding-recipe-hash-mismatch
+        * (null args -> ArgumentNullException)
+      Output layout (locked order, segment boundary markers
+      between each pair):
+        header  (Ns + per-segment Ns/hash + SceneHash +
+                 BindingHash + RecipeHash)
+        # ---- segment boundary ----
+        MaterialRecipePythonEmitter.Emit(recipe)
+        # ---- segment boundary ----
+        SceneSpecPythonEmitter.Emit(scene)
+        # ---- segment boundary ----
+        MaterialSlotBinderPythonEmitter.Emit(scene, binding, recipe)
+    Hash(scriptBytes) -> Blake2b-256 hex.
+
+  tests/IntegrationTests/Pae/ShotRenderScriptComposerTests.cs (+14)
+    Determinism:
+      * Identical inputs -> byte-identical bytes + hash.
+      * Different focal-role binding -> different hash.
+      * Different packet -> different hash.
+    Order/structure:
+      * Segments appear in locked order (assert by LastIndexOf
+        of each segment's Ns marker; mat < scene < slot).
+      * Exactly 3 segment-boundary markers.
+      * Header echoes each segment's Blake2b hash AND the three
+        receipt hashes (Scene/Binding/Recipe).
+    Float-safety: ASCII-only, no UTF-8 BOM.
+    Refusals: null scene/binding/recipe (ArgumentNullException);
+      recipe-packet-mismatch; binding-recipe-hash-mismatch;
+      Hash(null) -> ArgumentNullException.
+
+  All 14 tests pass.
+
+Test deltas
+  ShotRenderScriptComposerTests:        0 -> 14 passes
+  Pae namespace total:                217 -> 231 (+14)
+  Full charter suite:                9543 -> 9557 passes (+14)
+  Pre-existing failures:               72 -> 72 (unchanged; PipelineApi axis)
+  Skipped:                              5 -> 5 (unchanged)
+  Regressions:                          0
+
+Charter compliance
+  * Pure stateless static class for kernel primitive.
+  * Reason-trace Ns "rcos.shot.script" echoed in every refusal AND
+    in the composed-script header.
+  * Sealed records used unchanged, primary-ctor only.
+  * Determinism: integer-only hashing on inputs; emitted bytes are
+    pure concatenation of three pure-static segments + an ASCII
+    header. ASCII-only + no-BOM invariants locked by tests.
+  * No --force, no --no-verify.
+
+Why this matters
+  Before this commit the three §3 bpy emitters existed as separate
+  primitives but the runner had to stitch them in the correct order.
+  Any runner-side bug could swap segments, mutate boundaries, or
+  miss the slot binder entirely, and the §3 visual-identity loop
+  would silently degrade. The composer locks the order into a
+  pure-static primitive that produces a single Blake2b-256 hash
+  binding ALL THREE segments together. Future receipt schemas can
+  add ShotRenderScriptHashBlake2b without mutating any existing
+  schema.
+
+NOT IN SCOPE (intentionally deferred):
+  * Wiring ShotRenderScriptHashBlake2b into ShotBundleReceipt as
+    a new field (would require schema mutation - rcos.shot.bundle.v2
+    - which carries cross-version cost; landing it as an additive
+    field would be a follow-on pick).
+  * Per-character procedural-asset script concatenation (those live
+    in ProceduralAssetEngine + AssetCache; the runner appends them
+    BEFORE the slot-binder segment so char.<role> objects exist
+    with real geometry when slot binding runs).
+  * Real Blender host execution and golden-image diff (Level-1
+    visual validation; this commit is unit-determinism only).
+  * Level-2 cognitive layer integration (LEVEL3_FUSION_PLAN.md;
+    NOT authorized in this run).

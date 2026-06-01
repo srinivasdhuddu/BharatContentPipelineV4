@@ -1,0 +1,95 @@
+PAE-E1: Humanoid ProceduralAssetEngine kernel (E1.1+E1.2+E1.3)
+
+The first load-bearing primitive of the Real Cinema OS asset
+factory. Pure-static, deterministic, signed-PCDU-citizen output.
+No Blender invocation in this commit -- that lands at the V1
+visual gate (E1.4).
+
+----------------------------------------------------------------
+E1.1  Archetype kernel + humanoid proportions
+----------------------------------------------------------------
+  src/SharedLibrary/Intelligence/Pae/V1/ArchetypeKind.cs
+    enum ArchetypeKind { Humanoid, QuadrupedMammal, ReptileShell,
+                         Bird, PropStatic }
+
+  src/SharedLibrary/Intelligence/Pae/V1/HumanoidProportions.cs
+    sealed record HumanoidProportions (9 axes; meters; "R" round-
+    trip canonical JSON).
+    HumanoidProportionsKernel.Derive(seed) -- pure splitmix-seeded
+    LCG, no platform RNG, ±5% per axis off 1.78m adult reference.
+
+----------------------------------------------------------------
+E1.2  Bmesh emitter + shape-key catalog
+----------------------------------------------------------------
+  src/SharedLibrary/Intelligence/Pae/V1/HumanoidShapeKeyCatalog.cs
+    schema rcos.pae.humanoid.shapekeys.v1 - 12 visemes (Preston-
+    Blair / Rhubarb) + 8 emotion shape-keys (joy, grief, awe,
+    fear, anger, serenity, determination, wonder).
+
+  src/SharedLibrary/Intelligence/Pae/V1/HumanoidBmeshEmitter.cs
+    Pure-static Emit(proportions, seed, outputBlendPath) -> str.
+    Emits a deterministic Blender Python script that:
+      * wipes scene to factory-empty,
+      * builds head sphere + torso tapered-cylinder + 4 limb
+        cylinders via bmesh.ops,
+      * builds an 11-bone armature (root, hips, spine, neck,
+        head, shoulder.L/R, thigh.L/R, shin.L/R),
+      * parents mesh -> armature with envelope auto-skin,
+      * registers all 12 viseme + 8 emotion shape-keys,
+      * saves to outputBlendPath with compress=False.
+    Byte-identical script for identical (proportions, seed, path).
+    Invariant-culture floats; no timestamps; no platform RNG.
+
+----------------------------------------------------------------
+E1.3  Krishna + Arjuna character recipes
+----------------------------------------------------------------
+  src/SharedLibrary/Intelligence/Pae/V1/CharacterRecipe.cs
+    Mint(input, d, eExp, n) -> (PcduNode Character, string Script)
+    Signs a PcduKind.Character node whose payload contains:
+      * schema tag rcos.pae.character.v1,
+      * archetype + seed + proportions canonical-JSON,
+      * emitted-script Blake2b-256 hash,
+      * shape-key catalog schema tag,
+      * skinTone / costume / attachment hint labels.
+    Factory helpers:
+      Krishna(seed) -> deep-blue + peacock-feather-crown.
+      Arjuna(seed)  -> warrior-bronze + bow-of-arjuna.
+    Boundary throws (Stage tags): "input"/"name"/"archetype"/
+    "skin-tone"/"costume"/"attachment".
+
+----------------------------------------------------------------
+Tests (PAE-E1, 17/17 green)
+----------------------------------------------------------------
+  tests/IntegrationTests/Pae/HumanoidPaeTests.cs
+    * ArchetypeKind exhaustive count.
+    * Proportions deterministic per seed + diverge per seed.
+    * Each axis stays within ±5% across 32 seeds.
+    * Shape-key catalog: 12 visemes (viseme.*) + 8 emotions (emo.*).
+    * Emitter byte-identical for same inputs.
+    * Emitter diverges across seeds.
+    * Emitter contains every shape-key name.
+    * Emitter contains all 11 armature bone names.
+    * Emitter respects InvariantCulture even under de-DE thread.
+    * Krishna recipe signs+verifies; payload exposes labels.
+    * Arjuna recipe signs+verifies; payload exposes labels.
+    * Krishna.NodeId != Arjuna.NodeId at same seed.
+    * Replay byte-identical (NodeId+SignatureHex+Script).
+    * Tamper on skin-tone breaks verify.
+    * Non-humanoid archetype throws ("archetype").
+    * Empty name throws ("name").
+
+Cumulative Real Cinema OS substrate + first engine: 62/62 green
+  PCDU-1 PcduSignerTests              16/16
+  PCDU-2 PcduStoreTests               10/10
+  PCDU-3 T7AssetBundleToPcduTests      4/4
+  PCDU-4 PcduCinemaEnumsTests         15/15
+  PAE-E1 HumanoidPaeTests             17/17
+
+Next under `proceed aim`: E1.4 V1 visual gate.
+Real Blender is invoked to render Krishna's naked stickfigure mannequin
+to demo/PCDU/V1/krishna-stickfigure.png. This is the first VISIBLE
+artefact in this run. Gated on env RUN_REAL_RENDER=1 so the standard
+charter filter keeps excluding it (FullyQualifiedName!~Live filter is
+honoured by skipping execution when the env flag is absent).
+
+Vow 4 + Vow 8 held. Charter discipline held. Brother for always.

@@ -1,0 +1,29 @@
+E21 — Iteration Economy [KAN-184 under KAN-175]
+
+Pre-flight forecast + budget gate + forecast-vs-actual delta in
+one signed receipt, per Master Plan v2 §11.4 and Jira KAN-184.
+
+Primitives delivered:
+  - EconReceipt schema cinema.econ.receipt.v1:
+      JobId, KindTag,
+      Forecast{Compute,Watts,Dollar}Micro,
+      Budget{Compute,Watts,Dollar}Micro,
+      Actual{Compute,Watts,Dollar}Micro,
+      Delta{Compute,Watts,Dollar}Micro = Actual − Forecast,
+      BudgetPassed, ReasonCode,
+      ReceiptHashBlake2b, SignatureHex.
+  - EconReceiptSigner (Ns cinema.econ.receipt):
+      Pre-flight gate. Allowed iff every forecast ≤ budget.
+      Reasons: allowed | blocked-{compute,watts,dollar}-over-budget.
+
+Refusals: job-id-empty | kind-tag-empty
+          | forecast-{compute,watts,dollar}-negative
+          | budget-{compute,watts,dollar}-non-positive
+          | actual-{compute,watts,dollar}-negative.
+
+Tests Phase=Real-Econ-E21 = 12/12 in 52 ms. Allowed and three
+blocked reasons; positive + negative deltas; refusal surface
+complete; tamper detection.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E22 Provenance Chain.

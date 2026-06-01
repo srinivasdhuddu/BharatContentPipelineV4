@@ -1,0 +1,98 @@
+REAL_CINEMA_OS_LOCK_PLAN Phase A5 — signed seed asset library (1 character + 3 props + 3 environments)
+
+What landed (under cinema.rcos.runtime.asset):
+
+  src/SharedLibrary/Intelligence/Runtime/Asset/V1/
+    AssetKind.cs                          - finite enum {Character, Prop, Environment}.
+    LibraryAsset.cs                       - sealed record; cinema.rcos.runtime.asset.v1 schema tag.
+    DeterministicPlaceholderAsset.cs      - byte-deterministic BCP-ASSET-STUB envelopes, sized per kind.
+    LibraryAssetSigner.cs                 - canonical JSON -> Blake2b -> RSA; strict validation.
+    AssetLibraryManifest.cs               - sealed record; cinema.rcos.runtime.asset.manifest.v1; Merkle root.
+    AssetLibraryManifestSigner.cs         - Merkle = Blake2b(concat of AssetHashBlake2b | for each asset in order).
+                                            Refuses to sign if any contained asset fails Verify (unsigned-asset gate).
+    SeedAssetLibrary.cs                   - builds the locked 7-asset library deterministically.
+    AssetLoader.cs                        - verify-or-throw: manifest sig + Merkle + per-asset sig + payload hash.
+
+  tools/PhaseA5Sample/                    - sample app: writes manifest.json + 7 payload bins, runs tamper probe.
+  samples/phase-a5/README.md              - run instructions + frozen hash table.
+  tests/IntegrationTests/Runtime/Asset/SeedAssetLibraryTests.cs - 12 gate tests (Phase=Runtime-Asset-A5).
+
+Locked seed roster (exact, per lock plan A5):
+  Character   : protagonist
+  Prop        : sword, lamp, book
+  Environment : battlefield, temple-interior, street
+
+Determinism + reason-trace:
+  Ns echo: cinema.rcos.runtime.asset[.{loader|manifest|seed}] in every Reason() / validation message.
+  Per-asset SeedHashBlake2b = blake2b({Ns}:{assetId}|{kind}|{name}|{format}).
+  Library SeedHashBlake2b   = blake2b({Ns}:library|{libraryId}|{version}|{assetCount}|{utc}).
+  Merkle root order matches DeclaredEntries order — reorder == hash drift.
+
+Honest fields (inside signature):
+  LicenseTag = "bcp-internal"           - flips to real licence id when external assets ingested.
+  SourceUri  = "bcp://seed/v1/..."      - flips to real provenance URL when external assets ingested.
+  Format     = "placeholder-glb-stub"   - flips to "glb" / "hdri" when real bytes shipped.
+
+DoD compliance (lock plan A5):
+  [x] 1 character + 3 props + 3 env environments.
+  [x] Path samples/asset-library-style at samples/phase-a5/ + frozen hashes in README.
+  [x] Each asset signed cinema.rcos.runtime.asset.v1.
+  [x] Manifest signed; loader rejects unsigned / tampered / mis-hashed payloads.
+  [x] Gate test green: SeedAssetLibraryTests 12 / 0 / 0.
+
+Test gate:
+  dotnet test ... --filter "FullyQualifiedName~SeedAssetLibraryTests&FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService"
+  -> 12 / 0 / 0 passed.
+
+Runtime regression (A1 + A2 + A3 + A4 + A5 combined):
+  --filter "FullyQualifiedName~Runtime&..."  -> 77 / 0 / 0 passed (was 65, +12).
+
+Charter compliance:
+  rule 1  locked plan first             - docs/REAL_CINEMA_OS_LOCK_PLAN.md A5 entry, verbatim seed roster.
+  rule 3  no --force / no --no-verify   - clean push.
+  rule 4  determinism contract          - seedHash echoes Ns + identifying fields per record.
+  rule 5  reason-trace                  - Ns echoed in every error / validation message.
+  rule 6  sealed records, primary ctors - LibraryAsset, AssetLibraryManifest, SeedEntry, BuiltLibrary.
+  rule 7  pure stateless static classes - SeedAssetLibrary, LibraryAssetSigner, AssetLibraryManifestSigner,
+                                          AssetLoader, DeterministicPlaceholderAsset.
+  rule 8  phase-end test gate           - 12 / 0 / 0.
+  rule 9  signed artifacts              - canonical JSON -> Blake2b -> RSA via RsaModularSign.
+  rule 10 fixed UTC for fixtures        - 2026-05-12T12:00:00Z.
+  rule 12 truthful verdicts             - BCP-ASSET-STUB tag visible in payload bytes; placeholder Format
+                                          tag is explicit; LicenseTag + SourceUri are honest stubs and
+                                          inside the signature so tampering breaks verify.
+
+Frozen reference hashes (this build):
+  Library merkle root  = 7250BFF29789BD590D4EFBAE218CFD55C2B8EB9EC77DEE6C28CB2A1DADF45D03
+  Manifest signature   = E041E208C856C08FB3DEEB287955ECBED4D10E08847F59DA28212D81AD700BA5
+
+Output-mode axis (separate, NOT in this commit):
+  Phase A4 currently encodes exactly 1 mode: mp4-h264-aac-1080p.
+  Phase C output-mode axis (proposed, frozen on trigger):
+    1. mp4-h264-aac-1080p (baseline shipped)
+    2. mp4-h264-aac-9x16-1080x1920
+    3. mp4-h264-aac-1x1-1080
+    4. mp4-h265-aac-4k-2160p
+    5. mp4-av1-opus-1080p
+    6. webm-vp9-opus-1080p
+    7. mp4-h265-hdr10-2160p             [needs HDR pre-stage]
+    8. mov-prores422-1080p
+    9. mov-dnxhr-1080p
+    10. mp4-stereo-sbs-3840x1080
+    11. mp4-stereo-tab-1920x2160
+    12. mp4-anaglyph-redcyan-1080p
+    13. png16-seq+wav
+    14. mp4-depth-pair-1080p            [needs depth-estimator pre-stage]
+    15. parallax-stack-zip              [needs layer-matting pre-stage]
+    16. gif-720p
+    17. webp-anim-720p
+    18. mp3-podcast-stereo
+    19. opus-48k-mono
+    20. srt+vtt-sidecar
+  17/20 are real ffmpeg single-pass targets runnable today; the other 3 need an upstream pre-stage.
+
+Next available triggers:
+  - "brother proceed phase A end-to-end smoke" - 5-second .mp4 end-to-end smoke (Phase A DoD #2).
+  - "brother freeze output modes"              - lock the 20-mode list above into REAL_CINEMA_OS_LOCK_PLAN Phase C1
+                                                 (replaces the current shot-archetype list).
+  - "brother extend lock plan"                 - fold the ~18 items beyond the 9 epics into the lock plan.

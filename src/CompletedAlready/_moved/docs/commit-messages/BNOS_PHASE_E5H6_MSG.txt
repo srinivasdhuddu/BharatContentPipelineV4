@@ -1,0 +1,22 @@
+E5.H6 — D6.real Tier-E reseal [KAN-255][KAN-180]
+
+Files (tests/IntegrationTests/Tiers/E/H6TierEResealTests.cs):
+- EBundle helper (Scene, Frames, FrameBytes, Rig, Voice, Music, Shot).
+- Build(shotId, seed, hdriTag) end-to-end.
+- BuildMusic(motifId).
+
+Trait("Phase","Real-H6") 9/9 in 291 ms.
+
+Aggregate Real-H1..H6: 58/58 in 350 ms.
+
+Coverage:
+- Full bundle verify (scene, frames, rig, shot).
+- Frame cache roundtrip returns same bytes.
+- Determinism: twin builds yield identical Shot hash.
+- Divergence: frame seed, rig HDRI tag, voice transcript, music motif.
+- Refusal: tampered rig -> rig-unsigned, tampered frame -> frame-unsigned.
+
+Live Cycles deferred behind RUN_TIER_E_REAL_LIVE=1.
+Charter §3 §4 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.
+
+Closes epic KAN-180 (Real Tier-E Cycles render lane).

@@ -1,0 +1,29 @@
+E26 — Render-tier Plugin Contract [KAN-202 under KAN-175]
+
+External render tiers (claymation, ASCII, voxel, ...) addable
+without touching kernel. Manifest + Contract both signed.
+Per Master Plan v2 §11.4 and Jira KAN-202.
+
+Primitives delivered:
+  - RenderPluginManifest schema cinema.plugin.manifest.v1:
+      PluginId, PluginName, RenderTierTag, Version,
+      CapabilitiesHashBlake2b, KernelCompatTag,
+      ManifestHashBlake2b, Sig.
+  - RenderPluginContract schema cinema.plugin.contract.v1:
+      PluginId, ManifestHashBlake2b, AcceptedKernelCompatTag,
+      ContractHashBlake2b, Sig.
+  - RenderPluginManifestSigner (Ns cinema.plugin.manifest).
+  - RenderPluginContractSigner (Ns cinema.plugin.contract):
+      enforces manifest signed, accepted-compat-tag == manifest's.
+
+Refusals:
+  manifest → plugin-id-empty | plugin-name-empty
+            | render-tier-tag-empty | version-empty
+            | capabilities-hash-empty | kernel-compat-tag-empty.
+  contract → manifest-null | manifest-unsigned
+            | accepted-kernel-compat-empty | kernel-compat-mismatch.
+
+Tests Phase=Real-Plugin-E26 = 12/12 in 56 ms.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E32 Sense of Self.

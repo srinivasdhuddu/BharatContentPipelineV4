@@ -1,0 +1,17 @@
+{
+  "testId": "t01_news",
+  "tier": "A",
+  "topic": "Today\u0027s headline: India\u0027s Chandrayaan-3 lander confirms the presence of water-ice in the lunar south pole, opening a new era of solar-system exploration.",
+  "scriptSource": "hardcoded-fallback (no-azure-key)",
+  "engine": "Parallax2_5D",
+  "renderTier": "Standard",
+  "beatCount": 5,
+  "targetDurationSec": 30,
+  "measuredDurationSec": 30.021029,
+  "wallTimeSec": 7.3216919,
+  "fileBytes": 12981944,
+  "bitrateKbps": 3459,
+  "videoSha256": "d839367641c6b05173d8288117bbc7a9a976fa1c2c4d17e69cc1416503b1ee4b",
+  "createdAtUtc": "2026-05-29T14:54:29.5500467Z",
+  "cinemaOsLine": "One laptop, five looks, one cognitive router, zero cloud \u2014 and the router gets smarter every render."
+}

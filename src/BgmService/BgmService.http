@@ -1,0 +1,42 @@
+@MediaService_HostAddress = http://localhost:5003
+
+### Generate character portrait
+POST {{MediaService_HostAddress}}/api/media/generate-character
+Content-Type: application/json
+
+{
+    "character": {
+        "characterId": "7b34a123-abc1-4def-9012-345678901234",
+        "name": "Krishna",
+        "physicalDescription": "A divine youth with dark blue-tinted skin, lotus eyes, and a peacock feather crown",
+        "clothing": "Yellow silk dhoti and golden ornaments",
+        "distinctiveFeatures": "Flute in hand, gentle smile, divine radiance",
+        "artStyleNotes": "Traditional Indian miniature painting style"
+    },
+    "visualArtStyle": "Traditional Indian temple art with vibrant colors",
+    "niche": 0,
+    "scriptId": "550e8400-e29b-41d4-a716-446655440000"
+}
+
+### Generate all scene images
+POST {{MediaService_HostAddress}}/api/media/generate-scenes
+Content-Type: application/json
+
+{
+    "scenes": [
+        {
+            "sceneNumber": 1,
+            "visualDescription": "Krishna playing flute under a banyan tree",
+            "sceneSetting": "Vrindavan forest glade at dusk",
+            "charactersInScene": ["7b34a123-abc1-4def-9012-345678901234"],
+            "cameraAngle": "medium shot",
+            "lightingMood": "golden hour",
+            "mood": 0
+        }
+    ],
+    "characterRefs": {},
+    "visualArtStyle": "Traditional Indian temple art",
+    "niche": 0,
+    "scriptId": "550e8400-e29b-41d4-a716-446655440000",
+    "variantCount": 2
+}

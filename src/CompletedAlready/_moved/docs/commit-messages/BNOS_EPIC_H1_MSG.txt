@@ -1,0 +1,80 @@
+Epic H1: WorldMemoryLedger - retire substitution debt D7
+
+The world finally has a past. Cross-beat memory is no longer a free
+parameter; it is now a signed Merkle chain that downstream MEI
+consumes verbatim.
+
+WHAT SHIPS
+----------
+src/SharedLibrary/Intelligence/Cmr/V1/WorldMemoryLedgerReceipt.cs
+  - sealed record WorldMemoryEntry(BeatId, PrevLedgerHash,
+    ResidueHashBlake2b, EntryHashBlake2b)
+  - sealed record WorldMemoryLedgerReceipt(Schema, StoryAxisTag,
+    NativityAxisTag, Entries, HeadEntryHash, LedgerHashBlake2b,
+    SignatureHex)
+  - SchemaTag = "cinema.cmr.world-memory.v1"
+  - GenesisHead = 64 zeros
+
+src/SharedLibrary/Intelligence/Cmr/V1/WorldMemoryLedgerSigner.cs
+  - Ns = "cinema.cmr.world"
+  - Empty(request)            : genesis ledger (no entries,
+                                head = GenesisHead)
+  - Append(request, prev, residue) : asserts request+prev+residue
+    all signed; story+nativity tags match across all three;
+    residue.SourceBeatId non-empty. Entry hash =
+    Blake2b("cinema.cmr.world|" + beatId + "|" + prevHead + "|"
+            + residueHash). Head advances to new entry hash.
+  - Sign / Verify follow charter kernel
+    (canonical JSON -> Blake2b-256 -> textbook RSA).
+  - Verify recomputes the whole chain: each entry's
+    PrevLedgerHash must equal the prior entry's EntryHashBlake2b,
+    head must equal last entry's hash. Any entry or head tamper
+    breaks signature.
+
+tests/IntegrationTests/Cmr/WorldMemoryLedgerSignerTests.cs (12/12)
+  - Genesis_ledger_signs_and_verifies
+  - Single_append_advances_head_and_verifies
+  - Three_beat_chain_links_correctly
+  - Replay_is_byte_identical
+  - Beat_order_matters
+  - Head_is_consumable_as_world_memory_hash_by_mei  <-- CRITICAL:
+       feeds HeadEntryHash directly into
+       MeiEnvironmentDeriver.Derive as worldMemoryHash and proves
+       a different head yields a different env signature.
+  - Entry_tamper_breaks_verification
+  - Head_tamper_breaks_verification
+  - Unsigned_request_throws_with_namespace
+  - Unsigned_prev_ledger_throws_with_namespace
+  - Story_mismatch_between_prev_and_request_throws_with_namespace
+  - Residue_story_mismatch_throws_with_namespace
+
+CHARTER (truthful verdict, rule 12)
+-----------------------------------
+H1 slice:       Passed: 12 / Failed: 0 / 117 ms.
+Charter suite:  Passed: 7380 / Failed: 67 / Skipped: 5 / 1m13s.
+  Delta vs G6 (commit 6644dee, 7368): +12 passed, 0 new failures.
+  The 67 failures are the long-standing md-sweep + PipelineApi
+  set carried from before Epic G; they are not introduced or
+  touched by H1.
+
+VOW 8 (no silent substitution)
+------------------------------
+- Verify recomputes the chain top-to-bottom; tamper detection is
+  real, not just signature-on-mutable.
+- The MEI-consumes-head test is the bridge that retires D2's
+  "remaining-for-H1" caveat: G2's worldMemoryHash is no longer a
+  free 64-hex parameter, it is now a real ledger head.
+- H1 does NOT yet wire the ledger into UpcAssembleConverged or
+  into the request flow. That is deferred to H3 (cross-beat demo)
+  along with NES emergent-beat injection (H2). No other layer is
+  silently re-coupled.
+
+DEBT
+----
+memory:/memories/repo/cinema-os-substitution-debt.md
+  D7 flipped to [RETIRED 2026-05-13 - Epic H1].
+  Scoreboard: 7 retired / 6 open  (D1 G1, D2 G2, D3 G3, D4 G4,
+  D5+D6 G5, D7 H1).
+
+Next paste-phrase:
+    brother proceed epic H2 nes emergent beat

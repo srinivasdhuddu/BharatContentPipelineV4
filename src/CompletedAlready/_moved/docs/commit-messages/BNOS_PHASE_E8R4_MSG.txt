@@ -1,0 +1,15 @@
+E8.R4 — Regen decision evaluator [KAN-308][KAN-189]
+
+Surface (`src/SharedLibrary/Intelligence/Regen/V1/Decide/`):
+
+* `RegenDecisionReceipt(Schema, PolicyHashBlake2b, ChainHashBlake2b,
+  Allowed, ReasonCode, ReceiptHashBlake2b, SignatureHex)` schema
+  `cinema.reflect.regen.receipt.v1`. Reason codes `allowed`,
+  `denied-attempts-exhausted`, `denied-score-met`.
+* Pure-static `RegenLoopEvaluator.Evaluate` Ns
+  `cinema.reflect.regen.decide`. Score-met dominates exhausted.
+
+Refusals (2): policy-unsigned, chain-unsigned.
+
+Tests `Phase=Real-Regen-R4` — 8/8 in 61 ms charter triple. Charter
+§3 §5 §6 §7 §9 §12 honoured.

@@ -1,0 +1,47 @@
+[COGNITIVE-LOCK Phase 11.1-11.4 + Playwright 64] Viewer Experience Simulator
+
+— CinematicShot(DurationSeconds, NoveltyScore in [0,1], AudioEnergy in [0,1])
+  + CinematicManifest(Shots): validated input contract.
+
+— RetentionCurveModel : ICognitiveModel<CinematicManifest, RetentionCurve>
+  v1.0.0. Pinned WeightsHash = Blake2b-128 over kernel constants
+  (baseDecay=0.01/s, noveltyBoost=0.20, dropThresh=0.05).
+
+— ViewerExperienceSimulator.Simulate(manifest, seed, model):
+  · samples[0] = 1.0; per-second decay = baseDecay * (1.5 - audioEnergy)
+    of the active shot, plus seed-derived deterministic ±0.005 jitter.
+  · Novelty injection of (+novelty * 0.20) at every shot-start boundary.
+  · Samples clamped to [0,1].
+  · DropOffPoints emitted whenever |samples[t-1] - samples[t]| >= 0.05;
+    each drop's reason cites the shot index causing the drop.
+  · AreaUnder = trapezoidal mean of samples, in [0,1].
+  Determinism contract: same (manifest, seed, model) -> byte-equal samples
+  + identical CognitiveDigest. Different seed -> at least one sample differs.
+
+— ExperienceController:
+  · GET  /api/cil/experience/model    -> name/semVer/weightsHash/token
+  · POST /api/cil/experience/simulate -> { samples, areaUnder, dropOffPoints,
+                                            totalSeconds, cognitiveDigest, model, reason }
+  Empty shots -> 400.
+
+— Tests (xUnit, 11 new):
+  · Replay equality of samples + areaUnder + drop count.
+  · Different seed -> at least one sample differs.
+  · Samples in [0,1]; samples[0] = 1.0.
+  · totalSamples = ceil(totalSeconds) + 1.
+  · DropOffPoint reason cites VL.cog.cil.experience.sim.dropoff.
+  · Empty manifest throws.
+  · Invalid shot (zero duration / out-of-range novelty / negative audio) throws.
+  · CILBus round-trip yields stable CognitiveDigest.
+  · Model token contains "retention-curve".
+  · Higher audio energy slows decay (loud final retention > quiet final).
+
+— Playwright 64-viewer-experience.spec.ts (3 specs, gated RUN_INNOVATION_LOCK=1):
+  replay equality, different-seed divergence, 400 on empty shots.
+
+— Ledger: Phase 11 -> gate-ready. Suite 4301/0/5 -> 4312/0/5 (+11).
+
+Note: 11.5 Audit-Trail UI overlay (curve next to publish card) deferred to
+Phase 12's UI integration pass to keep this commit focused on the kernel
+contract; the controller already returns the curve samples ready for
+overlay.

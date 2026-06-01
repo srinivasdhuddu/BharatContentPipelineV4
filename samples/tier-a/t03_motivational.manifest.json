@@ -1,0 +1,17 @@
+{
+  "testId": "t03_motivational",
+  "tier": "A",
+  "topic": "A motivational vignette: when Arjuna\u0027s bow trembled at Kurukshetra, Krishna reminded him that doubt is the gateway to dharma \u2014 every young Bharat who hesitates today walks the same path.",
+  "scriptSource": "hardcoded-fallback (no-azure-key)",
+  "engine": "Parallax2_5D",
+  "renderTier": "Standard",
+  "beatCount": 5,
+  "targetDurationSec": 30,
+  "measuredDurationSec": 30.021029,
+  "wallTimeSec": 10.0300372,
+  "fileBytes": 12529571,
+  "bitrateKbps": 3338,
+  "videoSha256": "69bca437c9cbe464729e42bbd0c7e2d3083bbb0b0d2edee2192b084f0d9984e1",
+  "createdAtUtc": "2026-05-29T14:54:28.7382276Z",
+  "cinemaOsLine": "One laptop, five looks, one cognitive router, zero cloud \u2014 and the router gets smarter every render."
+}

@@ -1,0 +1,59 @@
+E1.T4 — Tier-A voice adapter (fixture) (KAN-229, parent KAN-182)
+
+Schema + signer + refusal surface + deterministic fixture producer
+for Tier-A Indic TTS audio. Live Indic TTS bank is operator-
+boundary work — interface contract delivered here, live impl
+deferred behind RUN_TIER_A_REAL_LIVE=1 to a separate ticket.
+
+Files under src/SharedLibrary/Intelligence/Tiers/A/V1/Voice/
+- TierAVoiceRequest.cs / TierAVoiceRequestSigner.cs
+  Schema `cinema.tier.a.real.voice.request.v1`; Ns
+  `cinema.tier.a.real.voice.request.sign`.
+- TierAVoiceReceipt.cs / TierAVoiceReceiptSigner.cs
+  Schema `cinema.tier.a.real.voice.receipt.v1`; Ns
+  `cinema.tier.a.real.voice.receipt.sign`. Channels always 1.
+  Hash over int16 little-endian sample bytes. Assemble refuses
+  unsigned request with `request-unsigned`.
+- ITierAVoiceProducer.cs + TierAVoiceProduction (record)
+  Adapter interface + production result tuple.
+- FixtureTierAVoiceProducer.cs
+  Ns `cinema.tier.a.real.voice.producer`. Refuses unsigned. Emits
+  exactly 1 second at request.SampleRateHz; samples generated via
+  splitmix64 seeded from Blake2b-8 of
+  "fixture-voice:"+requestHash, mapped to int16 range
+  [-12000, +12000] (no clipping).
+
+Tests (Trait Real-T4): 8/8 passed (3 s)
+1. Request sign → verify true; tamper Transcript / Seed /
+   LanguageTag / VoiceTag / SampleRateHz → verify false.
+2. Receipt Assemble refuses unsigned request (Ns-stamped).
+3. Receipt sign → verify true; tamper requestHash / audioBytesHash
+   / voiceTag / languageTag / sampleRateHz / sampleCount / channels
+   → verify false.
+4. Fixture producer refuses unsigned request.
+5. Deterministic for same signed request (samples + receipt +
+   audioBytesHash).
+6. Different seeds → different samples + receipts.
+7. Receipt bookkeeping: Channels==1, SampleRateHz matches request,
+   SampleCount == rate (1 second), VoiceTag + LanguageTag echoed.
+8. All samples within [-12000, +12000] (no clipping headroom).
+
+Honest scope: fixture producer only — splitmix64 noise mapped to
+int16, NOT speech. The actual Tier-A voice path runs a live Indic
+TTS bank (Mozilla Common Voice / IndicTTS) gated by
+RUN_TIER_A_REAL_LIVE=1, which is operator-boundary work and
+explicitly deferred.
+
+Charter rules honoured
+- §3 no shortcut flags.
+- §5 Ns reason-trace on refusals.
+- §6 sealed records primary-ctor only.
+- §7 pure-static signers; sealed-class fixture producer.
+- §9 every receipt signed; charter triple D=2753, E=17, N=3233.
+- §12 honest scope: fixture only, live deferred.
+
+DoD
+- ≥6 tests (delivered 8) ✔.
+- No new failures.
+
+[KAN-175] [KAN-182] [KAN-229]

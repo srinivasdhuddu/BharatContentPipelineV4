@@ -1,0 +1,29 @@
+E46 — Emotional Time System (ETS) [KAN-325 under KAN-175]
+
+Psychological time dilation per Master Plan v2 §11.4 and Jira
+KAN-325. Pacing stretches / compresses deterministically from
+ENS tensor. Receipt records the full dilation function inputs +
+outputs.
+
+Primitives delivered:
+  - EtsTimeReceipt schema cinema.ets.time.v1:
+      BeatId, StoryAxisTag, NativityAxisTag,
+      BaseDurationSeconds, StretchScore (∈ [-1, +1]),
+      DilationMultiplier, DilatedDurationSeconds,
+      SourceTensorHashBlake2b, TimeHashBlake2b, SignatureHex
+  - EtsTimeSigner (Ns cinema.ets.time):
+      StretchScore = clamp(grief·0.4 + tension·0.3 + fear·0.3 - hope·0.5)
+      DilationMultiplier = 2^StretchScore
+        s = -1 ⇒ 0.5× compressed
+        s =  0 ⇒ 1.0× real time
+        s = +1 ⇒ 2.0× dilated
+
+Refusals: beat-id-empty | story-axis-empty | nativity-axis-empty
+          | source-tensor-unsigned | base-duration-non-positive.
+
+Tests Phase=Real-Ets-E46 = 11/11 in 71 ms. Hope ⇒ compressed,
+grief+fear ⇒ dilated, multiplier = 2^stretch exact, duration
+arithmetic exact, axis-range, source chain-back, tamper
+detection. Charter triple D=2753 E=17 N=3233.
+
+Next per amended order: E43.

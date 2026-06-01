@@ -1,0 +1,30 @@
+[LEVEL3 Phase 17.1-17.4 + Playwright 72] Hardened Compose + Idempotency
+
+DoD:
+- 17.1 SharedLibrary/Idempotency/IdempotencyCache.cs — pure in-memory `(key → (responseBody, expiresAtUtc))` with 24h default TTL. Thread-safe ConcurrentDictionary; injectable clock for unit tests; static helpers ResolveKey + CanonicalJson<T> so the controller never owns key derivation.
+- 17.2 CilFlowController.Run wraps the 8-step saga in the cache: explicit Idempotency-Key header takes precedence, else Blake2b-256 over canonical-JSON body bytes (camelCase, no indentation). Cache hit ⇒ ContentResult with byte-equal cached JSON + headers `Idempotency-Replayed: true` and `Idempotency-Key: <resolved>`. Cache miss ⇒ run, serialize once, Put, header `Idempotency-Replayed: false`.
+- 17.3 docker-compose.yml hardening: orchestratorservice gains `healthcheck` against /healthz and `restart: unless-stopped`. apigateway gains `restart: unless-stopped` and depends_on now distinguishes `service_healthy` (orchestrator) from `service_started` (downstreams). /healthz route on orchestrator already wired via Phase 16 MapHealthAndMetrics.
+- 17.4 Reset hook (`ResetIdempotencyForTests`) is internal so future controller tests can reset the static cache without reflection.
+
+Determinism contract: same body or same Idempotency-Key within 24h ⇒ byte-equal response payload (cognitiveBundleHash, provenance.signatureHex, every field). Replay never re-charges the privacy budget because the kernel layer is bypassed entirely on hit.
+
+Scope:
+- src/SharedLibrary/Idempotency/IdempotencyCache.cs        (new)
+- src/OrchestratorService/Controllers/CilFlowController.cs (idempotency wrap on Run)
+- docker-compose.yml                                      (orchestrator health + restart, gateway restart)
+- tests/IntegrationTests/Idempotency/IdempotencyCacheTests.cs (8 facts)
+- tests/ux-audit/level3-fusion/72-idempotency.spec.ts
+- docs/LEVEL3_FUSION_PLAN.md (Phase 17 ledger row flipped 🟢)
+
+Suite: 4367 → 4375 / 0 / 5 (+8 facts).
+Build: SharedLibrary 0/31, OrchestratorService 0/41 (10 more EF1002/CS86xx in modules untouched by this commit).
+Privacy: replay path bypasses kernels ⇒ zero privacy charge on cached returns.
+Reason-trace: cache namespace VL.fuse.idempotency; resolved key surfaces verbatim in the response header.
+
+Level-3 ledger:
+  Phase 13 🟢 (e45d48e)
+  Phase 14 🟢 (8930191)
+  Phase 15 🟢 (edb805e)
+  Phase 16 🟢 (abd1d04)
+  Phase 17 🟢 (this commit)
+  Phase 18 ⚪ Level-3 Demo Storyboard

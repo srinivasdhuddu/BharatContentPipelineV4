@@ -1,0 +1,40 @@
+{
+  "jobId": "job_kan_366_scene_001",
+  "planId": "plan_kan_366",
+  "sceneId": "scene_001_kurukshetra_teaching",
+  "seed": 20260512,
+  "totalScore": 61,
+  "threshold": 60,
+  "verdict": "warn",
+  "renderAllowed": true,
+  "findings": [
+    {
+      "axis": "emotion-honesty",
+      "score": 0,
+      "maxScore": 25,
+      "severity": "fail",
+      "reason": "cinema.rcos.reflect.emotion: 1 distinct emotion(s) across 7 beat(s)"
+    },
+    {
+      "axis": "pacing",
+      "score": 18,
+      "maxScore": 25,
+      "severity": "warn",
+      "reason": "cinema.rcos.reflect.pacing: coefficient-of-variation = 0.328 over 7 beat(s)"
+    },
+    {
+      "axis": "climax",
+      "score": 18,
+      "maxScore": 25,
+      "severity": "warn",
+      "reason": "cinema.rcos.reflect.climax: tailClimaxEmotion=True, longestBeatIdx=0/6, longestInLastHalf=False"
+    },
+    {
+      "axis": "character-continuity",
+      "score": 25,
+      "maxScore": 25,
+      "severity": "ok",
+      "reason": "cinema.rcos.reflect.character: 2 distinct character(s), recurring-ratio=1.00"
+    }
+  ]
+}

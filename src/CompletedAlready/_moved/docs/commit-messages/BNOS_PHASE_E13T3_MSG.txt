@@ -1,0 +1,27 @@
+E13.T3 — Solver step [KAN-258][KAN-190]
+
+Real-cinema-os master plan v2, epic E13 (Narrative Thermodynamics),
+sub-phase T3.
+
+Surface (under `src/SharedLibrary/Intelligence/Thermo/V1/Solver/`):
+
+* `PressureStepReceipt` schema `cinema.thermo.solver.step.v1`
+  (Schema, RunId, FromStepIndex, ToStepIndex, FluxResultHashBlake2b,
+  SnapshotFromHashBlake2b, SnapshotToHashBlake2b, DtMicro,
+  ReceiptHashBlake2b, SignatureHex).
+* `ThermoSolver` pure-static, Ns `cinema.thermo.solver`.
+  Step / CanonicalJson / Sign / Verify. Per cell:
+  `nextP = P + netIn * dtMicro / capacityMicro` (integer division).
+  StepIndex auto-advances; receipt chains from→to snapshots and
+  flux result by hash.
+
+Refusals (4): snapshot-unsigned, flux-unsigned,
+flux-snapshot-mismatch, dt-non-positive.
+
+Tests `tests/IntegrationTests/Thermo/ThermoSolverTests.cs` Trait
+`Phase=Real-Thermo-T3` — 11/11 in 71 ms with charter triple
+D=2753 E=17 N=3233. Includes math-exact, determinism, two-step
+chain, dt-divergence, tamper-detection, refusals.
+
+Charter §3 §5 §6 §7 §9 §12 honoured. Honest scope: fixture-only;
+beat extractor T4, timeline T5, reseal T6 to follow.

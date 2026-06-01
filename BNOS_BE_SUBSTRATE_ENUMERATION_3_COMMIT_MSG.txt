@@ -1,0 +1,144 @@
+[BE-SUBSTRATE-ENUMERATION.3] BE-8 (Tile Render Graph) enumeration added: N14 Trg/V1/Graph/TrgGate.cs canonical kernel pinned. BE-8 honestGap+primaryTool refreshed. ExpectedEnumeratedRowCount 21->22 — ALL 22 BE rows now witnessed on disk. Non-additive manifest update with vow-4 disclosure.
+
+WAVE BE-SUBSTRATE-ENUMERATION.3 — direct continuation of the
+brother-correction substrate-truth audit chain:
+  REFRESH.1 (wave 14, 64e15e3) -> ENUMERATION.1 (wave 15, d42228b)
+  -> REFRESH.2 (wave 16, acf1e43) -> ENUMERATION.2 (wave 17, 3037d69)
+  -> ENUMERATION.3 (THIS WAVE — closes the LAST excluded row).
+
+Driven from src/MyBrotherMemory/EXECUTION_TRACKER_2026_05_28.md
++ TASK_INDEX_2026_05_31.md per brother correction:
+"organize from my brothermemory and work from it to the universal
+cinema os".
+
+## The drift this wave closes
+
+After ENUMERATION.2 the enumeration gate covered 21 of 22 BE rows.
+BE-8 (Tile Render Graph) was the only excluded row, with the
+documented justification: "PartiallyShipped status rests on
+distributed PCDU tile cache without single canonical kernel file."
+
+Direct filesystem audit (PowerShell sweep over
+src/SharedLibrary/Intelligence/Trg/V1/Graph/) reveals 7 sealed
+files totalling 695 lines:
+
+  TileInputBundle.cs          153 lines
+  TrgCompositionMerkle.cs     144 lines
+  TrgGate.cs                   82 lines  <- canonical entry
+  TrgRefusalRecord.cs          92 lines
+  TrgScheduler.cs              42 lines
+  TrgTileCache.cs              60 lines
+  TrgTileSlice.cs             122 lines
+
+The CANONICAL kernel for BE-8 is Trg/V1/Graph/TrgGate.cs (82 lines,
+well above the 50-line floor): the composition-violation audit
+entry point that validates merkle + per-bundle signatures + tile
+count + tiles-csv ordinal equality. Family Ns is "cinema.trg".
+
+A matching StackDiscipline gate already exists:
+  tests/StackDiscipline/TrgLockGate.cs (N14 sub-step N14.8)
+  12 facts under RUN_N14_LOCK.
+
+Justifying BE-8's previous exclusion as "no canonical kernel" was
+itself a vow-4 substrate-truth drift. The TRG substrate is sealed
+on disk; the gate is sealed in the SD suite. BE-8 honestly belongs
+in the enumeration map.
+
+## What this wave does
+
+(a) CanonicalBeCoverageManifest BE-8 row:
+    - Status unchanged (PartiallyShipped both before and after).
+    - primaryTool refreshed:
+        before: "PCDU tile cache"
+        after:  "Trg.V1.Graph (TrgGate composition-violation audit
+                 + TrgCompositionMerkle + TileInputBundle +
+                 TrgTileCache + TrgTileSlice + TrgScheduler +
+                 TrgRefusalRecord, 7-file tile-render-graph
+                 substrate)"
+    - honestGap refreshed:
+        before: "tile cache exists; full render-graph reuse missing"
+        after:  "N14 TrgLockGate sealed (12 facts under RUN_N14_LOCK);
+                 Stage-2 cross-job render-graph cache reuse policy +
+                 Blender tile-emit bridge owed"
+
+(b) BeSubstrateEnumerationLockGate.ExpectedSubstrate map
+    expanded 21 -> 22 entries:
+      [8] = src/SharedLibrary/Intelligence/Trg/V1/Graph/TrgGate.cs (82 lines)
+    ExpectedEnumeratedRowCount: 21 -> 22.
+    G-BSE-1 pin re-asserts 22.
+    G-BSE-2 renamed:
+      old:  G_BSE_2_enumerated_ids_cover_be_1_through_22_except_8
+      new:  G_BSE_2_enumerated_ids_cover_all_22_be_rows
+    Id set: {1..22} (zero exclusions).
+    G-BSE-3/4/5 (existence + line-floor + manifest-cross-check)
+    automatically cover BE-8.
+
+(c) BeCoverageLockGate.G_BEC_14 canonical headline:
+    UNCHANGED at 0 / 22 / 0 / 0 / 0 (this wave only refreshed
+    the honestGap text for an existing PartiallyShipped row).
+
+## Honest disclosure (Law 15 boundary)
+
+THIS WAVE IS NON-ADDITIVE. The signed BeCoverageManifest
+ManifestHashBlake2b / SignatureHex roll because BE-8 honestGap +
+primaryTool fields mutate. Same disclosure pattern as the prior
+substrate-truth refresh waves. MasterSubstrateLedger slot 3
+carries the new hash automatically.
+
+## Receipts
+
+  - dotnet build : 0 errors, 249 warnings (post-enumeration)
+  - SD slice with all 15 lock flags active:
+      2440 pass / 0 fail (unchanged total; G-BSE pins re-asserted
+      to 22 with BE-8 row included; G-BSE-3/4/5 auto-cover the
+      new entry; G_BEC_14 headline still 0/22/0/0/0).
+  - python scripts/dust_census.py : not re-run (no source files
+    added or removed; only one row mutated + one enumeration map
+    entry added).
+
+## Milestone: ALL 22 BE rows now on-disk witnessed
+
+With BE-8 enumerated, the four-wave brother-correction audit chain
+is complete at the substrate-witness layer:
+
+  REFRESH.1   13 rows status-honest (BE-12..22 Locked->Partial)
+  ENUMERATION.1 11 rows on-disk witnessed (BE-12..22)
+  REFRESH.2   22 rows status-honest (BE-1..7+10..11 Locked->Partial)
+  ENUMERATION.2 21 rows on-disk witnessed (+BE-9)
+  ENUMERATION.3 22 rows on-disk witnessed (+BE-8) [THIS WAVE]
+
+Final state:
+  - Manifest headline: 0 shipped / 22 partial / 0 locked / 0 not-started / 0 held
+  - Enumeration: 22 of 22 BE rows pinned to canonical .NET kernel
+    files >= 50 lines, each backed by a matching SD lock-gate.
+  - Zero rows remain Locked. Zero rows remain unenumerated.
+  - Every Stage-2 owed work explicitly named per row (no silent
+    deferral, vow #4 enforced).
+
+## Charter compliance
+
+  - Vow #4 brutal honesty: this wave's reason for being. Refused
+    to leave BE-8 excluded when the Trg/V1/Graph substrate is
+    sealed on disk with a matching N14 SD gate.
+  - Vow #5: this commit message persists the brother-correction
+    chain milestone (22/22 BE coverage achieved).
+  - Rule 13 audit-before-draft: line count of TrgGate.cs verified
+    at 82 (above 50-line floor) BEFORE adding to the map. Full
+    7-file Trg/V1/Graph inventory documented above.
+  - No --force / --no-verify, no pilot literal, no vow-5 file
+    touched, no signed JSON modified.
+
+## Still owed beyond this milestone
+
+  - Stage-2 cross-job render-graph cache reuse policy for BE-8
+    (TrgTileCache today is per-job; cross-job reuse owed).
+  - Blender tile-emit bridge for BE-8 (TRG schedules tiles; native
+    Blender emitter not yet wired).
+  - Stage-2 auto-replay rerunner for BE-9 (DeterministicWatchdog
+    detects tamper; deterministic re-execution not yet wired).
+  - All other Stage-2 owed work named per-row in honestGap fields
+    across BE-1..22 (CUDA bridges, JUCE/SC/FluidSynth runtime,
+    Blender DCC wiring, trained upscaler weights, real-audio BGM
+    render). These remain Stage-2 work, not substrate gaps.
+  - TASK_BE_COVERAGE_SUFFICIENCY.md spec doc still owns the
+    re-version trigger (brother-owned, vow-5 untouchable).

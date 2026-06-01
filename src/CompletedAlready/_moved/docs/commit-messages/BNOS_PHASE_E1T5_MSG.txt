@@ -1,0 +1,53 @@
+E1.T5 — Tier-A shot assembler (KAN-230, parent KAN-182)
+
+Composes signed Tier-A frame receipts (T1..T3) + signed Tier-A
+voice receipt (T4) + signed E7 music composition receipt (M5)
+into a single signed TierAShotReceipt v1. Pure-static signer
+with full refusal semantics on any unsigned upstream.
+
+Files under src/SharedLibrary/Intelligence/Tiers/A/V1/Shot/
+- TierAShotReceipt.cs sealed record
+  (Schema, ShotId, FrameReceiptsAggregateHashBlake2b,
+   VoiceReceiptHashBlake2b, MusicCompositionReceiptHashBlake2b,
+   FrameCount, ReceiptHashBlake2b, SignatureHex).
+  SchemaTag `cinema.tier.a.real.shot.receipt.v1`.
+- TierAShotReceiptSigner.cs pure-static; Ns
+  `cinema.tier.a.real.shot.sign`.
+  Assemble refusals (Ns-stamped):
+    frames-default / frames-empty / frame-unsigned /
+    voice-unsigned / music-unsigned.
+  Frames aggregate hash = Blake2b-256 over
+  pipe-joined UTF-8 of each frame receipt's
+  ReceiptHashBlake2b (order-preserving).
+
+Tests (Trait Real-T5): 9/9 passed (223 ms)
+1. Assemble + Sign + Verify true.
+2. Refuses empty frame list.
+3. Refuses default (uninitialized) frame array.
+4. Refuses unsigned frame.
+5. Refuses unsigned voice.
+6. Refuses unsigned music.
+7. Tamper any chained hash (frames agg / voice / music /
+   FrameCount / ShotId) → Verify false.
+8. Deterministic for identical inputs (hash + signature stable).
+9. Reordering frames yields different aggregate hash.
+
+Honest scope
+- Signed-receipt composition only. No file IO, no muxer, no
+  encoder. Production-pipeline reseal (T6 D6.real) composes
+  this surface end-to-end over fixture frames+voice+music.
+  Live Tier-A backends remain operator-boundary.
+
+Charter rules honoured
+- §3 no shortcut flags.
+- §5 Ns reason-trace on all refusals.
+- §6 sealed records primary-ctor only.
+- §7 pure-static signer.
+- §9 every receipt signed; charter triple D=2753, E=17, N=3233.
+- §12 honest scope.
+
+DoD
+- ≥6 tests (delivered 9) ✔.
+- No new failures.
+
+[KAN-175] [KAN-182] [KAN-230]

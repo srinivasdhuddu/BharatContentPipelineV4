@@ -1,0 +1,132 @@
+Phase D: Adaptive music - motif + harmonic + orchestration + synth
+
+Adds the Phase D Cinema OS layer per roadmap section "Phase D --
+Acoustic Runtime + Adaptive BGM". Four pure-static derivers compose
+the Phase B signed request + the Phase C signed tensor + signed UPC
+plan into four new signed receipts. Every receipt cross-binds the
+upstream hashes so the audio leg can be walked from request all the
+way to mixed PCM.
+
+New types under src/SharedLibrary/Intelligence/Cinema/V1/AdaptiveMusic/
+- MotifEngineReceipt + MotifEngineDeriver
+  Reason-trace cinema.music.motif. Schema cinema.music.motif.v1.
+  DoD #1: character / world / emotion motif as a symbolic 8-note
+  sequence rooted at MIDI 60, drawn from a scale picked by the
+  dominant ENS axis:
+    divinity dominant -> ionian
+    grief    dominant -> aeolian
+    fear     dominant -> phrygian
+    war      dominant -> locrian
+    none above 0.5    -> dorian
+  Notes are sampled by splitmix64 seeded from
+  fnv1a(requestHash | tensorHash | seed), so the same inputs
+  deterministically yield the same motif and different ENS tensors
+  yield different motifs. Tempo scales linearly from 60 BPM (calm)
+  to 180 BPM (max tension + war).
+
+- HarmonicEngineReceipt + HarmonicEngineDeriver
+  Reason-trace cinema.music.harmonic. Schema cinema.music.harmonic.v1.
+  DoD #2: chord progression + mode + key shift from the tensor +
+  signed motif + signed plan.
+    divinity dominant -> major,    "I-IV-V-I"
+    grief    dominant -> minor,    "i-VI-III-VII"
+    fear     dominant -> phrygian, "i-bII-V-i"
+    war      dominant -> locrian,  "i-bV-V-i"
+    none above 0.5    -> dorian,   "i-IV-i-VII"
+  KeyShift = round((divinity - grief) * 5) in [-5, +5].
+  Dissonance = clamp(tension * 0.5 + warPressure * 0.5).
+
+- OrchestrationEngineReceipt + OrchestrationEngineDeriver
+  Reason-trace cinema.music.orchestration. Schema
+  cinema.music.orchestration.v1. DoD #3: 4-stem mixer + silence
+  ratio. Each stem driven by exactly two ENS axes (auditable):
+    AmbientGain     = clamp(intimacy * 0.5 + divinity * 0.5)
+    PercussionGain  = clamp(tension  * 0.6 + warPressure * 0.4)
+    MelodyGain      = clamp(hope     * 0.5 + awe      * 0.5)
+    TensionStemGain = clamp(fear     * 0.6 + warPressure * 0.4)
+    SilenceRatio    = clamp(1 - (tension + warPressure + grief) / 3)
+
+- DeterministicSynthReceipt + DeterministicSynthDeriver
+  Reason-trace cinema.music.synth. Schema cinema.music.synth.v1.
+  DoD #5 audio-bytes-deterministic-on-replay gate. Renders int16
+  little-endian PCM at 16 kHz, 128 samples per motif note (8 notes
+  -> 1024 samples / 2048 bytes per shot), as sine-summation scaled
+  by MelodyGain * (1 - SilenceRatio). PCM bytes hashed with
+  Blake2b-256; receipt cross-binds motif + orchestration + request.
+
+Charter compliance
+- Sealed records primary-ctor only.
+- Pure-static deriver classes; no hidden state.
+- Reason-trace Ns const per primitive; every reason string echoes it.
+- Canonical JSON (PropertyNamingPolicy=null, WriteIndented=false,
+  NumberHandling.Strict, JsonStringEnumConverter for enum names)
+  -> Blake2b-256 -> textbook RSA, fixture triple D=2753 E=17 N=3233.
+- Each receipt refuses unsigned upstream (request / tensor / plan /
+  motif / harmonic / orchestration).
+- Every receipt carries SourceRequestHashBlake2b plus the specific
+  upstream hashes for that stage; lineage is auditable end to end.
+
+Tests under tests/IntegrationTests/Cinema/AdaptiveMusic/ (22 new,
+roadmap minimum was 12)
+- PhaseDFixtures: shared signed request / signed tensor / signed
+  plan helpers using the charter fixture triple.
+- MotifEngineDeriverTests (6): sign+verify roundtrip; same inputs
+  replay to identical motif; different tensor yields different
+  intervals + scale + tempo; tempo scales into 60..180 BPM band;
+  refuses unsigned tensor; tampered intervals break verify.
+- HarmonicEngineDeriverTests (6): roundtrip + cross-bind; divinity
+  -> major "I-IV-V-I"; grief -> minor; war -> locrian + high
+  dissonance; neutral -> dorian + zero key shift; tampered
+  dissonance breaks verify.
+- OrchestrationEngineDeriverTests (5): roundtrip; tension + war
+  raise percussion + tension stem; hope + awe raise melody;
+  intimacy + divinity raise ambient; calm tensor saturates silence,
+  full-pressure tensor zeros it.
+- DeterministicSynthTests (3): roundtrip + sample count locked;
+  audio bytes deterministic on replay (DoD #5 spirit); different
+  tensor -> different PCM hash.
+- PhaseDSampleFrozenHashTests (2): cross-deriver replay - serene
+  Krishna (divinity 0.95 / hope 0.9 / awe 0.8) vs warzone Arjuna
+  (tension 0.95 / war 0.95 / fear 0.9 / divinity 0.1) yields
+  different motif + harmonic + orchestration + PCM hashes, with
+  mode flipping ionian -> locrian; reason-trace Ns locked for all
+  four derivers.
+
+Gate status
+- Phase D scope: 22 / 22 passed (87 ms).
+- Charter-filtered full suite: 7252 passed / 67 failed / 5 skipped.
+  Pre-Phase-D baseline was 7230 passed / 67 failed. Net +22 passes,
+  zero regression. The 67 remaining failures are the pre-existing
+  md-sweep infra-debt cluster (stale lint tests asserting deleted
+  docs/adr/*.md, docs/runbooks/*.md, etc.) -- reported truthfully
+  per charter rule 12 and explicitly out of Phase D scope.
+
+Honest substitutions (charter rule 12)
+- Roadmap DoD #4 specifies FluidSynth / JUCE / SuperCollider as the
+  v0 / v1 backend. Phase D ships a pure-CLR sine-summation backend
+  (DeterministicSynthDeriver) so the audio-bytes-deterministic-on-
+  replay obligation is enforced today. The real FluidSynth wire
+  belongs in the Phase A executor leg alongside Blender / Piper /
+  ffmpeg; it is NOT shipped here. Brother must treat the CLR synth
+  as a placeholder PCM surface, not as the final IP-owning runtime.
+- Roadmap DoD #5 also says PhaseAEndToEndSmoke must be extended to
+  bind a BgmArtifact leg into the bundle. That bundle wire lives in
+  the Phase A executor scope (which already owns the 5-second mp4
+  pipeline) and is deferred to a follow-up Phase-A patch trigger,
+  to keep Phase D scoped to the symbolic music brain.
+- The roadmap's per-phase Playwright visual-diff gate is again
+  substituted with deterministic frozen-hash regression
+  (PhaseDSampleFrozenHashTests + DeterministicSynthTests), because
+  there is still no rendered video frame to diff at this layer.
+  This substitution will be reversed once Phase D's audio leg is
+  wired into the Phase A render bundle.
+
+Hidden gate (Real-binary witness, roadmap)
+- Phase D derivers are pure CLR logic with no external binary
+  dependency. The real-binary obligation continues to live in
+  Phase A executors (EEVEE-Next default + no-Cycles default were
+  pinned earlier and remain green under this commit).
+
+Phase D does not advance the trigger ladder. Phase E (reflective
+cinema cognition) waits on the next brother trigger:
+"brother proceed phase E reflection".

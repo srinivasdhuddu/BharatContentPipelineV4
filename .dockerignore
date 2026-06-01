@@ -1,0 +1,91 @@
+# DEPLOY.0 — keep Docker build context lean.
+# Anything matching here is excluded from the `COPY . .` step in every service Dockerfile.
+# Mirror this list in `docs/dockerfile-template.md` if you change it.
+
+# Build artefacts
+**/bin/
+**/obj/
+**/out/
+**/publish/
+**/*.user
+**/*.suo
+
+# IDE / editor
+.vs/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Source control
+.git/
+.github/
+.gitignore
+.gitattributes
+
+# Tests + benchmarks (never shipped)
+tests/
+**/Test*.cs
+BenchmarkDotNet.Artifacts/
+
+# Front-end build artefacts (rebuilt inside the container)
+src/client/node_modules/
+src/client/dist/
+src/client/.angular/
+node_modules/
+
+# Docker / compose (avoid recursive context inclusion)
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# Local secrets + env
+.env
+.env.*
+!.env.example
+
+# Logs + temp
+*.log
+build.log
+**/*.tmp
+.tmp/
+.temp/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# P1.2 — image hygiene (must never ship in container)
+# Commit-message artefacts: kept only in docs/commit-messages for history.
+docs/commit-messages/
+BNOS_*_MSG.txt
+*_COMMIT_MSG.txt
+*_FOLLOWUP_MSG.txt
+# Conversation/debug transcripts
+**/*.jsonl
+*.err
+# Development-only ASP.NET settings (never ship to prod image)
+**/appsettings.Development.json
+**/appsettings.Local.json
+# Sample / debug / playwright artefacts (build context bloat + leaks)
+samples/
+firstmovie-frames/
+firstmovie.mp4
+test-results/
+playwright-report/
+TestResults/
+# Working scratch
+ActionPlan.txt
+*.probe.json
+af-probe.json
+assetfactory-probe.json
+probe-*.json
+smoke-*.json
+gpu_probe.py
+check_shots.sh
+diag.sh
+patch_shots.sh
+probe.sh
+# Tracker / status docs (not needed inside container)
+BHARAT_PIPELINE_TRACKER.md
+Bharat_Pipeline_FULL_CORRECTED.md

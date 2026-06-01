@@ -1,0 +1,22 @@
+{
+  "Schema": "cinema.ux.creator.timeline.v1",
+  "SessionId": "session_job_kan_352_scene_001",
+  "CreatorId": "creator_brother",
+  "Moments": [
+    {
+      "Schema": "cinema.ux.creator.moment.v1",
+      "MomentIndex": 0,
+      "MomentAtMicros": 1500000,
+      "DslBarTextHashBlake2b": "B38511F4862CD39E7CE3C3BAC12F57AE93344A7041FF3E0E196B082154FB6B13",
+      "TasteProposalThumbsHashBlake2b": "0B253ACBAEFBF5295BFAD0884D64C95063A3A3E55217C068263A4D0E3225FADE",
+      "PressureTensorHashBlake2b": "2822F4755953880508611BB6D5B2EEBC7A6D012206ADD054E826FDB1267DFA32",
+      "SceneGraphHashBlake2b": "0162A17B16180A1DE0BA7539C4EB6E875C11325E8708537AE60561FA9473A960",
+      "PullToRegenerateInvoked": true,
+      "MomentHashBlake2b": "4F92A46008703EBE80BD9696857460F971EBFF53FE7C9DCC7B428FB5FAF49976",
+      "SignatureHex": "33D"
+    }
+  ],
+  "TimelineMerkleHashBlake2b": "9D1313DA3080C56E59B05BEED11EE0EDA990AB99CE8DCE2A7A35B6C21F8232F6",
+  "TimelineHashBlake2b": "D2904650E77DBD4BBA5ABB6529D00F3696A9D21224C229ADBC49086AF85D76DC",
+  "SignatureHex": "0B86"
+}

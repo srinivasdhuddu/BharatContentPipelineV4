@@ -1,0 +1,13 @@
+E9.T1 — Twin weights primitive [KAN-311][KAN-192]
+
+Surface (`src/SharedLibrary/Intelligence/TwinReal/V1/Weights/`):
+
+* `TwinWeights(Schema, WeightsId, VersionMicro, Weights:ImmutableArray<long>,
+  WeightsHashBlake2b, SignatureHex)` schema `cinema.twin.real.weights.v1`.
+* `TwinWeightsSigner` Ns `cinema.twin.real.weights`.
+
+Refusals (4): weights-id-empty, version-non-positive, weights-default,
+weights-empty.
+
+Tests `Phase=Real-Twin-T1` — 8/8 in 59 ms charter triple.
+Charter §3 §5 §6 §7 §9 §12 honoured.

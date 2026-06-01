@@ -1,0 +1,18 @@
+E16.D3 — Story graph assembly [KAN-276][KAN-187]
+
+Surface (`src/SharedLibrary/Intelligence/StoryDiscover/V1/Graph/`):
+
+* `StoryGraph(Schema, Nodes:ImmutableArray<StoryNode>,
+  Edges:ImmutableArray<StoryEdge>, GraphHashBlake2b,
+  SignatureHex)` schema `cinema.story.discover.graph.v1`.
+* `StoryGraphSigner.Assemble/Sign/Verify` Ns
+  `cinema.story.discover.graph`. Re-verifies every node/edge on
+  assembly; asserts no duplicate node ids and every edge endpoint
+  references a known node.
+
+Refusals (7): nodes-default, nodes-empty, edges-default,
+node-id-duplicate, node-unsigned, edge-unsigned,
+edge-references-missing-node.
+
+Tests `Phase=Real-StoryDiscover-D3` — 10/10 in 66 ms with charter
+triple. Charter §3 §5 §6 §7 §9 §12 honoured.

@@ -1,0 +1,41 @@
+E36 — Mythic Environment Intelligence (MEI) [KAN-339 under KAN-175]
+
+Procedural environment-reaction primitive per Master Plan v2 §11.4
+and Jira KAN-339. Wind / particles / volumetrics / water / light
+density change per beat as a deterministic function of the ENS
+emotional tensor. Signed per cell.
+
+Primitives delivered:
+  - MeiEnvironmentReceipt schema cinema.mei.environment.v1:
+      BeatId, StoryAxisTag, NativityAxisTag,
+      WindIntensity, ParticleDensity, VolumetricFogDensity,
+      WaterTurbulence, LightDensity,
+      SourceTensorHashBlake2b, EnvironmentHashBlake2b, SignatureHex
+  - MeiEnvironmentSigner (Ns cinema.mei.environment):
+      .Assemble(tensor, story, nativity) / .Sign / .Verify
+
+Environment map (clamped to [0,1]):
+  WindIntensity        = warPressure·0.6 + tension·0.4
+  ParticleDensity      = awe·0.5 + grief·0.3 + warPressure·0.2
+  VolumetricFogDensity = grief·0.5 + fear·0.3 + (1-divinity)·0.2
+  WaterTurbulence      = fear·0.5 + warPressure·0.5
+  LightDensity         = divinity·0.5 + hope·0.5
+
+Receipt carries SourceTensorHashBlake2b so each environment cell
+chains back to the ENS tensor that produced it; story + nativity
+axis tags wire MEI into Matrix-221 cells.
+
+Refusals:
+  beat-id-empty | story-axis-empty | nativity-axis-empty
+  source-tensor-unsigned
+
+Tests Phase=Real-Mei-E36 = 12/12 in 57 ms. Determinism + tamper +
+axis-clamp + high-war→wind=1.0 + high-divinity-hope→light=1.0 +
+distinct story/nativity yield distinct receipts. Charter triple
+D=2753 E=17 N=3233.
+
+Charter clauses honoured: sealed record primary-ctor, pure-static
+signer, Ns reason-trace, Blake2b + textbook-RSA, no --force /
+--no-verify, no shortcut flags.
+
+Next per amended order: E37 DCA (KAN-332).

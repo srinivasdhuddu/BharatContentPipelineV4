@@ -1,0 +1,21 @@
+E4.D5 — Tier-D shot assembler [KAN-248][KAN-183]
+
+Files (src/SharedLibrary/Intelligence/Tiers/D/V1/Shot/):
+- TierDShotReceipt.cs       schema cinema.tier.d.real.shot.receipt.v1
+                            (Schema, ShotId, PlacementReceiptHash,
+                             ImagesMerkleHash, ImageCount,
+                             VoiceReceiptHash, MusicCompositionReceiptHash,
+                             ReceiptHash, SignatureHex).
+- TierDShotReceiptSigner.cs Ns cinema.tier.d.real.shot.sign.
+                            9 refusals: placement-unsigned,
+                            placement-shot-mismatch, images-default,
+                            images-empty, images-placement-count-mismatch,
+                            image-unsigned, placement-image-hash-mismatch,
+                            voice-unsigned, music-unsigned.
+                            Merkle = Blake2b("tier-d-images:" + N +
+                            "|" + concat(receipt hashes joined by '|')).
+
+Tests (tests/IntegrationTests/Tiers/D/TierDShotReceiptTests.cs):
+Trait("Phase","Real-D5") 11/11 in 282 ms.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

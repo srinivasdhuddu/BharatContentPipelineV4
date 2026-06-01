@@ -1,0 +1,95 @@
+{
+  "name": "IndianEpicDrama",
+  "rules": [
+    {
+      "emotion": "*",
+      "beatKind": "Establishing",
+      "shotType": "Establishing",
+      "cameraMove": "Crane",
+      "lensMm": 24,
+      "minDurationSeconds": 4,
+      "maxDurationSeconds": 12,
+      "notesTemplate": "Slow crane reveal of locale; mythic scale; emotion={emotion}"
+    },
+    {
+      "emotion": "desperation",
+      "beatKind": null,
+      "shotType": "CloseUp",
+      "cameraMove": "Handheld",
+      "lensMm": 85,
+      "minDurationSeconds": 2,
+      "maxDurationSeconds": 6,
+      "notesTemplate": "Tight handheld on {character}; tears + breath; hold the suffering"
+    },
+    {
+      "emotion": "fear",
+      "beatKind": null,
+      "shotType": "CloseUp",
+      "cameraMove": "PushIn",
+      "lensMm": 85,
+      "minDurationSeconds": 2,
+      "maxDurationSeconds": 5,
+      "notesTemplate": "Slow push on {character}; widening eyes; ominous score"
+    },
+    {
+      "emotion": "resolve",
+      "beatKind": null,
+      "shotType": "MediumShot",
+      "cameraMove": "Static",
+      "lensMm": 50,
+      "minDurationSeconds": 3,
+      "maxDurationSeconds": 8,
+      "notesTemplate": "Locked static on {character}; bhakti pose; held composure"
+    },
+    {
+      "emotion": "calm",
+      "beatKind": null,
+      "shotType": "WideShot",
+      "cameraMove": "Static",
+      "lensMm": 35,
+      "minDurationSeconds": 3,
+      "maxDurationSeconds": 10,
+      "notesTemplate": "Wide locked frame; landscape + character ({character}); reverent stillness"
+    },
+    {
+      "emotion": "*",
+      "beatKind": "Dialogue",
+      "shotType": "MediumShot",
+      "cameraMove": "Static",
+      "lensMm": 50,
+      "minDurationSeconds": 2,
+      "maxDurationSeconds": 12,
+      "notesTemplate": "Standard dialogue MS on {character}; respect the verse"
+    },
+    {
+      "emotion": "*",
+      "beatKind": "Action",
+      "shotType": "WideShot",
+      "cameraMove": "Dolly",
+      "lensMm": 35,
+      "minDurationSeconds": 2,
+      "maxDurationSeconds": 8,
+      "notesTemplate": "Choreographed dolly; battle scale; emotion={emotion}"
+    },
+    {
+      "emotion": "*",
+      "beatKind": "Transition",
+      "shotType": "Insert",
+      "cameraMove": "Static",
+      "lensMm": 50,
+      "minDurationSeconds": 1,
+      "maxDurationSeconds": 3,
+      "notesTemplate": "Symbolic insert; conch / sky / dust; emotion={emotion}"
+    }
+  ],
+  "fallback": {
+    "emotion": "*",
+    "beatKind": null,
+    "shotType": "MediumShot",
+    "cameraMove": "Static",
+    "lensMm": 50,
+    "minDurationSeconds": 2,
+    "maxDurationSeconds": 10,
+    "notesTemplate": "Default MS on {character}; emotion={emotion}; kind={kind}"
+  }
+}

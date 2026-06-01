@@ -1,0 +1,14 @@
+E5.H3 — Fixture Tier-E frame producer [KAN-252][KAN-180]
+
+Files (src/SharedLibrary/Intelligence/Tiers/E/V1/Scene/):
+- TierEFrameProduction.cs
+- ITierEFrameProducer.cs
+- FixtureTierEFrameProducer.cs   Ns cinema.tier.e.real.frame.producer.
+                                  Refuses request-unsigned, frame-index-out-of-range.
+                                  Deterministic Blake2b("fixture-tier-e-frame:"+reqHash+":"+i).
+
+Tests (tests/IntegrationTests/Tiers/E/FixtureTierEFrameProducerTests.cs):
+Trait("Phase","Real-H3") 7/7 in 46 ms.
+
+Live Cycles deferred behind RUN_TIER_E_REAL_LIVE=1.
+Charter §3 §4 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

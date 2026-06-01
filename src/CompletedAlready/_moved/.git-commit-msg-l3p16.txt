@@ -1,0 +1,36 @@
+[LEVEL3 Phase 16.1-16.4 + Playwright 71] ApiGateway + Observability
+
+DoD:
+- 16.1 ocelot.json gains six fused-cognitive routes: /api/cil/{everything}, /api/cog/{everything}, /api/intent/{everything}, /api/adaptive/{everything}, /api/experience/{everything}, /api/outcome/{everything} → orchestratorservice:8080. Plus /healthz and /metrics fanned through the gateway.
+- 16.2 SharedLibrary/Telemetry/RequestEnvelopeLogger.cs — pure stateless static. RequestEnvelope record (TimestampUtc, Service, Route, JobId, StageId, Seed, KernelTraceId, Status, DurationMs). Format() emits a single-line JSON with stable key order so log scrapers can index without parsing. Counter shelf via Bump/Get/Snapshot/FormatPrometheus, ResetForTests for fixtures.
+- 16.3 SharedLibrary/Telemetry/HealthEndpoints.cs — MapHealthAndMetrics extension wires /healthz (returns {status:"ok", service, commit, builtAt}) and /metrics (Prometheus text). Wired into OrchestratorService.Program.cs alongside the existing /health endpoint.
+- 16.4 No per-service drift: identical helper used by every service in subsequent rollout (orchestrator-first this commit).
+
+Race fix:
+- CilGateAndBundleTests + ProvenanceCognitiveBindingTests pinned to the new xUnit collection LegacyShortDigestSerial (DisableParallelization=true) because both observe the process-wide CognitiveBinding.LegacyShortDigest toggle.
+
+Scope:
+- src/SharedLibrary/Telemetry/RequestEnvelopeLogger.cs   (new)
+- src/SharedLibrary/Telemetry/HealthEndpoints.cs         (new)
+- src/OrchestratorService/Program.cs                     (wired MapHealthAndMetrics)
+- src/ApiGateway/ocelot.json                             (routes)
+- tests/IntegrationTests/Telemetry/RequestEnvelopeLoggerTests.cs (8 facts)
+- tests/IntegrationTests/Fusion/LegacyShortDigestSerialCollection.cs (xUnit collection definition)
+- tests/IntegrationTests/CilGateAndBundleTests.cs        ([Collection] attribute only)
+- tests/IntegrationTests/Fusion/ProvenanceCognitiveBindingTests.cs ([Collection] attribute only)
+- tests/ux-audit/level3-fusion/71-gateway-and-health.spec.ts
+- docs/LEVEL3_FUSION_PLAN.md (Phase 16 ledger row flipped 🟢)
+
+Suite: 4359 → 4367 / 0 / 5 (+8 facts).
+Build: SharedLibrary 0/31, OrchestratorService 0/30, ApiGateway 0/27.
+Determinism: same envelope ⇒ byte-equal log line; counters monotonically non-decreasing.
+Privacy: no privacy charges (telemetry is local; no kernel calls).
+Reason-trace: telemetry namespace VL.fuse.telemetry; route table is informational and pinned by ocelot.json comments.
+
+Level-3 ledger:
+  Phase 13 🟢 (e45d48e)
+  Phase 14 🟢 (8930191)
+  Phase 15 🟢 (edb805e)
+  Phase 16 🟢 (this commit)
+  Phase 17 ⚪ Hardened Compose + Idempotency
+  Phase 18 ⚪ Level-3 Demo Storyboard

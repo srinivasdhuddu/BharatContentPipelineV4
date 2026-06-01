@@ -1,0 +1,72 @@
+Epic G1: CmsRigCurveDeriver — retire substitution debt D1
+
+Trigger fired: `brother proceed epic G1 cms muscle` (2026-05-13).
+First code-producing trigger of the convergence ladder (G/H/I/CTVE)
+locked in 114f429 + 3032eff.
+
+WHAT THIS SHIPS
+- src/SharedLibrary/Intelligence/Cms/V1/CmsRigCurveDeriver.cs
+  Pure-static `Derive(request, tensor, plan, embodimentId)` →
+  unsigned CmsRigCurveReceipt. Reason-trace Ns = cinema.cms.muscle.
+  Wraps the existing CmsRigCurveSigner.Assemble math but enforces
+  full cross-binding before delegating:
+    * request must be signed (RequestHashBlake2b non-empty)
+    * tensor must be signed (TensorHashBlake2b non-empty)
+    * plan must be signed (PlanHashBlake2b non-empty)
+    * plan.EmbodimentId == embodimentId
+    * plan.BeatId == tensor.BeatId
+    * plan.SourceTensorHashBlake2b == tensor.TensorHashBlake2b
+  No silent fallback — every failure throws InvalidOperationException
+  with the namespace echoed in the reason. Caller signs via
+  CmsRigCurveSigner.Sign(receipt, d, e, n) (existing primitive
+  unchanged, locked v1 schema preserved).
+
+- tests/IntegrationTests/Cms/CmsRigCurveDeriverTests.cs
+  9 tests, all green (89 ms):
+    1. Happy_path_produces_signed_verifying_receipt
+    2. Replay_is_byte_identical
+    3. Grief_perturbs_shoulder_weight_and_changes_signature
+    4. Awe_and_divinity_drive_eye_fixation
+    5. Unsigned_request_throws_with_namespace
+    6. Unsigned_tensor_throws_with_namespace
+    7. Plan_embodiment_mismatch_throws_with_namespace
+    8. Plan_beat_mismatch_throws_with_namespace
+    9. Plan_tensor_hash_mismatch_throws_with_namespace
+  Charter triple D=2753 E=17 N=3233; fixed UTC 2026-05-04T12:00:00Z;
+  T7Krishna + N13Sanskrit + F6MythologicalRuntime + Dim3DPlus25D
+  + seed 42 fixtures matching Phase F.
+
+CHARTER SUITE GATE
+- Filter: `FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService`.
+- Phase F baseline (commit 081f579): 7293 passed / 67 failed / 5 skipped.
+- After G1: 7302 passed / 67 failed / 5 skipped.
+- Delta: +9 passing (the 9 new G1 tests), 0 regressions, 67 failed
+  unchanged, 5 skipped unchanged.
+- 67 pre-existing failures are out-of-scope md-sweep + PipelineApi
+  leftovers; reported truthfully per charter rule 12, not hidden,
+  not silently substituted.
+
+DEBT LEDGER UPDATE
+- /memories/repo/cinema-os-substitution-debt.md:
+  D1 marked [RETIRED 2026-05-13 — Epic G1] with full deltas.
+  Scoreboard: 13 total → 1 retired → 12 open.
+- Remaining for G6: UPC.AssembleConverged must switch from string
+  `rigCurvesHashBlake2b` to verifying this signed receipt. Tracked
+  under Epic G6 sub-trigger, not a new debt.
+
+CHARTER COMPLIANCE
+- Rule 1 (lock-first, code-second): G1 was triggered by verbatim
+  phrase, not pre-emptive.
+- Rule 3 (no --force, no --no-verify): satisfied.
+- Rule 5 (Ns const echoed in every Reason): satisfied —
+  cinema.cms.muscle echoed in 6 distinct reason strings.
+- Rule 6 (sealed records primary-ctor only): unchanged — deriver
+  re-uses the existing CmsRigCurveReceipt schema.
+- Rule 7 (pure-static kernel primitives): satisfied.
+- Rule 12 (truthful verdicts): pre-existing 67 failures explicit.
+
+NEXT EXPECTED TRIGGER
+`brother proceed epic G2 mei environment` — wires MEI environment
+deriver consuming ENS + world-memory-hash, retiring debt D2.
+
+Discipline holds. D1 retired. 12 debts to go.

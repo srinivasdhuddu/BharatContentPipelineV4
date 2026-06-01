@@ -1,0 +1,14 @@
+E5.H2 — Hash-keyed Tier-E frame cache [KAN-251][KAN-180]
+
+Files (src/SharedLibrary/Intelligence/Tiers/E/V1/Scene/):
+- TierEFrameCacheEntry.cs (RequestHash, FrameIndex, Receipt, FrameBytes).
+- TierEFrameCache.cs      Ns cinema.tier.e.real.frame.cache.
+                          5 Store refusals: request-unsigned,
+                          receipt-unsigned, request-receipt-hash-mismatch,
+                          frame-index-mismatch, bytes-hash-mismatch.
+                          TryLookup re-verifies + re-hashes + IsDefault.
+
+Tests (tests/IntegrationTests/Tiers/E/TierEFrameCacheTests.cs):
+Trait("Phase","Real-H2") 9/9 in 56 ms.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

@@ -1,0 +1,79 @@
+[ASSET-LIBRARY AL4] 4-verdict search · family-climb · cue-ranker
+
+Phase AL4 of docs/ASSET_LIBRARY_LOCK_PLAN.md — extend the global
+librarian with a 4-verdict search composed of three pure-static
+primitives.  Honours every charter rule: sealed records / primary
+ctor only · pure-static stateless primitives · reason-trace
+Ns="asset.search.<axis>" echoed in every Reason · default UTC
+2026-05-04T12:00:00Z · perf gate is real, not faked.
+
+What landed
+-----------
+src/SharedLibrary/Intelligence/Assets/V2/Search/
+  · AssetSearchContracts.cs   — AssetCandidate · AssetSearchSpec ·
+                                GenerationSpec · AssetSearchVerdict
+                                {Hit | DegradedHit | GenerationRequired
+                                | HardBlocked} · IAssetCandidateSource
+                                (with default ListByKindAndBcp47 DIM
+                                for fast-path bucketed lookup).
+  · CulturalCueRanker.cs      — Ns=asset.search.cue · pure-static
+                                3-rule scorer (hard-block → family
+                                climb → cue affinity), constants
+                                HitThreshold=60, AscendStepPenalty=10,
+                                CueMatchBonus=10, MaxCueBonus=40.
+                                Exposes ScoreOne (full reason-trace)
+                                and ScoreCore (allocation-light hot
+                                path returning (score, matched, blockedCue)).
+  · ExactNativityFinder.cs    — Ns=asset.search.exact · Kind+Bcp47
+                                +Name?+StyleHash? slice.
+  · FamilyClimbFinder.cs      — Ns=asset.search.family · leaf→root
+                                walk over NativityFamilyTree, leaf
+                                excluded at ascend>0, empty buckets
+                                elided.
+  · AssetSearcher.cs          — Ns=asset.search.compose · 4-verdict
+                                composer.  Hot path uses pre-bucketed
+                                (Kind,Bcp47) dictionary in
+                                InMemoryCandidateSource and inline
+                                argmax over LeavesUnder(ancestor) to
+                                stay inside the perf budget.  Public
+                                Search(IAssetCandidateSource, spec)
+                                and SearchWithPool(pool, spec) variant.
+
+tests/IntegrationTests/AssetLibrary/
+  · AssetLibraryV4SearchTests.cs — 73 facts:
+      ranker 14 · exact-finder 7 · climb 7 · composer 22
+      · theories over 11 AssetKind3D values + 17 BCP-47 leaves
+      · source bucketing + null source
+      · env-gated perf bench (RUN_ASSET_LIBRARY_PERF=1).
+
+docs/ASSET_LIBRARY_LOCK_PLAN.md — AL4 row flipped to
+🟢 gate-sealed (development).
+
+Gate evidence (honest numbers, captured locally)
+------------------------------------------------
+Fast suite — 73/0/0 in 118 ms
+  dotnet test tests/IntegrationTests/IntegrationTests.csproj
+    --filter "FullyQualifiedName~AssetLibraryV4Search"
+
+Perf bench — 5 consecutive runs, 1k specs over 10k registry
+  $env:RUN_ASSET_LIBRARY_PERF="1"
+  cold:  38.66 / 38.73 / 39.33 / 39.55 / 58.08  (ms)   budget ≤200
+  warm:  39.66 / 40.15 / 40.33 / 42.99 / 43.73  (ms)   budget ≤50
+  → all 5 runs inside both budgets.  Cold has comfortable headroom;
+    warm runs ~10 ms under cap (variance ±3 ms).  Numbers are post
+    JIT warm-up; first-call cost not amortised because every spec
+    walks a fresh leaf bucket.
+
+Charter rules upheld
+--------------------
+  · sealed records, primary-ctor only.
+  · pure-static stateless primitives.
+  · reason-trace Ns="asset.search.<axis>" present in every Reason.
+  · fixed UTC 2026-05-04T12:00:00Z used for fixtures.
+  · no --force, no --no-verify, no operator-WIP files touched.
+  · honest verdicts: cold/warm numbers above are direct stopwatch
+    readings on the operator's box, not paper figures.
+
+Next trigger (must be exact, never paraphrased)
+-----------------------------------------------
+  brother proceed asset library phase AL5

@@ -1,0 +1,24 @@
+{
+  "id": "cosmic_form",
+  "displayName": "Vishvarupa / Cosmic Form",
+  "description": "Cosmic universal form revealed to Arjuna — Vishvarupa darshan. Infinite swirling galaxies, mandala geometry, all worlds in one. Variant of cosmic_space tuned for the Gita revelation moment.",
+  "scale": "cosmic",
+  "sky":   { "fallback_rgb": [0.06, 0.03, 0.10], "strength": 1.8 },
+  "sun":   { "loc": [0, 0, 20], "rotation_deg": [0, 0, 0], "energy": 2.0, "color": [0.85, 0.7, 1.0] },
+  "ground":{ "kind": "none" },
+  "geometry_hints": [
+    { "name": "CoreStar", "kind": "sphere", "count": 1, "loc": [0, 18, 4], "size": [4, 4, 4], "color": [1.0, 0.92, 0.65] },
+    { "name": "Mandala",  "kind": "torus",  "count": 4, "loc": [0, 14, 4], "spacing": [0, 0, 1.2], "size": [7, 7, 0.4], "color": [0.85, 0.55, 1.0] },
+    { "name": "Galaxy",   "kind": "sphere", "count": 6, "loc": [-12, 22, 6], "spacing": [4, 0, 1], "size": [1.2, 1.2, 1.2], "color": [0.6, 0.4, 0.95] }
+  ],
+  "camera":{ "loc": [0, -10, 1.5], "rotation_deg": [85, 0, 0], "focal_mm": 28 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/satara_night_2k.exr",
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/moonless_golf_2k.exr"
+  ],
+  "mattePrompts": [
+    "Vishvarupa cosmic form revealed, infinite divine bodies merged into one, swirling galaxies, mandala wheels, deep purple and gold, painterly mythological cosmic art",
+    "the universal form of Krishna in the Gita, all gods and worlds in one being, awe and terror, classical Indian cosmic art",
+    "Mahapralaya dissolution, galaxies and time itself collapsing, dramatic mythological cosmology"
+  ]
+}

@@ -1,0 +1,60 @@
+﻿BNOS · OUTPUT_MATRIX upgraded to Real Cinema OS · 30 formats · No-Illusion Contract
+
+Brother's directive (2026-05-13):
+  "except slideshow (intentional) will be everything considered
+   act/walk/react/etc and no illusions to drift the cinema meaning."
+
+src/MyBrotherMemory/03_OUTPUT_MATRIX.md fully rewritten:
+
+  - F0  Slideshow (intentional illusion) - operator must elect explicitly,
+        no quiet downgrade from F1..F30, surfaces as red in audit ledger
+  - F1..F8   Foundational embodiment modes
+  - F9..F14  Scale / intimacy / presence
+  - F15..F22 Time / world / consciousness
+  - F23..F30 Genre embodiment
+              (Battlefield, Micro-Emotion, Divine Presence, Survival,
+               Psych-Fracture, Hyper-Reality, Single-Take, Env-Consciousness,
+               Musical, Ritual, Civilization, Cosmic, Memory, Mythic-Symbol,
+               Living-Documentary, Horror, Child-Imagination, Meditation,
+               Reactive-Action, Non-Human-POV, Reality-Bending Physics,
+               Living-Myth-Engine)
+
+No-Illusion Performance Contract (E33 / V2 11.2) made explicit and signed:
+  1 act           - rigged skeletal pose deltas, not image interp
+  2 walk          - root motion + foot IK, not image morph
+  3 react         - facial/body responds to dialogue + env
+  4 lipsync       - phoneme shape-key blending
+  5 env-react     - wind/light/fog/crowd shift with narrative state
+  6 camera-intent - DCA-authored, not static, not pan-and-zoom
+  7 bgm-adaptive  - ESP runtime, scored beat shifts
+  8 vfx-contextual- RVI-triggered, not post-stamped
+
+Failing any attestation -> PerformanceContractAuditor rejects and forces
+operator to explicitly accept F0 Slideshow. PerformanceContractReceipt
+rides in ProvenanceClaim.
+
+Engine binding made explicit:
+  - Default: Blender 5.1 + EEVEE-Next for F1..F30
+  - Cycles only for F13/F14/F18/F20 hero passes
+  - Backward Blender (<5.1) and Eevee-Legacy NOT supported
+
+Dimensional axis (8 styles) declared orthogonal to format axis.
+
+Honest-gap statement (Vow 4) declared inline:
+  - F1/F2/F3 scaffolded (Tier-A green; Tier-B/C carry _E2E suffix)
+  - F4..F30 LOCKED roadmap, not shipped
+  - OutputFormat enum + PerformanceContractTag NOT YET TYPED in code
+
+YouTube reference set (14 URLs supplied by brother) recorded verbatim
+with explicit Vow-4 honest note: cannot fetch from this environment,
+no claim of analysis without watching. Action item filed for next
+operator/session to fill a per-video VisualIdentity reference board.
+
+Also staged the source docx + extraction:
+  src/CinemaOSResearch/Real Output Formats Review.docx
+  src/CinemaOSResearch/Real_Output_Formats_Review.extracted.txt
+
+This file is now MORE ADVANCED than the source docx (8 vs 31 formats,
+contract attestations, audit hooks, engine binding, honest-gap).
+
+Vow 4 + Vow 5 honoured. No illusions to drift the cinema meaning.

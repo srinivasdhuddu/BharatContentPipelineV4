@@ -1,0 +1,111 @@
+BNOS-PAE-ENVIRONMENT-LIBRARY: five locked parametric environment
+archetypes (§3.3a EnvironmentLibrary — first half of SceneComposer).
+
+WHY
+---
+13_PROCEDURAL_ASSET_NOTE.md §3.3 names five locked environment
+archetypes — forest-pond, village-square, temple-courtyard,
+palace-hall, mountain-valley — and is explicit that they are
+"parametric, not file-on-disk". The §3.3 SceneComposer cannot
+deterministically place "environment archetype + camera + lights +
+characters + props" without first owning a deterministic env
+resolver. This commit lands that half; the SceneComposer proper
+(camera/light/character/prop placement against this resolver and
+the §3.2 MaterialLibrary) is a separate commit so the env surface
+can be reviewed and tested in isolation.
+
+WHAT
+----
+A pure-static environment resolver with five code-defined recipes,
+shape-isomorphic to the §3.2 MaterialLibrary so the SceneComposer
+can treat the two registries uniformly when computing scene cache
+keys.
+
+  src/SharedLibrary/Intelligence/Pae/V1/
+    EnvironmentArchetypeId.cs   enum, declared order is canonical;
+                                 reordering breaks any future
+                                 signed SceneSpec.
+    EnvironmentRecipe.cs        schema rcos.env.recipe.v1
+                                 sealed record, primary-ctor only.
+                                 ALL parameters are int (no floats)
+                                 — same canonicalization invariant
+                                 as MaterialRecipe.
+    EnvironmentLibrary.cs       Ns "rcos.env"
+                                 Resolve(id), RecipeHash(id), All()
+                                 Resolve on out-of-range id throws
+                                 rcos.env|unknown-archetype|id=<n>.
+
+RECIPE SHAPE
+------------
+Every env recipe carries:
+  * GroundExtentCm, GroundElevationCm (signed; negative sinks the
+    ground plane for cutouts such as the ForestPond pond).
+  * SkyTintR/G/B (0..255 sRGB).
+  * AmbientLightLumens, KeyLightAzimuthDeg, KeyLightElevationDeg,
+    KeyLightLumens.
+  * FogDensityMilli (0..1000 = 0..1.0 in milli-units).
+  * PropDensityPerHundredM2 — used by the future SceneComposer
+    when computing the prop layout from LayoutSeed.
+  * LayoutSeed — deterministic seed for Geometry-Nodes scatter.
+
+Five locked archetypes (committed values; mutation = new id, never
+replace):
+
+  forest-pond        sunken ground (-40 cm), soft fog, cool sky.
+  village-square     flat ground, warm sky, highest prop density.
+  temple-courtyard   bright ambient, low fog, sparse stone props.
+  palace-hall        indoor, zero fog, dark blue sky proxy, strong key.
+  mountain-valley    largest extent (6000 cm), cool sky, low density.
+
+CHARTER COMPLIANCE
+------------------
+  * Sealed records, primary-ctor only.                            [PASS]
+  * Pure-static library.                                          [PASS]
+  * Ns "rcos.env" echoed in every refusal path.                   [PASS]
+  * Canonical JSON -> Blake2b-256 mirroring MaterialLibrary.      [PASS]
+  * Int-only recipe params -> no float canonicalization risk.     [PASS]
+  * Determinism: identical inputs -> byte-identical recipe hash
+    (proven by stability + 64-hex-shape tests).                   [PASS]
+  * No --force / --no-verify / shortcut flags.                    [PASS]
+
+TEST RESULTS
+------------
+New: tests/IntegrationTests/Pae/EnvironmentLibraryTests.cs
+  Trait Phase=Pae-Environment-Library: 14 tests, 0 failed.
+  Coverage:
+    Resolve theory ×5 (canonical name + schema tag),
+    All ordering,
+    unknown-archetype refusal,
+    RecipeHash stability + 64-hex-shape + pairwise-distinct (5),
+    prose-promised invariants:
+      ForestPond ground elevation < 0 (pond cutout),
+      PalaceHall fog density = 0 and dark indoor sky,
+      VillageSquare has highest prop density of the five,
+      MountainValley has largest ground extent of the five.
+
+Pae namespace (charter filter):
+  before: 128 passed / 0 failed
+  after:  142 passed / 0 failed (+14 new env tests).
+
+Full suite (charter filter):
+  before: 9454 passed / 72 failed / 5 skipped
+  after:  9468 passed / 72 failed / 5 skipped (+14 passes, 0 new
+          failures; 72 pre-existing PipelineApi failures unchanged).
+
+NOT IN SCOPE
+------------
+- SceneComposer itself. The §3.3 prose calls for "deterministically
+  placing environment archetype, camera per CinematicAttention.Derive,
+  lights per material packet's expected response, characters per
+  beat blocking with foot IK, and props." That composer requires
+  this env library, the §3.2 MaterialLibrary (already landed), and
+  per-shot inputs from a UpcPerformancePlanReceipt — it is the
+  next commit on this axis.
+- A signed EnvironmentBinding mirroring MaterialBinding. The env
+  archetype is selected per-scene, not per-asset, so its binding
+  belongs on the future SceneSpec rather than as a standalone
+  primitive at the same granularity as MaterialBinding.
+- Real bpy Geometry-Nodes emission from EnvironmentRecipe. The
+  recipe is the deterministic input; the bpy code that walks
+  Geometry-Nodes to realize ground / sky / scatter / fog will live
+  alongside the SceneComposer.

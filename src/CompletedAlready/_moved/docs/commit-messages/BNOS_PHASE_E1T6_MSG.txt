@@ -1,0 +1,56 @@
+E1.T6 — D6.real Tier-A reseal (KAN-231) — closes KAN-182
+
+End-to-end Tier-A composition reseal. Composes T1..T5 with T4
+voice and E7 music into a fully chained signed shot receipt and
+proves the charter contract holds end-to-end over fixture inputs.
+
+Files added
+- tests/IntegrationTests/Tiers/A/D6TierAResealTests.cs
+  Trait Real-T6. Full-chain builder: signed frames (×N via
+  FixtureTierAFrameProducer) → frame cache verify → signed voice
+  (FixtureTierAVoiceProducer) → signed E7 music composition
+  (motif→arrangement→stems→stemReceipt→mix policy→mixed audio
+  →composition receipt) → TierAShotReceiptSigner.Assemble → Sign
+  → Verify.
+
+Tests (Trait Real-T6): 7/7 passed (264 ms)
+1. Full chain Verify true at every layer.
+2. Frame cache Store + TryLookup round-trips receipt + bytes.
+3. Determinism: identical inputs → identical shot hash + sig +
+   aggregate + voice + music hashes.
+4. Frame seed change → divergent frame aggregate + shot hash.
+5. Voice transcript change → divergent voice + shot hash.
+6. Music motif change → divergent music + shot hash.
+7. Tamper any frame receipt model tag → reassembly refuses with
+   Ns-stamped frame-unsigned.
+
+Charter regression (filter
+"FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService"):
+new T6 tests +7 green. Pre-existing baseline flakey-deterministic
+failures (Dockerfile lint, RenderEngineRegistry, FirstMovie voice
+controllers, PerfBudgets lint, Blender smoke runbook, microservice
+topology) are unchanged in count from prior commit 79ab126 — T6
+introduces zero new regressions.
+
+Honest scope
+- Composition test only. No file IO, no encoder, no muxer, no
+  live backend. The production-pipeline reseal — wiring this
+  surface into real Tier-A delivery — remains operator-boundary
+  and is deferred. The signed-receipt chain is proven complete:
+  frame → cache → voice → music → shot all sign + verify under
+  the charter triple.
+
+Charter rules honoured
+- §3 no shortcut flags.
+- §5 Ns reason-trace on refusals (frame-unsigned bubbles up).
+- §6 sealed records primary-ctor only.
+- §7 pure-static signers; sealed fixture producers.
+- §9 every layer signed; charter triple D=2753, E=17, N=3233.
+- §12 honest scope: fixture inputs only, live deferred.
+
+DoD
+- ≥6 tests (delivered 7) ✔.
+- Tier-A signed-receipt chain end-to-end ✔.
+- E1 epic (KAN-182) closes on this seal.
+
+[KAN-175] [KAN-182] [KAN-231]

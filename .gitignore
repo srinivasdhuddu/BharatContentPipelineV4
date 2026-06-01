@@ -1,0 +1,156 @@
+# .NET build artifacts
+**/bin/
+**/obj/
+
+# Node/Angular artifacts
+
+# Node/Angular artifacts
+node_modules/
+dist/
+build/
+package-lock.json
+package.json
+src/client/node_modules/
+src/client/dist/
+src/client/build/
+
+# rcos-client (KAN-344) — manifest IS tracked; only artefacts are ignored
+!src/rcos-client/package.json
+!src/rcos-client/package-lock.json
+
+# KAN-343 — root npm manifest is the operator entry point (rcos:* scripts,
+# Playwright pinned); manifest IS tracked, node_modules + dist remain ignored.
+!/package.json
+!/package-lock.json
+
+# IDE settings
+.vscode/
+.vs/
+
+# User-specific files
+*.user
+*.suo
+*.log
+
+# Compiled binaries
+*.dll
+*.exe
+*.pdb
+*.cache
+*.mdb
+*.db
+
+# Test and coverage outputs
+coverage/
+test-results/
+
+# OS generated files
+Thumbs.db
+.DS_Store
+
+# Private R&D sandbox — local-only exploration, never pushed
+R&D/
+
+
+# Secrets � keep out of git
+.env
+.env.local
+*.env.bak
+
+BNOS17_COMMIT_MSG.txt
+BNOS17_FOLLOWUP_MSG.txt
+BNOS_TELEMETRY_MSG.txt
+BNOS_LENS_AUDIT_MSG.txt
+BNOS_FRONTIER_REPLAY_MSG.txt
+BNOS_PERCEPTION_MSG.txt
+BNOS_AUDIENCE_TRACE_MSG.txt
+BNOS_MULTIVERSE_DEFAULT_MSG.txt
+BNOS_FRONTIER_TIMELINE_MSG.txt
+BNOS_SMOKE_MSG.txt
+BNOS_LIVE_AUDIENCE_TRACE_MSG.txt
+BNOS_NARRATIVE_GATEWAY_MSG.txt
+BNOS_CONDUCT_TRACE_WORKFLOW_MSG.txt
+BNOS_PLANID_MINT_MSG.txt
+BNOS_WORKFLOW_MINT_WIRING_MSG.txt
+BNOS_CT_CONTROLLER_MSG.txt
+BNOS_OCELOT_ORCH_PIN_MSG.txt
+BNOS_PUBLISH_OUTCOME_MSG.txt
+BNOS_CONDUCT_TELEMETRY_MSG.txt
+BNOS_CT_DIAG_MSG.txt
+BNOS_CT_HEALTH_MSG.txt
+BNOS_CT_WINDOW_MSG.txt
+BNOS_CT_DIAGFULL_MSG.txt
+BNOS_CT_REASON_MSG.txt
+BNOS_CT_WINREASON_MSG.txt
+BNOS_CT_HEALTHREASON_MSG.txt
+BNOS_CT_TOPREASONS_MSG.txt
+BNOS_CT_REASONSHARE_MSG.txt
+BNOS_CT_GAUGES_MSG.txt
+BNOS_PHASE_H_CLOSE_MSG.txt
+BNOS_PHASE_H6_MSG.txt
+BNOS_PHASE_J1_MSG.txt
+BNOS_PHASE_J2_MSG.txt
+BNOS_PHASE_J3_MSG.txt
+BNOS_PHASE_J4_MSG.txt
+BNOS_PHASE_J5_MSG.txt
+BNOS_PHASE_J6_MSG.txt
+BNOS_PHASE_J6_MSG.txt
+BNOS_PHASE_J7_MSG.txt
+docx_extract.txt
+
+BNOS_AL2_COMMIT_MSG.txt
+BNOS_P0_PREP_MSG.txt
+BNOS_OPERATOR_WIP_MSG.txt
+BNOS_P0A_MSG.txt
+BNOS_P0B_MSG.txt
+BNOS_P0C_MSG.txt
+BNOS_P0D_MSG.txt
+BNOS_P0E_MSG.txt
+BNOS_P0F_MSG.txt
+BNOS_P0G_MSG.txt
+BNOS_P0H_MSG.txt
+BNOS_P0I_MSG.txt
+BNOS_P0J_MSG.txt
+BNOS_P0K_MSG.txt
+BNOS_P0_SUBSTRATE_MSG.txt
+
+# Brother's private research source documents and their extracts —
+# referenced by docs/CINEMA_OS_BROTHER_VISION_2026.md, never pushed.
+src/Research*.docx
+
+BNOS_F1_MSG.txt
+BNOS_F2_MSG.txt
+
+BNOS_F3_MSG.txt
+
+BNOS_F456_MSG.txt
+
+BNOS_STAGE1_RELEASE_MSG.txt
+BNOS_D1_MSG.txt
+BNOS_D2_MSG.txt
+BNOS_D3_MSG.txt
+BNOS_D4_MSG.txt
+BNOS_D5_MSG.txt
+BNOS_D6_MSG.txt
+
+renders/
+.p2*-charter.log
+.p2*-smoke.log
+
+# Phase M (RCO) — real-render binary surface stays out of git.
+# mp4/wav artefacts live on disk + signed receipts; never commit bytes.
+# See src/MyBrotherMemory/14_RCO_REAL_OUTPUT.md §M1.
+outputs/
+.p2*-t01.log
+.p26-failed.txt
+.p27-failed.txt
+.p29-diff.ps1
+demo/p21*/
+
+
+# Brother night-pass 2026-05-21 � local-regenerable artefacts
+# pcdu render outputs (regenerable from substrate)
+pcdu-assets/
+# Per-test transient outputs
+tests/IntegrationTests/TestResults/
+

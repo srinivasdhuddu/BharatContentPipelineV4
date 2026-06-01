@@ -1,0 +1,17 @@
+{
+  "testId": "t02_devotional",
+  "tier": "A",
+  "topic": "A devotional vignette: Lord Krishna playing his flute beside the Yamuna at dawn \u2014 the gopis pause, the river slows, and the universe leans in to listen.",
+  "scriptSource": "hardcoded-fallback (no-azure-key)",
+  "engine": "Parallax2_5D",
+  "renderTier": "Standard",
+  "beatCount": 5,
+  "targetDurationSec": 30,
+  "measuredDurationSec": 30.021333,
+  "wallTimeSec": 8.0930422,
+  "fileBytes": 805310,
+  "bitrateKbps": 214,
+  "videoSha256": "5d11764e77b3362797bd7bcf1032c1114e45e990c4cfc70ca3d63664be9064c2",
+  "createdAtUtc": "2026-05-29T14:54:22.4920340Z",
+  "cinemaOsLine": "One laptop, five looks, one cognitive router, zero cloud \u2014 and the router gets smarter every render."
+}

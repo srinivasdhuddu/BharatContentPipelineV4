@@ -1,0 +1,88 @@
+feat(bcos-d10): JourneyRuntimeHost — the conductor stitching D5+D6+D8+D9
+
+Per PHASE_PLAN_DIRECTOR_D6_D12.md.
+Single pure-static entry point that takes a JourneyScript and emits one
+deterministic JourneyRun mixing every BCOS-D primitive shipped so far.
+PLAN EMISSION ONLY — no render call, no IO, no clock.
+
+What lands
+----------
+src/SharedLibrary/Director/
+  JourneyRuntimeHost.cs   (new)
+    sealed record JourneyRun(
+        Ok, Compile, Route?, AtlasVerdicts, CharacterOutcomes,
+        JourneyRunHash, Reason)
+
+    static class JourneyRuntimeHost.Compose(
+        script, router, atlasStore, characterStore,
+        beatCharacters? : map BeatId -> characterIds,
+        sequenceAtlasKeys? : map SequenceId -> LocationAtlasKey,
+        budget? : FilmRouteBudget   (default = 300s/shot, 1 Tier-E)
+    ) -> JourneyRun
+
+    Pipeline:
+      1. D5 JourneyCompiler.Compile(script, router)
+         → on refusal: JourneyRun.Reason = "{Ns}|refuse:compile:<upstream>"
+      2. D6 RenderEngineRouterAdapter.Route(plan, budget)
+         → on refusal: JourneyRun.Reason = "{Ns}|refuse:route:<upstream>"
+      3. D8 LocationBakeAtlasIndex.Lookup(key, atlasStore) per sequenceAtlasKey
+         → verdicts appended; never short-circuits
+      4. D9 CharacterBakeRouter.Route(beatChars, characterStore, shot.BeatId)
+         per shot
+         → on first refusal: JourneyRun.Reason = "{Ns}|refuse:character:<upstream>"
+            (all per-shot outcomes still recorded)
+      5. JourneyRunHasher.Compute(...)
+         Blake2b-256 over canonical text mixing:
+           journeyHash | route.ok/tierE/refusal/per-shot(tier/engine/lipsync)
+                       | atlas.n + each (outcome,keyHashHex)
+                       | chars.n + each (ok, count, id=contentHash...)
+
+    static class JourneyRunHasher
+      CanonicalText(...) -> stable pipe-delimited form
+      Compute(...) -> 64-hex lowercase Blake2b-256
+
+Reason namespace: "VL.cog.dir.journey.runtime"
+Reason on success:
+  "{Ns}|ok:shots=<n>:sequences=<m>:tierE=<k>:atlas=<a>"
+
+tests/IntegrationTests/Director/
+  JourneyRuntimeHostTests.cs   (new) 9 facts:
+    1. Clean fixture composes Ok=true with 64-hex hash
+    2. JourneyRunHash deterministic across replay
+    3. Hash matches independent JourneyRunHasher recomputation
+    4. Any field flip (beat duration ±1s) → hash flip
+    5. Compile refusal surfaces "{Ns}|refuse:compile:<upstream>"
+    6. Route refusal (2 Cinematic3D → Tier-E clamp) surfaces
+       "{Ns}|refuse:route:<upstream>" + Route reported (TierEShotCount=2)
+    7. Character refusal (missing lock for ethan-caldwell) surfaces
+       "{Ns}|refuse:character:<upstream>" + ALL per-shot outcomes recorded
+    8. Atlas hit vs miss verdicts surface AND propagate to JourneyRunHash
+    9. Null args throw
+
+Charter compliance
+------------------
+- sealed records, primary-ctor only, no body validators
+- pure-static host + hasher
+- no IO, no clock (LockedAtUtc/BakedAtUtc are explicit input fields)
+- Ns "VL.cog.dir.journey.runtime" echoed in every Reason
+- InvariantCulture throughout; lowercase hex
+- D5 reason already carries VL.cog.dir.journey: prefix and is surfaced verbatim
+- D6 refusal text surfaced verbatim
+- D9 refusal text surfaced verbatim
+- no --force, no --no-verify, no deletes (Law 15)
+
+Cross-primitive determinism verified
+------------------------------------
+Atlas verdicts AND character outcomes both participate in JourneyRunHash, so
+the same script with a different cache state produces a different run hash
+(Fact #8) — proving the hash is honest about cached vs. cold paths.
+
+Test gate
+---------
+Director suite: 154 Passed / 0 Failed / 0 Skipped
+D9 baseline 145 -> Net +9 D10 facts.
+
+Cumulative DoD already cleared the ≥143 threshold at D9 (145); now 154.
+Two phases remain (D11 receipts + master signer, D12 narrative bake index).
+
+Next: D11 JourneyAssetReceiptWriter + YouTubeMasterSigner (I-4 + I-9).

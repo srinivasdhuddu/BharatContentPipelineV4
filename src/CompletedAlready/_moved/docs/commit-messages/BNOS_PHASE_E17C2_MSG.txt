@@ -1,0 +1,14 @@
+E17.C2 — Canon link primitive [KAN-281][KAN-186]
+
+Surface (`src/SharedLibrary/Intelligence/Canon/V1/Link/`):
+
+* `CanonLink(Schema, FromEntryId, ToEntryId, RelationTag,
+  AffinityMicro:long, LinkHashBlake2b, SignatureHex)` schema
+  `cinema.canon.link.v1`.
+* `CanonLinkSigner.Assemble/CanonicalJson/Sign/Verify` Ns
+  `cinema.canon.link`.
+
+Refusals (5): from-empty, to-empty, relation-empty, self-link,
+affinity-negative.
+
+Tests `Phase=Real-Canon-C2` — 8/8 in 45 ms with charter triple.

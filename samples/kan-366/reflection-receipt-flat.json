@@ -1,0 +1,45 @@
+{
+  "schema": "cinema.rcos.reflection.v1",
+  "jobId": "job_kan_366_adversary_flat",
+  "planId": "plan_kan_366",
+  "sceneId": "scene_flat",
+  "seed": 20260512,
+  "totalScore": 25,
+  "threshold": 60,
+  "verdict": "fail",
+  "renderAllowed": false,
+  "reflectedAtUtcIso": "2026-05-12T12:00:00Z",
+  "durationMs": 3,
+  "findings": [
+    {
+      "axis": "emotion-honesty",
+      "score": 0,
+      "maxScore": 25,
+      "severity": "fail",
+      "reason": "cinema.rcos.reflect.emotion: 1 distinct emotion(s) across 6 beat(s)"
+    },
+    {
+      "axis": "pacing",
+      "score": 0,
+      "maxScore": 25,
+      "severity": "fail",
+      "reason": "cinema.rcos.reflect.pacing: coefficient-of-variation = 0.000 over 6 beat(s)"
+    },
+    {
+      "axis": "climax",
+      "score": 0,
+      "maxScore": 25,
+      "severity": "fail",
+      "reason": "cinema.rcos.reflect.climax: tailClimaxEmotion=False, longestBeatIdx=0/5, longestInLastHalf=False"
+    },
+    {
+      "axis": "character-continuity",
+      "score": 25,
+      "maxScore": 25,
+      "severity": "ok",
+      "reason": "cinema.rcos.reflect.character: 0 distinct character(s), recurring-ratio=0.00"
+    }
+  ],
+  "contentHashBlake2b": "92217E21EFEA30A3EB96798312BE56E7D54234CBC8D353EBA4499317016AF37C",
+  "signatureHex": "66F"
+}

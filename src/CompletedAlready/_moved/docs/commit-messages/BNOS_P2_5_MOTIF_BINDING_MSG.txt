@@ -1,0 +1,145 @@
+P2.5 — Cinema Phase 2: Motif binding (per-shot, per-story; contract-only, signed receipt)
+
+Reason-trace Ns: cinema.phase2.motif-binding
+Schema:         cinema.motif-binding.manifest.v1
+Triggers:       brother proceed p2.5 motif binding  (authorize, fired)
+                brother lock p2.5 motif binding done (ACK, awaiting)
+Parent plan:    /memories/repo/PHASE_2_SUBPLAN.md (P2.5 row)
+Charter baseline: 8282 / 43 / 5  (P2.4 = 8230 / 43 / 5; slice = 52 new tests)
+
+═══════════════════════════════════════════════════════════════════════
+WHAT P2.5 PINS
+═══════════════════════════════════════════════════════════════════════
+
+Per-(storyId, shotIndex) motif binding for all 13 Bharat Five-Tier
+canon stories. For every shot pinned by P2.3 StoryboardShotMatrix,
+P2.5 pins a deterministic motif id drawn from the P1.10 canonical
+8-motif vocabulary (anger.brass | calm.river | fear.tremor |
+grief.still | hope.dawn | joy.bound | tension.coil | wonder.arc).
+
+Total shots covered = 5×9 + 8×2 + 10 = 67 across T01..T13.
+
+═══════════════════════════════════════════════════════════════════════
+SHIPPED
+═══════════════════════════════════════════════════════════════════════
+
+src/SharedLibrary/MotifBinding/StoryMotifBindingMatrix.cs
+  - Pure-static sealed primitive. Ns "cinema.phase2.motif-binding".
+  - 13 palette rows sorted Ordinal. Per-shot palette length matches
+    P2.3 ShotCount exactly (theory-tested).
+  - 8 motif id constants mirror P1.10 MotifAssetManifest.CanonicalMotifIds.
+  - For(storyId) → palette row; throws KeyNotFoundException with Ns
+    prefix on unknown id.
+  - Bind(storyId, shotIndex) → ShotMotifBinding(MotifId, Reason).
+    Throws ArgumentOutOfRangeException with Ns prefix on out-of-range.
+  - Exports CanonicalStoryIds + CanonicalMotifIds.
+
+src/SharedLibrary/Receipts/MotifBindingManifestReceipt.cs
+  - Sealed record + pure-static signer mirroring
+    VoiceTrackManifestReceiptSigner exactly.
+  - Schema tag "cinema.motif-binding.manifest.v1".
+  - Canonical JSON (Ordinal, CamelCase, Strict NumberHandling) →
+    Blake2b-256 → textbook RSA sign+verify.
+  - Fields: Schema, StoryId, Tier, Genre, BaseMotifId, ShotCount,
+    PerShotMotifIdsCanonicalCsv, DistinctMotifIdsCanonicalCsv,
+    GeneratedAtUtcIso, OperatorId, ContentHashBlake2b, SignatureHex.
+
+docs/runbooks/MOTIF_BINDING_RUNBOOK.md
+  - §1 13-row palette table (StoryId/Tier/Genre/BaseMotif/per-shot seq).
+  - §2 Operator workflow (Bind → Resolve → Render → Sign).
+  - §3 Smoke probes (slice test + T07 mythology probe + P1.10 lint).
+  - §4 Upstream P1.10 / P2.3; downstream P2.7 / P2.8.
+  - §5 Honest Deferrals (resolver not invoked, no audio I/O, no
+    mix/duck, one motif per shot, conservative pin, single nativity).
+  - §6 Trigger ritual.
+
+tests/IntegrationTests/MotifBinding/StoryMotifBindingMatrixTests.cs
+  - 52 passing cases:
+    * Matrix shape (rows, vocab mirrors P1.10, sort Ordinal).
+    * Per-story (Tier, Genre, BaseMotifId, ShotCount) — 13 theories.
+    * P2.3 alignment (shotCount match) — 13 theories.
+    * Every per-shot motif ∈ P1.10 vocab.
+    * Every BaseMotifId ∈ P1.10 vocab.
+    * Bind() success + T07 mythology arc theory (5 cases) +
+      Bind() out-of-range throws Ns-prefix + Bind() all T05 shots.
+    * Unknown StoryId throws Ns-prefix KeyNotFound.
+    * Signed receipt: sign/verify roundtrip + 3 tamper paths
+      (PerShotMotifIdsCanonicalCsv, BaseMotifId, ShotCount) +
+      null verify false + empty sig false + Sign(null) throws +
+      canonical JSON deterministic + schema tag pinned + signer Ns
+      pinned.
+    * Runbook lint: file exists + Ns + schema + all 13 storyIds +
+      all 8 motif ids + triggers + Honest Deferrals + P2.7 + P2.8.
+
+═══════════════════════════════════════════════════════════════════════
+HONEST DEFERRALS (Vow-12)
+═══════════════════════════════════════════════════════════════════════
+
+P2.5 ships CONTRACT ONLY. Explicitly NOT in scope:
+
+  1. No audio resolution. IMotifAssetResolver is NOT invoked.
+     Resolution + bytes happen at P2.7 real render dispatch.
+  2. No mix / duck / fade / transition policy. P2.5 pins one
+     motif per shot; transition logic = P2.7.
+  3. One motif per shot (no layered cues). Multi-motif stacks
+     are a future refinement.
+  4. Pinned palette is conservative + hand-picked. Emotion-driven
+     runtime override (MotifBrain) can refine these post-P2.7.
+  5. Single nativity (Telugu). Cross-nativity raga-aware
+     palette = Phase 5.
+  6. T07 mythology pin uses anger.brass at shot 2 — revisable
+     after Phase 4 human review.
+
+═══════════════════════════════════════════════════════════════════════
+GATES
+═══════════════════════════════════════════════════════════════════════
+
+Slice (filter ~MotifBinding.StoryMotifBindingMatrixTests):
+  PASSED: 52  FAILED: 0  SKIPPED: 0  TOTAL: 52  Duration: 72 ms
+
+Charter (Vow-11 filter !~Live & !~E2E & !~LiveService):
+  PASSED: 8282  FAILED: 43  SKIPPED: 5  TOTAL: 8330
+  Delta vs P2.4 (8230/43/5): +52 passed, ±0 failed, ±0 skipped.
+  Pure-additive baseline movement; no existing test touched.
+
+Vow-8 SET dedup: Pre-existing 43 failures unchanged (log line-wrap
+artefact accounts for unique-count drift 43→41; every "added"
+entry is a truncated suffix of a prior entry).
+
+═══════════════════════════════════════════════════════════════════════
+WIRING
+═══════════════════════════════════════════════════════════════════════
+
+Upstream:
+  - P1.10 MotifAssetManifest.CanonicalMotifIds (8-motif vocabulary).
+  - P2.3 StoryboardShotMatrix (per-story shot counts).
+
+Downstream:
+  - P2.7 real render dispatch — calls IMotifAssetResolver per pinned
+    binding to fetch real audio bytes + applies per shot.
+  - P2.8 composer wire-in — composer prod publish path consumes
+    signed MotifBindingManifestReceipt per output.
+
+═══════════════════════════════════════════════════════════════════════
+CHARTER COMPLIANCE
+═══════════════════════════════════════════════════════════════════════
+
+Vow-2 (sealed records, primary ctors)                    ✓
+Vow-3 (pure-static kernel primitives)                    ✓
+Vow-4 (Ns const + reason-trace on every primitive)       ✓
+Vow-5 (canonical JSON + Blake2b + textbook RSA)          ✓
+Vow-6 (no --force, no --no-verify)                       ✓
+Vow-7 (Ns-prefixed throws on contract violations)        ✓
+Vow-8 (failure SET dedup; env-skip ≠ fix)                ✓ (43 unchanged)
+Vow-9 (audit-before-draft; P1.10 surface mapped)         ✓
+Vow-11 (charter filter Live/E2E/LiveService excluded)    ✓
+Vow-12 (honest deferrals documented in runbook + commit) ✓
+Rule 13 (greenfield audit before primitive draft)        ✓
+
+═══════════════════════════════════════════════════════════════════════
+PENDING ACK
+═══════════════════════════════════════════════════════════════════════
+
+Awaiting: brother lock p2.5 motif binding done
+
+Next phase trigger (after ACK): brother proceed p2.6 krishna rig live

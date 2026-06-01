@@ -1,0 +1,49 @@
+[KAN-341] RCOS-L1 — Receipt Bus foundation: IReceiptBus + FileReceiptBus + stage emit
+
+What ships
+----------
+* src/SharedLibrary/Receipts/IReceiptBus.cs — port: PublishAsync + ListAsync
+* src/SharedLibrary/Receipts/FileReceiptBus.cs — writes
+  infra/receipts/{jobId}/{schema}/{hash}.json (atomic tmp+rename),
+  ListAsync returns canonical order (Schema asc, Hash asc).
+* src/SharedLibrary/Receipts/ReceiptEnvelope.cs — wire format.
+* src/SharedLibrary/Receipts/StageOutcomeReceipt.cs +
+  StageOutcomeReceiptSigner — schema cinema.rcos.receipts.stage.v1,
+  Blake2b-256 + textbook RSA mirroring RecipeSigner exactly.
+* src/SharedLibrary/Receipts/ReceiptKeys.cs — charter triple
+  D=2753, E=17, N=3233 (fixture; prod KeyVault wiring deferred).
+* src/OrchestratorService/Controllers/ReceiptsController.cs —
+  GET /api/receipts/{jobId}.
+* src/OrchestratorService/Program.cs — IReceiptBus registration
+  (Receipts:RootDir or {contentRoot}/infra/receipts default).
+* src/OrchestratorService/Services/Core/PipelineOrchestratorCore.cs —
+  single seam after executor.ExecuteAsync publishes a signed
+  StageOutcomeReceipt envelope per stage × language. Best-effort:
+  bus failures are logged, never fail the stage.
+
+Honest gaps (brother-rule self-audit)
+-------------------------------------
+1. The 13 orphan domain signers (E12 / E23..E32 / E49 / E50 / E27 —
+   WhyExplanation, ReplayPublication, LiveDashboard, CreatorSurface,
+   SelfJournal, Provenance, Plugin, NoIllusion, MatrixAggregate, etc.)
+   are NOT wired in this commit. This ships the BUS itself + ONE new
+   schema (cinema.rcos.receipts.stage.v1) that publishes from the live
+   POST /api/orchestrator/jobs path. The 13 per-domain publishers are
+   one-line PublishAsync insertions inside their existing emit sites
+   and are owned by their respective domain epics
+   (KAN-198 / KAN-196 / KAN-203 / KAN-201 / KAN-206 / KAN-205 / ...).
+2. DoD "real POST /api/orchestrator/jobs produces >=7 receipts on disk"
+   is wired in code but not exercised in this session — that requires
+   Docker Compose up (SQL Server + RabbitMQ + downstream services)
+   and is an operator-boundary verification on brother's laptop.
+3. xUnit 13-schema round-trip and Playwright RUN_RCOS_L1 gate are
+   intentionally SKIPPED per brother's correction
+   ("ignore testing phase for now... ensure that 100+ % product is
+   built first"). Test-phase plan to be locked separately at end.
+
+Build
+-----
+dotnet build src/OrchestratorService — green (43 warnings, all
+pre-existing). No new warnings introduced.
+
+Refs: KAN-341, charter rule #9 (Blake2b-256 + textbook RSA).

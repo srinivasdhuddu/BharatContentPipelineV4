@@ -1,0 +1,22 @@
+{
+  "_comment": "DOC.6 — canonical example of a job-creation request envelope. Referenced by Swagger and the integration harness.",
+  "messageId": "0c1d6a2c-1f17-4f4f-b3a2-9d6c33f6a3c2",
+  "correlationId": "5fa3a311-1c1a-4b21-9bb6-6b3f3bb9a7f1",
+  "causationId": "00000000-0000-0000-0000-000000000000",
+  "occurredAtUtc": "2026-04-25T12:00:00Z",
+  "schemaVersion": 1,
+  "messageType": "jobs.created",
+  "headers": {
+    "x-bharat-user": "alice@example.com",
+    "tenant": "bharat-default",
+    "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+  },
+  "payload": {
+    "jobId": "5fa3a311-1c1a-4b21-9bb6-6b3f3bb9a7f1",
+    "topic": "Bhagavad Gita — Chapter 2 verse 47",
+    "primaryLanguage": "en",
+    "secondaryLanguages": ["hi", "te"],
+    "renderMode": "ts",
+    "createdBy": "alice@example.com"
+  }
+}

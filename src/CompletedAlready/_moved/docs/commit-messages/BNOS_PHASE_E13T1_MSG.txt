@@ -1,0 +1,27 @@
+E13.T1 — Pressure field snapshot v1 [KAN-256][KAN-190]
+
+Real-cinema-os master plan v2, epic E13 (Narrative Thermodynamics),
+sub-phase T1.
+
+Surface (under `src/SharedLibrary/Intelligence/Thermo/V1/Field/`):
+
+* `PressureCell` (NodeId, PressureMicro, RasaTag, CapacityMicro)
+  sealed record primary-ctor.
+* `PressureFieldSnapshot` schema `cinema.thermo.field.snapshot.v1`
+  (Schema, RunId, StepIndex, Cells, FieldHashBlake2b, SignatureHex).
+* `PressureFieldSnapshotSigner` pure-static, Ns
+  `cinema.thermo.field`. Assemble / CanonicalJson (strips hash+sig) /
+  Sign (Blake2b 32 → BigInt % N → RSA sign with charter triple) /
+  Verify (re-canonicalise → re-hash → ModPow with E,N).
+
+Refusals (8): run-id-empty, step-index-negative, cells-default,
+cells-empty, node-id-empty, rasa-tag-empty, capacity-non-positive,
+duplicate-node-id. Verify also rejects default Cells, hash/sig
+mismatch.
+
+Tests `tests/IntegrationTests/Thermo/PressureFieldSnapshotTests.cs`
+Trait `Phase=Real-Thermo-T1` — 12/12 in 90 ms with charter filter,
+charter triple D=2753 E=17 N=3233.
+
+Charter §3 §5 §6 §7 §9 §12 honoured. Honest scope: fixture-only;
+solver/flux/beat sub-phases T2..T5 to follow.

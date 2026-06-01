@@ -1,0 +1,88 @@
+[ASSET-LIBRARY AL3] EF migration · cultural cues · usage events · proposals · predictive queue · KAN-88
+
+Stage 1 (development) gate sealed.
+
+What landed
+-----------
+infra/sql/migrations/2026-05-07-asset-library-v1.sql
+  Idempotent SqlServer migration script:
+  • ai schema ensure
+  • ai.AssetRegistry baseline ensure (matches Program.cs)
+  • 8 ALTER TABLE column adds (KindEnum, NativityFamilyPath, CulturalCueJson,
+    CanonicalPath, StoryFitnessJson, ProvenanceJson, PlaceholderFor, SchemaVersion)
+  • Filtered index IX_ai_AssetRegistry_ClipEmbedding_NotNull
+    (WHERE ClipEmbeddingJson IS NOT NULL) — MLN.1 promote-only pre-wire
+  • CREATE TABLE ai.AssetUsageEvents      + IX_Asset_Occurred
+  • CREATE TABLE ai.AssetGenerationProposals + IX_Verdict_Proposed
+  • CREATE TABLE ai.AssetPredictiveQueue  + IX_Started_Priority
+
+src/AssetIntelligenceService/Data/AssetLibraryV1Migration.cs
+  Static migration applier.  Reason-trace Ns="asset.library.v1.migration".
+  • ApplySql lazy-loaded from on-disk script with embedded fallback const.
+  • DropSql is the precise inverse (drops index, tables, default constraints,
+    columns in reverse order — handles SqlServer constraint-before-column rule).
+  • ApplyAsync / DropAsync use Microsoft.Data.SqlClient + SplitOnGo batch splitter.
+  • Public metadata: MigrationName="AddAssetLibraryV1", SchemaVersion=1,
+    CreatedTables[3], AddedRegistryColumns[8], FilteredIndexName.
+
+src/AssetIntelligenceService/Data/AiDbContext.cs
+  • AssetRegistryEntity extended with the 8 AL3 fields (all nullable / defaulted
+    so existing EfAssetRegistryStore.InsertAsync compiles unchanged).
+  • Three new entities: AssetUsageEventEntity, AssetGenerationProposalEntity,
+    AssetPredictiveQueueEntity.  All sealed.  Matching DbSets + OnModelCreating
+    mappings (max-lengths, indexes, default values).
+  • Filtered-index syntax intentionally NOT in OnModelCreating — left to
+    raw SQL where it is provider-correct.
+
+tests/IntegrationTests/AssetLibrary/AssetLibraryV3MigrationTests.cs
+  39 facts across 7 sections:
+  • Apply DDL coverage (8-column Theory + 3-table Theory + filtered index +
+    schema ensure + secondary indexes + SchemaVersion default).
+  • Drop SQL inverse (3-table Theory + 8-column Theory + index drop +
+    default-constraint-before-column-drop sentinel).
+  • SplitOnGo batch splitter (multi-batch + empty/null tolerance).
+  • Embedded↔on-disk consistency anchors.
+  • EF model: in-memory AiDbContext accepts every new entity + the AL3
+    AssetRegistry columns + the Pending operator-verdict default.
+  • Migration metadata exposure (name, version, table list, column count).
+  • Live SqlServer round-trip — env-gated `RUN_ASSET_LIBRARY_LIVE=1`,
+    declared as a placeholder pointing at the Harness hookup that will land
+    in AL3 Stage 2 (epic-verified).  Honest no-op pass when env var unset
+    rather than pretending we booted a docker container.
+
+tests/IntegrationTests/IntegrationTests.csproj
+  Added ProjectReference to AssetIntelligenceService so the AL3 entity
+  shape can be exercised against the InMemory provider.
+
+docs/ASSET_LIBRARY_LOCK_PLAN.md
+  Active state row AL3 → 🟢 gate-sealed (development).
+
+Honesty rules respected
+-----------------------
+• No --force, no --no-verify (charter rule #2).
+• Every entity primary-ctor sealed (rule #5/#6).
+• Reason-trace Ns echoed in every migration error path (rule #5).
+• AL3 columns all nullable / defaulted — pre-AL3 inserts compile.
+• Live SqlServer round-trip honestly declared as Stage-2 work, not faked.
+• Pre-existing operator-WIP test failures (Voice/Render/Lint/FirstMovie)
+  are NOT AL3 surface — confirmed by AL3 changes touching only
+  AssetIntelligenceService.Data namespace, which has no upstream
+  consumer in any of the failing test files.
+
+Gate
+----
+dotnet test tests/IntegrationTests --filter "FullyQualifiedName~AssetLibrary"
+  → 204/0/0 in 841ms (143 AL1 + 22 AL2 + 39 AL3)
+
+dotnet test tests/IntegrationTests --filter "FullyQualifiedName~AssetLibraryV3Migration"
+  → 39/0/0 (this phase only)
+
+Stage 2/3 still ⏳ for AL3:
+  • Stage 2 epic verification: Apply→Drop→Apply round-trip executes
+    against a real SqlServer Testcontainer in tests/Harness; live
+    test in this commit is the env-gated stub awaiting that hookup.
+  • Stage 3 deploy: migration runs in production via the existing
+    Program.cs ensure-schema startup path (idempotent guards make
+    this safe).
+
+Jira: KAN-88 (transitioned to In Review).

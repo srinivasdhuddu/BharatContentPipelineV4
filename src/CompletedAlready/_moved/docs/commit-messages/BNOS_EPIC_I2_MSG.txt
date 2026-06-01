@@ -1,0 +1,57 @@
+Epic I2: EeveeNextRunner - EEVEE-Next gated live render
+
+Real Performance Render (E44 RPR) - runner half. Pure-static
+`Rpr.V1.EeveeNextRunner` with two surfaces:
+
+* Bundle(script, frameBytes, backendKind) - PURE kernel.
+  Validates signed I1 script, frame count == script.FramesPerBeat,
+  every frame non-empty. Computes merkle = Blake2b("|".join(
+  Blake2bHex(frame_i))). Emits unsigned FrameBundleReceipt.
+  Charter-suite testable with deterministic-stub backend.
+
+* Run(script, outDir, blenderExecutable="blender") - LIVE Blender
+  5.1 EEVEE-Next spawner. Gated on RUN_REAL_RENDER=1. **Never**
+  silently substitutes stub for real (vow 8). Gate off ->
+  throws `cinema.rpr.runner|live-render-gate-off|set
+  RUN_REAL_RENDER=1 to enable`. Writes script to
+  outDir/bharat-i2-{beatId}.py, spawns
+  `blender -b --python <script> -- <outDir>`, asserts ExitCode==0,
+  reads frame_*.png files in ordinal order, calls Bundle with
+  BackendEeveeNext.
+
+FrameBundleReceipt fields: Schema, BeatId, EmbodimentId,
+BackendKind ("eevee-next" | "deterministic-stub"), FrameCount,
+FrameBytesMerkleHashBlake2b, SourceScriptHashBlake2b,
+BundleHashBlake2b, SignatureHex. Ns = `cinema.rpr.runner`.
+Charter triple D=2753, E=17, N=3233. Canonical-JSON over the
+unsigned shape, Blake2b-256, textbook RSA sign + verify.
+
+12 tests green:
+- Bundle_signs_and_verifies_with_stub_backend
+- Replay_with_identical_frames_is_byte_identical
+- Different_frame_bytes_change_bundle_hash
+- Different_script_changes_bundle_hash_even_with_same_frames
+- Hash_tamper_breaks_verification
+- Unsigned_script_throws_with_namespace
+- Unknown_backend_kind_throws_with_namespace
+- Frame_count_mismatch_throws_with_namespace
+- Empty_frames_throws_with_namespace
+- Empty_frame_bytes_at_index_throws_with_namespace
+- Live_render_gate_off_by_default_in_charter_suite
+- Run_throws_with_namespace_when_gate_is_off
+
+Charter delta: 7411 -> 7422 passed (+11), failed stable at 67,
+skipped stable at 5. Zero regression.
+
+Vow 8 disclosure: a real Blender 5.1 binary witness fires only
+under RUN_REAL_RENDER=1 (caller-supplied environment). Charter
+tests cover the PURE Bundle path with caller-supplied
+deterministic byte arrays and assert that Run throws when the
+gate is off. Substitution debt D9 STAYS OPEN: ReflectiveCritic
++ PossibilityExplorer still consume placeholder bytes. D9
+retires only when I3 wires those critics to
+FrameBundleReceipt.FrameBytesMerkleHashBlake2b.
+
+Scoreboard unchanged: 8 retired / 5 open.
+
+Next paste-phrase: brother proceed epic I3 critic on real frames

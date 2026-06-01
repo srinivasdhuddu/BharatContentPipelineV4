@@ -1,0 +1,60 @@
+E1.T1 — Tier-A frame request + receipt v1 (KAN-226, parent KAN-182)
+
+First sub-phase of E1 (Tier-A real). Establishes the deterministic
+schema + signer + refusal surface for Tier-A real-frame renders
+(e.g. gpt-image-1.5). No live API call here — that is operator-
+boundary work, gated behind RUN_TIER_A_REAL_LIVE=1 (T3+).
+
+Files
+- src/SharedLibrary/Intelligence/Tiers/A/V1/Frame/TierAFrameRequest.cs
+  Sealed record primary-ctor (Schema, ShotId, Prompt, Seed, ModelTag,
+  WidthPx, HeightPx, RequestHashBlake2b, SignatureHex). Schema tag
+  `cinema.tier.a.real.frame.request.v1`.
+- src/SharedLibrary/Intelligence/Tiers/A/V1/Frame/TierAFrameRequestSigner.cs
+  Pure-static. Ns `cinema.tier.a.real.frame.request.sign`.
+  CanonicalJson strips RequestHashBlake2b + SignatureHex; Blake2b-256;
+  textbook RSA over digest-as-BigInteger; uppercase hex.
+- src/SharedLibrary/Intelligence/Tiers/A/V1/Frame/TierAFrameReceipt.cs
+  Sealed record primary-ctor (Schema, RequestHashBlake2b,
+  FrameBytesHashBlake2b, WidthPx, HeightPx, MimeType, ModelTag,
+  ReceiptHashBlake2b, SignatureHex). Schema tag
+  `cinema.tier.a.real.frame.receipt.v1`.
+- src/SharedLibrary/Intelligence/Tiers/A/V1/Frame/TierAFrameReceiptSigner.cs
+  Pure-static. Ns `cinema.tier.a.real.frame.receipt.sign`.
+  Assemble(signedRequest, frameBytes, mimeType, e, n) refuses
+  unsigned request with reason
+  `cinema.tier.a.real.frame.receipt.sign|request-unsigned`. Binds
+  request hash + Blake2b(frame-bytes) into the receipt before
+  signing.
+
+Tests (Trait Real-T1): 8/8 passed (46 ms)
+1. Request schema round-trips fields.
+2. Request sign → verify true.
+3. Tamper Prompt / Seed / ModelTag / WidthPx / ShotId → verify false.
+4. Empty hash or empty signature → verify false.
+5. Receipt Assemble refuses unsigned request (Ns-stamped reason).
+6. Receipt sign → verify true; tamper RequestHash / BytesHash /
+   MimeType / ModelTag → verify false.
+7. Deterministic: same (request, bytes) → equal receiptHash + sig.
+8. Different bytes for same request → different receipt + bytes hash.
+
+Honest scope: schema + signer + refusal surface only. No live
+gpt-image-1.5 call, no cache, no producer. Those follow in T2..T6:
+T2 hash-keyed frame cache, T3 producer adapter (fixture + live),
+T4 voice adapter, T5 shot assembler, T6 E1 reseal.
+
+Charter rules honoured
+- §3 no shortcut flags.
+- §5 Ns reason-trace at both signer surfaces.
+- §6 sealed records primary-ctor only.
+- §7 pure-static signers.
+- §9 signed artefacts (charter triple D=2753, E=17, N=3233).
+- §12 honest scope: surface only, live API deferred.
+
+DoD
+- ≥5 tests proving schema + sign/verify + tamper + refusal
+  (delivered 8) ✔.
+- No new failures.
+- Charter triple D=2753, E=17, N=3233 throughout.
+
+[KAN-175] [KAN-182] [KAN-226]

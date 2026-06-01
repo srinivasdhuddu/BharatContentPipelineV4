@@ -1,0 +1,12 @@
+E10.M1 — Matrix cell primitive [KAN-317][KAN-193]
+
+Surface (`src/SharedLibrary/Intelligence/Matrix221/V1/Cell/`):
+
+* `MatrixCell(Schema, StoryAxisTag, TierAxisTag, SeedMicro,
+  CellHashBlake2b, SignatureHex)` schema `cinema.matrix.221.cell.v1`.
+* `MatrixCellSigner` Ns `cinema.matrix.221.cell`.
+
+Refusals (3): story-axis-empty, tier-axis-empty, seed-non-positive.
+
+Tests `Phase=Real-Matrix-M1` — 8/8 in 43 ms charter triple.
+Charter §3 §5 §6 §7 §9 §12 honoured.

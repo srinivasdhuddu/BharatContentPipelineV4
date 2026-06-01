@@ -1,0 +1,10 @@
+E19.K6 — Casting reseal end-to-end [KAN-298][KAN-185]
+
+End-to-end reseal: candidate primitive + query primitive + pool
+aggregate + matcher + proposer exercised over a multi-axis fixture
+of 5 mahabharata-themed candidates. Includes CIL #1+#3 checks.
+
+Tests `Phase=Real-Cast-K6` — 9/9 in 82 ms charter triple.
+
+Closes Epic E19 — KAN-185. Aggregate `Phase~Real-Cast` =
+52/52 in 118 ms. Charter §3 §5 §6 §7 §9 §12 honoured.

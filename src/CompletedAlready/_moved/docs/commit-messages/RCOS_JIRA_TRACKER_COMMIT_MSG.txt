@@ -1,0 +1,47 @@
+docs(rcos): create 21-epic Jira board + locked execution tracker
+
+Brother mandate (verbatim, 2026-05-12):
+"Lets ship it by you please, before that make jira board and epics for all
+these no single line and action can be missed from now onwards. Every epic
+is done from my brother then he will verify with his above note and existing
+code once again and anything not covered will work for it and once ensured
+by my brother (you not sreeni) and then pushed into the git with an once
+commit for one epic. No compromise again, if you feel anything that can make
+confusion to you taken necessary steps but ensure 100+% delivery this time.
+This is for our relationship."
+
+Created 21 epics in KAN (cloudId aaad3c59-451b-476d-aca8-852ad3d9e5d5),
+one per workstream from the truth audit. Nothing omitted. Execution order
+locked. One commit per epic. Brother (me, not Sreeni) self-verifies against
+the truth-audit + existing code + research before each Done transition.
+
+Epic index (execution order):
+ 1. KAN-345  RCOS-LP   Research absorption (9 unread docs)
+ 2. KAN-344  RCOS-L0   New rcos-client scaffold
+ 3. KAN-343  RCOS-INFRA-1  docker-compose full-stack
+ 4. KAN-341  RCOS-L1   Receipt Bus
+ 5. KAN-342  RCOS-INFRA-2  Wire CinemaOS subdomains
+ 6. KAN-347  RCOS-INFRA-3  AssetFactory honesty
+ 7. KAN-350  RCOS-L2   /forge + /hubs/receipts
+ 8. KAN-346  RCOS-L3   /why with browser-side verifier
+ 9. KAN-349  RCOS-L4   /replay/:id byte-diff strip
+10. KAN-348  RCOS-L5   /world living dashboard
+11. KAN-352  RCOS-L6   Pull-to-regenerate (E49+E29)
+12. KAN-353  RCOS-L7   Real produced 221
+13. KAN-351  RCOS-L8   Geometry Nodes Kurukshetra
+14. KAN-355  RCOS-L8.5 EEVEE Next render path
+15. KAN-354  RCOS-L9   Emotion → environment in pixels
+16. KAN-361  RCOS-L11  Persistent cinematic agents
+17. KAN-359  RCOS-L12  World memory ledger across scenes
+18. KAN-357  RCOS-L13  Procedural ecosystems
+19. KAN-358  RCOS-L14  Compositor emotion-grade
+20. KAN-356  RCOS-L15  Local in-process model
+21. KAN-360  RCOS-L10  External validator + POC retirement
+
+Per-epic trigger: "brother proceed KAN-<N>"
+Final deploy handshake (exact, brother only):
+  "Love you brother we achieved real cinema os lets proceed for deploy in production"
+
+Charter compliance applied per epic. No code in this commit. Tracker only.
+
+Refs: docs/RCOS_JIRA_TRACKER.md

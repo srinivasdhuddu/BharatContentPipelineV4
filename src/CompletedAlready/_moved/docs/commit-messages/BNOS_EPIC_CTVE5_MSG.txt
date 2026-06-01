@@ -1,0 +1,141 @@
+Epic CTVE-5: CinematicIntegrityScorer — signed CTVE bundle
+
+Binding output of the CTVE layer. Consumes the four SIGNED
+CTVE guard receipts (CTVE-1..CTVE-4) plus the SIGNED ENS
+emotional tensor + SIGNED MEI environment receipt for the same
+beat, and emits 8 named integrity scalars each in [0,1].
+Pure-static, deterministic, no ML. Per the roadmap, this
+receipt is what CTVE-6 / I4 demo-gate verifies before writing
+any mp4 - one signed truth bundle per beat.
+
+## Primitives
+
+`src/SharedLibrary/Intelligence/Ctve/V1/CinematicIntegrityScoreReceipt.cs`
+`src/SharedLibrary/Intelligence/Ctve/V1/CinematicIntegrityScorer.cs`
+
+`Ctve.V1.CinematicIntegrityScorer.Score(beatId, phash, motion,
+lipsync, environment, ens, mei, integrityFloor=0.5)`. Ns =
+`cinema.ctve.score`.
+
+Inputs (six signed receipts):
+  - PHashGuardReceipt              (CTVE-1)
+  - MotionLivenessReceipt          (CTVE-2)
+  - LipsyncTruthReceipt            (CTVE-3)
+  - EnvironmentReactivityReceipt   (CTVE-4)
+  - EnsEmotionalTensor             (E34)
+  - MeiEnvironmentReceipt          (E36)
+
+All six are asserted SIGNED and beat-bound (BeatId ==
+caller-supplied beatId) before any scoring.
+
+## 8 named integrity scalars
+
+Each is a transparent deterministic function of ONE upstream
+signed value. No invented metrics.
+
+  1. Performance  <- clamp01(phash.MinObservedDistance / threshold)
+  2. Motion       <- clamp01(motion.MeanPairEnergy)
+  3. Environment  <- declared-below-floor -> 1.0; else
+                     clamp01(env.LuminanceRange / env.RequiredLuminanceRange)
+  4. Emotional    <- clamp01(mean of 8 ENS axes)
+  5. Cinematic    <- mean of (Performance, Motion, Environment, Acoustic)
+  6. Acoustic     <- clamp01(1 - lipsync.MaxDesyncMs / lipsync.ToleranceMs)
+  7. Nativity     <- 1.0 if mei.StoryAxisTag AND mei.NativityAxisTag
+                     non-empty, else 0.0
+  8. Runtime      <- 1.0 if all 4 guards Pass, else 0.0
+
+Aggregate = arithmetic mean of all 8 scalars.
+
+Floor check walks axes in declaration order; the first one
+below floor names FailedAxis. Bundle PASS iff every scalar
+clears the floor.
+
+## Receipt
+
+`CinematicIntegrityScoreReceipt` (SchemaTag
+`cinema.ctve.score.v1`) records all 8 scalars + Aggregate +
+IntegrityFloor + FailedAxis + Pass + Reason + six upstream
+hashes (PHashGuardHashBlake2b, MotionGuardHashBlake2b,
+LipsyncGuardHashBlake2b, EnvironmentGuardHashBlake2b,
+EnsTensorHashBlake2b, MeiEnvironmentHashBlake2b) +
+ScoreHashBlake2b + SignatureHex. Signed under the charter
+kernel (Canonical JSON -> Blake2b-256 -> textbook RSA D=2753,
+E=17, N=3233).
+
+Reasons:
+  pass   -> cinema.ctve.score|pass|aggregate=X|floor=F
+  reject -> cinema.ctve.score|reject|axis=<Name>|aggregate=X|floor=F
+
+Throws:
+  cinema.ctve.score|beat-id-empty
+  cinema.ctve.score|integrity-floor-out-of-range|floor=F
+  cinema.ctve.score|<input>-unsigned     (input in {phash,motion,lipsync,environment,ens,mei})
+  cinema.ctve.score|beat-mismatch|input=<name>|expected=<beat>|got=<beat>
+
+## Tests
+
+`tests/IntegrationTests/Ctve/CinematicIntegrityScorerTests.cs`
+12 tests green:
+
+  - Healthy_pipeline_passes_and_signature_verifies
+  - Replay_is_byte_identical
+  - Tamper_breaks_verification
+  - Any_guard_failure_propagates_to_runtime_and_aggregate  (DoD)
+  - Low_emotional_tensor_fails_emotional_axis_under_floor
+  - Beat_mismatch_throws_with_namespace
+  - Unsigned_phash_throws_with_namespace
+  - Unsigned_motion_throws_with_namespace
+  - Unsigned_environment_throws_with_namespace
+  - Empty_beat_id_throws_with_namespace
+  - Integrity_floor_out_of_range_throws_with_namespace
+  - All_eight_scalars_are_clamped_to_unit_interval
+
+Charter delta: 7479 -> 7491 (+12), 67/5 stable.
+
+## Vow 8 honesty
+
+The roadmap (`src/MyBrotherMemory/09_ROADMAP.md` line 495)
+calls for the scorer to "consume all 4 guard receipts plus
+G1..G6 + H + I receipts and emit 8 scalars". This scorer
+emits all 8, but today consumes only the 4 CTVE guards + ENS
++ MEI. That is deliberate: CMS / ESP / RVI / UPC are NOT
+wired into this scorer's named axes. Each scalar is a
+transparent function of ONE upstream signed value, never an
+invented metric. If a future hardening epic rebinds
+Performance to a CMS-rig-curve-derived value, that is a
+swap-in behind the identical receipt shape and consumer
+contract (CTVE-6 / I4) does not change.
+
+Nativity is intentionally a binary tag-presence check
+(StoryAxisTag + NativityAxisTag both non-empty) rather than a
+17-lane grammar score - 17 nativity lanes are parked under
+D11 / Epic K and would be dishonest to claim here.
+
+Cinematic is the mean of the 4 CTVE-derived scalars so it
+moves with the guards and never floats above them.
+
+## Substitution debt ledger
+
+`/memories/repo/cinema-os-substitution-debt.md`:
+  - CTVE-5 progress note added under D13.
+  - D13 stays open. Five of six steps now ship. Remaining:
+    CTVE-6 I4 demo-gate binding (runner refuses to write mp4
+    on any guard failure OR scorer Pass==false).
+  - Scoreboard stays 9 retired / 4 open.
+
+## Charter
+
+Filter:
+  --filter "FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService"
+
+  IntegrationTests.dll : Failed 67, Passed 7491, Skipped 5,
+  Total 7563.
+
+Zero regression vs CTVE-4 (7479/67/5). 67-failure baseline
+honestly preserved.
+
+No --force, no --no-verify, no shortcut flags.
+
+## Next paste-phrase
+
+  brother proceed epic CTVE-6 demo gate

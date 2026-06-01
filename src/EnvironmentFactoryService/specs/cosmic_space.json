@@ -1,0 +1,23 @@
+{
+  "id": "cosmic_space",
+  "displayName": "Cosmic Space / Brahmanda",
+  "description": "Pure cosmic void. Galaxies, swirling nebulae, divine geometric mandalas — for cosmic exposition scenes.",
+  "scale": "cosmic",
+  "sky":   { "fallback_rgb": [0.04, 0.02, 0.08], "strength": 1.5 },
+  "sun":   { "loc": [0, 0, 20], "rotation_deg": [0, 0, 0], "energy": 1.5, "color": [0.7, 0.6, 1.0] },
+  "ground":{ "kind": "none" },
+  "geometry_hints": [
+    { "name": "Star",   "kind": "sphere", "count": 1, "loc": [-15, 25, 8], "size": [3, 3, 3], "color": [1.0, 0.85, 0.55] },
+    { "name": "Mandala","kind": "torus",  "count": 3, "loc": [0, 12, 4], "spacing": [0, 0, 1.2], "size": [6, 6, 0.4], "color": [0.7, 0.5, 1.0] }
+  ],
+  "camera":{ "loc": [0, -8, 1.5], "rotation_deg": [85, 0, 0], "focal_mm": 35 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/satara_night_2k.exr",
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/moonless_golf_2k.exr"
+  ],
+  "mattePrompts": [
+    "cosmic Brahmanda, infinite universe, swirling galaxies, divine mandala geometry, deep purple and gold, painterly mythological cosmic art",
+    "Vishvarupa form, cosmic universal vision, all worlds in one body, awe-inspiring divine art",
+    "Mahapralaya cosmic dissolution, galaxies collapsing, dramatic mythological cosmology"
+  ]
+}

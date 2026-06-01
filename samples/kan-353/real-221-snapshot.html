@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<!-- KAN-353 — Real 221 honesty pass offline snapshot.
+     Reason-trace: cinema.rcos.real221.snapshot
+     Loads two real signed JSON artefacts from this folder:
+       ./final-acceptance.json   signed E27 over 221 REAL Blake2b hashes
+       ../../tests/fixtures/rcos-221/manifest.json  the 221 hashes
+     View source — every hash on screen is in the JSON. -->
+<meta charset="utf-8">
+<title>RCOS · Real 221 · KAN-353</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0d11;
+    --skin: #f4e9dc;
+    --pulse: #ffb479;
+    --green: #86efac;
+    --red: #f87171;
+  }
+  html, body { background: var(--bg); color: var(--skin); margin: 0; }
+  body { font: 15px/1.5 "Inter", system-ui, sans-serif;
+         padding: 32px; max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: 36px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  h2 { font-size: 18px; margin: 32px 0 12px; color: var(--pulse);
+       letter-spacing: 0.05em; text-transform: uppercase; }
+  p { color: rgba(244,233,220,.7); }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace;
+                font-size: 12px; }
+  .meta { font: 12px/1.4 "JetBrains Mono", monospace;
+          color: rgba(244,233,220,.55); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+           margin: 16px 0 24px; }
+  .stat { border: 1px solid rgba(244,233,220,.15); border-radius: 8px;
+          padding: 14px; background: rgba(0,0,0,.3); }
+  .stat .label { font-size: 11px; color: rgba(244,233,220,.5);
+                 letter-spacing: 0.1em; text-transform: uppercase; }
+  .stat .value { font-size: 22px; margin-top: 4px; }
+  .ok { color: var(--green); }
+  .bad { color: var(--red); }
+  .receipts {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 6px; font: 10px/1.3 "JetBrains Mono", monospace;
+  }
+  .receipt {
+    padding: 4px 8px; border: 1px solid rgba(244,233,220,.1);
+    border-radius: 4px; background: rgba(0,0,0,.25);
+    color: rgba(244,233,220,.7); word-break: break-all;
+  }
+  .receipt .i { color: var(--pulse); margin-right: 6px; }
+  .err { color: var(--red); font: 12px monospace; }
+  .hash { word-break: break-all; }
+</style>
+<body>
+  <h1>Real 221 — honesty pass.</h1>
+  <p>
+    Every hash below is the content hash of a real signed
+    <code>cinema.erse.bundle.v1</code> envelope that round-tripped through a
+    <code>FileReceiptBus</code> on disk. There are <strong>no synthetic
+    <code>RECEIPT-000…</code> strings</strong> anywhere on this page.
+    The E27 <code>FinalAcceptanceBundle</code> below was signed over these
+    221 real hashes with the charter triple
+    (<code>D=2753, E=17, N=3233</code>).
+    Reason-trace: <code>cinema.rcos.real221.snapshot</code>.
+  </p>
+
+  <h2>E27 · Final Acceptance Bundle</h2>
+  <div id="bundle-meta" class="meta">loading…</div>
+  <div class="stats" id="bundle-stats"></div>
+
+  <h2>221 real receipt hashes</h2>
+  <div class="meta" id="manifest-meta">loading…</div>
+  <div class="receipts" id="receipts"></div>
+
+<script>
+async function loadJson(path) {
+  try {
+    const r = await fetch(path);
+    if (!r.ok) throw new Error(r.status + " " + r.statusText);
+    return await r.json();
+  } catch (e) { return { __error: String(e) }; }
+}
+
+(async () => {
+  const bundle   = await loadJson("./final-acceptance.json");
+  const manifest = await loadJson("../../tests/fixtures/rcos-221/manifest.json");
+
+  const meta    = document.getElementById("bundle-meta");
+  const stats   = document.getElementById("bundle-stats");
+  const mmeta   = document.getElementById("manifest-meta");
+  const rgrid   = document.getElementById("receipts");
+
+  if (bundle.__error) {
+    meta.innerHTML = `<span class="err">load failed: ${bundle.__error}</span>`;
+  } else {
+    meta.innerHTML =
+      `schema=${bundle.Schema} · acceptedAtMicros=${bundle.AcceptedAtMicros} · ` +
+      `acceptanceHash=<span class="hash">${bundle.AcceptanceHashBlake2b}</span> · ` +
+      `sig=${bundle.SignatureHex}`;
+
+    const allHex = (bundle.ReceiptHashesBlake2b || []).every(
+      h => /^[0-9A-F]{64}$/.test(h));
+    const synthFound = (bundle.ReceiptHashesBlake2b || []).some(
+      h => h.startsWith("RECEIPT-"));
+
+    stats.innerHTML = `
+      <div class="stat"><div class="label">total receipts</div>
+        <div class="value ${bundle.TotalReceipts === 221 ? 'ok' : 'bad'}">
+          ${bundle.TotalReceipts}/221</div></div>
+      <div class="stat"><div class="label">all gates green</div>
+        <div class="value ${bundle.AllGatesGreen ? 'ok' : 'bad'}">
+          ${bundle.AllGatesGreen}</div></div>
+      <div class="stat"><div class="label">every hash blake2b-256</div>
+        <div class="value ${allHex ? 'ok' : 'bad'}">${allHex ? 'yes' : 'no'}</div></div>
+      <div class="stat"><div class="label">synthetic RECEIPT- strings</div>
+        <div class="value ${synthFound ? 'bad' : 'ok'}">${synthFound ? 'present' : 'none'}</div></div>
+    `;
+  }
+
+  if (manifest.__error) {
+    mmeta.innerHTML = `<span class="err">load failed: ${manifest.__error}</span>`;
+  } else {
+    mmeta.innerHTML =
+      `jobId=${manifest.JobId} · seedHash=${manifest.SeedHashBlake2b} · ` +
+      `receiptsMerkle=<span class="hash">${manifest.ReceiptsMerkleHashBlake2b}</span> · ` +
+      `producedAtUtc=${manifest.ProducedAtUtcIso}`;
+
+    rgrid.innerHTML = (manifest.ReceiptHashesBlake2b || []).map((h, i) => `
+      <div class="receipt"><span class="i">${String(i).padStart(3,'0')}</span>${h}</div>
+    `).join("");
+  }
+})();
+</script>
+</body></html>

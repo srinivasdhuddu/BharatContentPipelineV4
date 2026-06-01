@@ -1,0 +1,13 @@
+E20.G6 — Canon gate reseal end-to-end [KAN-304][KAN-191]
+
+End-to-end reseal: rule primitive + license chain (2-link) +
+deterministic watermark + evaluator + proposer exercised across
+positive (Krishna blue + halo), negative (green skin hard-fail),
+and soft-only (missing halo) fixtures. License-chain integrity
++ ordinal violation ordering + determinism verified end-to-end.
+
+Tests `Phase=Real-CanonGate-G6` — 9/9 in 67 ms charter triple.
+
+Closes Epic E20 — KAN-191. Aggregate `Phase~Real-CanonGate` =
+58/58 in 79 ms. Charter §3 §5 §6 §7 §9 §12 honoured.
+CIL #1+#3 enforced.

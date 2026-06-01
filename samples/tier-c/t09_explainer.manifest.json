@@ -1,0 +1,17 @@
+{
+  "testId": "t09_explainer",
+  "tier": "C",
+  "topic": "A 30-second explainer reel: a warm female narrator walks the viewer through a single small idea \u2014 why a deep breath rewires a stressful moment \u2014 across five clear beats, opening with a hook, three explanatory beats, and a one-line takeaway.",
+  "scriptSource": "hardcoded-fallback (no-azure-key)",
+  "engine": "Cinematic3D",
+  "renderTier": "Standard",
+  "beatCount": 5,
+  "targetDurationSec": 30,
+  "measuredDurationSec": 30.021333,
+  "wallTimeSec": 3.0495141,
+  "fileBytes": 805310,
+  "bitrateKbps": 214,
+  "videoSha256": "5d11764e77b3362797bd7bcf1032c1114e45e990c4cfc70ca3d63664be9064c2",
+  "createdAtUtc": "2026-05-29T14:54:25.4756351Z",
+  "cinemaOsLine": "One laptop, three rigs, four environments \u2014 and Cycles renders the cosmic form on a 3070."
+}

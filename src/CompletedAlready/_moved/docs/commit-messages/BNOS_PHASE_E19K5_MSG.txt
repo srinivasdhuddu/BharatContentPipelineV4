@@ -1,0 +1,18 @@
+E19.K5 — Casting proposal emission [KAN-297][KAN-185]
+
+Surface (`src/SharedLibrary/Intelligence/Cast/V1/Proposal/`):
+
+* `CastingProposal(Schema, PoolHashBlake2b, QueryId, CandidateId,
+  ScoreMicro, CounterfactualReason, NeverGatesDeterminism,
+  ProposalHashBlake2b, SignatureHex)` schema
+  `cinema.cast.proposal.v1`.
+* `CastingProposer.Propose(pool, query, d, e, n)` Ns
+  `cinema.cast.proposal`. Counterfactual
+  `cinema.cast.proposal|cand:<id>|score:<s>|alt:<best-other-or-none>`
+  (best-alt = highest-score other matched, CandidateId asc tie-break).
+  NeverGatesDeterminism=true. CIL #1+#3.
+
+Refusals (2): pool-unsigned, query-unsigned.
+
+Tests `Phase=Real-Cast-K5` — 10/10 in 104 ms charter triple.
+Charter §3 §5 §6 §7 §9 §12 honoured.

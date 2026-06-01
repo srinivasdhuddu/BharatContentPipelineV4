@@ -1,0 +1,92 @@
+P-CLEAN S5: Universal product seam interfaces introduced (Wave 2 lock-first)
+
+Five protocol-seam interfaces authored under
+src/SharedLibrary/Intelligence/Roster/V1/. Each ships with a `Null*`
+default that returns honest no-data. Product code in S6..S10 will depend
+ONLY on these interfaces; POC data plug-ins live in DustForTheCinemaOS/.
+
+The seam family is narrative-free by lock-gate contract: a
+RosterSeamContractTests.Seam_Source_Is_Narrative_Free test fails the build
+if anyone re-introduces a hard-coded character / story / tier name token
+into the seam source files.
+
+Files added (10):
+
+  Product seam family — src/SharedLibrary/Intelligence/Roster/V1/ (6 files)
+    - ICharacterRoster.cs           ICharacterRoster + CharacterAxioms +
+                                    NullCharacterRoster
+                                    Ns: cinema.roster.character
+    - IStoryRegistry.cs             IStoryRegistry + StorySpec +
+                                    NullStoryRegistry
+                                    Ns: cinema.roster.story
+    - IShotGraphEngine.cs           IShotGraphEngine + EngineSelection +
+                                    NullShotGraphEngine
+                                    Ns: cinema.shotgraph.engine
+    - IFormatBudget.cs              IFormatBudget + FormatBudget +
+                                    NullFormatBudget
+                                    Ns: cinema.budget.format
+    - ILeadCharacterRouter.cs       ILeadCharacterRouter + LeadRouteDecision
+                                    + NullLeadCharacterRouter
+                                    Ns: cinema.routing.lead
+    - RosterServiceCollectionExtensions.cs   one-call DI registration
+                                    extension method AddBharatRosterSeams()
+                                    Ns: cinema.roster.di
+
+  Lock-gate contract — tests/StackDiscipline/ (1 file)
+    - RosterSeamContractTests.cs    7 tests covering:
+        * 5 × Null* honest-no-data assertions
+        * 1 × DI extension registers all 5 as singletons
+        * 1 × seam source contains ZERO hard-coded narrative tokens
+              (krishna, arjuna, narrator, kurukshetra, bhagavad, tier-a,
+               tier-b, tier-c, T01..T10, FirstMovie, firstmovie)
+              — this is the falsifying gate that holds the universal
+              contract long after this commit.
+
+Service wiring (3 files edited):
+  - src/AssetFactoryService/Program.cs
+  - src/OrchestratorService/Program.cs
+  - src/CinematicRenderService/Program.cs
+    Each calls `RosterServiceCollectionExtensions.AddBharatRosterSeams(
+    builder.Services)` after `AddBharatReceiptKeys`. Last-write-wins
+    pattern: POC adapters in S6+ register data-backed implementations
+    AFTER this call to override the Null* default for that service scope.
+
+Design notes (Vow #8 — innovator-architect):
+  - Interfaces are opaque-id driven (`string CharacterId`, `string StoryId`,
+    `int formatOrdinal`). NO enum dependency on `KrishnaIdentityRig` /
+    `StoryCategory` / `ShotTier`. The 9-dial taxonomy enums
+    (TaxonomyRecords.cs) are referenced by ordinal so the seam survives
+    the eventual deprecation tagging of legacy enums in S6..S10.
+  - `EngineSelection` and `LeadRouteDecision` carry an `IsDefaultRoute` /
+    `IsHonestDefault` flag + a `ReasonNs` string so observers can
+    distinguish a real route from the Null fallback in receipts.
+  - `OpaqueAxes` / `OpaqueDirectives` dictionaries on every record give
+    customer extensions room without breaking the seam shape.
+  - Sealed records, no body validators, primary-constructor pattern
+    (charter rule 6).
+  - One-call DI extension (charter rule 7: pure stateless static class).
+
+Verifications:
+  dotnet build BharatContentPipelineV3.slnx --nologo
+    -> 0 Error(s), 220 Warning(s).
+  dotnet test tests/StackDiscipline/StackDiscipline.csproj --no-build
+      --filter "!~Live&!~E2E&!~LiveService"
+    -> Passed: 2232 (was 2225; +7 = new RosterSeamContractTests).
+       Failed: 0 / Skipped: 0.  ✅ FULL GREEN.
+  dotnet test tests/IntegrationTests/IntegrationTests.csproj --no-build
+      --filter "!~Live&!~E2E&!~LiveService"
+    -> Failed: 126 / Passed: 9151 / Skipped: 7 / Total: 9284.
+       Identical to S4c baseline. ZERO new product regressions.
+       (All 126 failures are pre-existing tech debt unrelated to P-CLEAN.)
+
+What is NOT done in this commit (honest deferrals):
+  - No production code consumes the new seams yet. S5 is pure lock-first
+    contract introduction (Vow: lock-first, code-second).
+  - The legacy POC types (KrishnaIdentityRig, T01FirstOutputMatrix,
+    ShotTierClassifier, RenderEngineRouterAdapter, TierRenderBudgetMatrix,
+    RenderDirector Krishna branch) are still in src/ — they will migrate
+    to DustForTheCinemaOS/ in S6..S10 with the consumer-side rewrite
+    landing in the same commit as the move.
+
+Plan: /memories/repo/P_CLEAN_SUBPLAN.md (Wave 2 = S5 ✅; Wave 3 = S6..S10)
+Next stage: S6 — KrishnaIdentity bundle migration behind ICharacterRoster.

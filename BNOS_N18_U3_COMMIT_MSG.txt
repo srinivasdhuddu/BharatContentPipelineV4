@@ -1,0 +1,90 @@
+[N18 Phase U Wave U.3] IntelSeedData architectural drain: story-agnostic facade
+
+Brother's mandate (2026-05-30): "you are now owner so requesting you for
+no compromise for universal cinema os" — execute Phase U autonomously.
+
+WAVE U.3 — INTEL.7 seed split into facade + pilot-story file
+
+NEW PRIMITIVES
+* src/SharedLibrary/Intelligence/Seed/IIntelSeedFactory.cs
+  - `IIntelSeed` immutable bundle (SampleJobId + Identities + Scenes
+    + BuildAssetGraph + ColdStartTrainingExamples + LabFeedbackEvents).
+  - `IIntelSeedFactory.Create()` contract for resolving the active
+    story's seed.
+  - Reason-trace Ns: cinema.intel.seed.factory
+
+* src/SharedLibrary/Intelligence/Seed/Stories/T7KrishnaArjunaSeed.cs
+  - Pilot story T7-krishna-arjuna concrete factory.
+  - All Krishna/Arjuna/chariot/gandiva/kurukshetra/dust-particles/
+    warhorn literals MOVED here verbatim from the pre-U.3
+    IntelSeedData (same GUIDs, same SyntheticEmbedding seeds, same
+    asset graph node names + tiers + deps, same ML training rows,
+    same lab-feedback events).
+  - Reason-trace Ns: cinema.intel.seed.pilot.t7
+
+FACADE REWRITE
+* src/SharedLibrary/Intelligence/Seed/IntelSeedData.cs
+  - REWRITTEN as a story-agnostic facade. Static accessors
+    (SampleJobId, Identities, Scenes, BuildAssetGraph,
+    ColdStartTrainingExamples, LabFeedbackEvents) now delegate to
+    `Default.Create()`.
+  - `Default` swappable hook pre-wired with
+    `T7KrishnaArjunaSeedFactory()` for backward compatibility.
+    Composition roots will set this from the signed
+    `IStoryRegistry` in U.4.
+  - `SyntheticEmbedding(seed, dim)` kept on the facade (pure math
+    helper consumed by every seed factory).
+  - Zero pilot DATA literals remain (no Character names, no asset
+    keys, no costume profiles) — only the bootstrap type-name
+    reference `T7KrishnaArjunaSeedFactory()`, which is the
+    universal-substrate hook itself.
+
+DETERMINISM INVARIANT
+The default factory IS the pilot factory. Every call to
+`IntelSeedData.X` returns the byte-identical value it returned
+pre-U.3. INTEL.7 / S07_Adaptive / S08_Conductor harness golden
+snapshots do not move. No fixture regeneration.
+
+TESTS
+* tests/IntegrationTests/IntelArtefactsLintTests.cs:
+  - Added 2 new artefact rows: IIntelSeedFactory.cs +
+    Stories/T7KrishnaArjunaSeed.cs.
+  - `Seed_Has_Two_Identities_And_Eight_Asset_Nodes` retargeted
+    at the pilot file (pilot data lives there now).
+  - NEW `Facade_Is_Story_Agnostic` — asserts the kernel facade
+    contains NO pilot-data literals (CharacterName, char/krishna,
+    char/arjuna, prop/chariot, prop/gandiva-bow,
+    bg/kurukshetra-field) and DOES contain the universal hooks
+    `IIntelSeedFactory` + `Default`.
+
+RATCHET
+* tests/StackDiscipline/ProductPurityAllowlist.txt — re-captured
+  under U.1-narrowed regex: 129 (unchanged file count: -1
+  IntelSeedData, +1 pilot story). The architectural drain is
+  recorded in the comment ledger on
+  `ProductPurityLockGate.Allowlist_File_Has_Expected_Snapshot_Size`
+  — kernel facade is now pilot-free even though the per-story
+  pilot file legitimately matches the regex.
+
+BASELINES
+* Build:             244 Warning(s) / 0 Error(s).
+* StackDiscipline:   2262 / 0 / 0 (charter-filter).
+* IntegrationTests:  104 Failed / 8110 Passed / 5 Skipped / 8219
+                     Total (charter-filter). Failures = U.1/U.2
+                     baseline (zero regression). +3 new passes
+                     (2 new artefact rows + Facade_Is_Story_Agnostic).
+* `samples/` reset post-run.
+
+TRACKERS
+* src/MyBrotherMemory/N18_PHASE_U_LOCKED_PLAN_2026_05_30.md — U.3
+  row updated to sealed.
+* src/MyBrotherMemory/P_CLEAN_LOCKED_PLAN_2026_05_30.md — U.3
+  row appended.
+
+NEXT: Wave U.4 — NicheRegistry + drain CharacterIdentityRegistry
+hard-coded archetype whitelist behind `ICharacterRoster.ListArchetypes`.
+
+Reason-trace: cinema.intel.seed.facade
+Charter rules honoured: 1 (locked plan), 2 (single sealed commit),
+4 (determinism — same outputs via same factory), 5 (Ns echoed),
+12 (truthful verdict — IT failure count exactly held at 104).

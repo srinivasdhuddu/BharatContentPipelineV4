@@ -1,0 +1,34 @@
+E32 — Sense of Self journal [KAN-205 under KAN-175]
+
+Private append-only signed journal — every story made, what was
+regretted, what was learned, what would be done differently.
+Owned, not exported. Feeds E15 taste evolution.
+Per Master Plan v2 §11.4 and Jira KAN-205.
+
+Primitives delivered:
+  - SelfJournalEntry schema cinema.self.journal.entry.v1:
+      EntryIndex, EntryAtMicros, StoryReceiptHash, MoodTag,
+      LearnedNote, RegretNote, WouldDoDifferentlyNote,
+      PreviousEntryHash, EntryHash, Sig.
+  - SelfJournalReceipt schema cinema.self.journal.v1:
+      OwnerId, Entries:ImmutableArray, JournalRootHash, JournalHash, Sig.
+  - SelfJournalEntrySigner (Ns cinema.self.journal.entry).
+  - SelfJournalSigner (Ns cinema.self.journal):
+      enforces append-only chain — sequential index, prev linkage,
+      all entries signed. Root = Blake2b over entry-hash list.
+
+Refusals:
+  entry → entry-index-negative | entry-at-non-positive
+        | story-receipt-hash-empty | mood-tag-empty
+        | learned/regret/would-do/previous-entry-hash-null
+        | genesis-previous-non-empty | non-genesis-previous-empty.
+  journal → owner-id-empty | entries-default/-empty
+          | entry-unsigned | entry-index-non-sequential
+          | entry-previous-mismatch.
+
+Tests Phase=Real-SelfJournal-E32 = 12/12 in 68 ms. Multi-entry
+chains verify; broken previous-link detected; non-sequential index
+refused; tamper detected.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E28 Living Dashboard.

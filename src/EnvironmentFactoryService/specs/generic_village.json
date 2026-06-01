@@ -1,0 +1,21 @@
+{
+  "id": "generic_village",
+  "displayName": "Generic Village",
+  "description": "Reusable rural village — mud houses, well, cattle, fields beyond.",
+  "scale": "intimate",
+  "sky":   { "fallback_rgb": [0.75, 0.7, 0.5], "strength": 0.95 },
+  "sun":   { "loc": [4, -5, 6], "rotation_deg": [55, 0, 30], "energy": 3.0, "color": [1.0, 0.9, 0.7] },
+  "ground":{ "kind": "plane", "size": 60, "color": [0.55, 0.45, 0.32], "roughness": 0.9 },
+  "geometry_hints": [
+    { "name": "House", "kind": "cube", "count": 5, "loc": [-8, 4, 1.0], "spacing": [4, 0, 0], "size": [3, 3, 2], "color": [0.6, 0.45, 0.3] },
+    { "name": "Roof",  "kind": "cone", "count": 5, "loc": [-8, 4, 2.5], "spacing": [4, 0, 0], "size": [3.4, 3.4, 1.4], "color": [0.5, 0.35, 0.2] },
+    { "name": "Well",  "kind": "cylinder", "count": 1, "loc": [0, 0, 0.4], "size": [1.2, 1.2, 0.8], "color": [0.55, 0.5, 0.4] }
+  ],
+  "camera":{ "loc": [0, -7, 1.6], "rotation_deg": [86, 0, 0], "focal_mm": 40 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/spaichingen_hill_2k.exr"
+  ],
+  "mattePrompts": [
+    "rural ancient Indian village, mud houses, well, cattle, fields, soft afternoon light, painterly classical art"
+  ]
+}

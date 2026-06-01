@@ -1,0 +1,66 @@
+E7.M4 — Adaptive mixer (KAN-223, parent KAN-178)
+
+Deterministic procedural mixer. Given a set of StemBuffers and a
+SIGNED MixPolicy, emits a single 16-bit PCM mono MixedBuffer. No
+EQ, no compression, no reverb — straight linear sum per sample
+with per-stem + master gain, clamped to int16.
+
+Refusals (all Ns-stamped):
+  - unsigned policy
+  - tampered policy (verified via MixPolicySigner.Verify)
+  - mismatched sample rates across input buffers
+  - mismatched buffer lengths
+  - buffer with stem tag missing from policy
+  - empty buffers array
+  - null buffers array
+
+Math: linearGain = 10^(GainDb/20); master = 10^(MasterGainDb/20).
+Per-sample: acc = Σᵢ (sᵢ/32768 · perStemGainᵢ); acc *= master;
+clamp to [-1,+1]; quantise to int16.
+
+Ns: cinema.music.real.mix (mixer)
+    cinema.music.real.mix.sign (signer)
+
+Files
+- src/SharedLibrary/Intelligence/Music/V1/Mix/MixPolicy.cs
+  Sealed records MixPolicy + StemGain. Schema
+  cinema.music.mix.policy.v1.
+- src/SharedLibrary/Intelligence/Music/V1/Mix/MixPolicySigner.cs
+  Pure-static. Mirrors all existing signers exactly.
+- src/SharedLibrary/Intelligence/Music/V1/Mix/MixedBuffer.cs
+  Sealed record (SampleRateHz, Channels, Samples16).
+- src/SharedLibrary/Intelligence/Music/V1/Mix/AdaptiveMixer.cs
+  Pure-static. Mix(buffers, signedPolicy, e, n) → MixedBuffer.
+
+Tests (Trait Real-M4): 18/18 passed (137 ms)
+- Single output buffer with matching rate / channels=1 / length.
+- Deterministic (byte-equal Samples16).
+- Non-zero audio reaches output.
+- Master -120 dB → near-silence (|s| ≤ 1).
+- Master +60 dB → clips at int16 boundary somewhere.
+- Refusals: unsigned/tampered policy, missing stem-gain,
+  mismatched sample rate, mismatched length, empty + null arrays.
+- MixPolicySigner roundtrip Verify true.
+- Tamper StemGain or MasterGainDb → Verify false.
+- Null-arg signer throws.
+- DbToLinear: 0dB≈1, 20dB≈10, -20dB≈0.1.
+- Reason helpers prefix Ns on both surfaces.
+
+Charter rules honoured
+- §3 no shortcut flags.
+- §5 reason-trace Ns on every refusal + Reason helper.
+- §6 sealed records primary-ctor only.
+- §7 pure-static mixer + signer.
+- §9 signed artefacts via Blake2b-256 + textbook RSA (D=2753,
+  E=17, N=3233).
+- §12 honest scope: linear sum + gain only. No EQ, compression,
+  reverb, side-chaining, or psychoacoustic processing. Unified
+  music receipt v1 with mixHash (M5) and D6.music composition
+  reseal (M6) follow.
+
+DoD
+- 15+ tests covering mixer + policy signer (delivered 18) ✔.
+- Charter triple D=2753, E=17, N=3233 throughout.
+- No new failures.
+
+[KAN-175] [KAN-178] [KAN-223]

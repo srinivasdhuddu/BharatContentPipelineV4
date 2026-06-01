@@ -1,0 +1,266 @@
+{
+  "jobId": "job_kan_362_scene_001",
+  "planId": "plan_kan_362",
+  "sceneId": "scene_001_kurukshetra_teaching",
+  "styleProfileName": "IndianEpicDrama",
+  "seed": 20260504,
+  "beats": [
+    {
+      "id": "scene_001_kurukshetra_teaching_b0",
+      "sceneId": "scene_001_kurukshetra_teaching",
+      "orderInScene": 0,
+      "kind": "establishing",
+      "durationSeconds": 6,
+      "emotion": "reverent",
+      "characterIds": [],
+      "dialogueText": null,
+      "actionDescription": null,
+      "visualDescription": "The two armies stand silent across the field of Kurukshetra.",
+      "narrativeNodeId": "node_001"
+    },
+    {
+      "id": "scene_001_kurukshetra_teaching_b1",
+      "sceneId": "scene_001_kurukshetra_teaching",
+      "orderInScene": 1,
+      "kind": "visual",
+      "durationSeconds": 2,
+      "emotion": "reverent",
+      "characterIds": [
+        "krishna",
+        "arjuna"
+      ],
+      "dialogueText": null,
+      "actionDescription": null,
+      "visualDescription": "Arjuna lowers his bow.",
+      "narrativeNodeId": "node_001"
+    },
+    {
+      "id": "scene_001_kurukshetra_teaching_b2",
+      "sceneId": "scene_001_kurukshetra_teaching",
+      "orderInScene": 2,
+      "kind": "visual",
+      "durationSeconds": 3,
+      "emotion": "reverent",
+      "characterIds": [
+        "krishna",
+        "arjuna"
+      ],
+      "dialogueText": null,
+      "actionDescription": null,
+      "visualDescription": "\u0022I cannot fight them, Krishna.",
+      "narrativeNodeId": "node_001"
+    },
+    {
+      "id": "scene_001_kurukshetra_teaching_b3",
+      "sceneId": "scene_001_kurukshetra_teaching",
+      "orderInScene": 3,
+      "kind": "visual",
+      "durationSeconds": 6,
+      "emotion": "reverent",
+      "characterIds": [
+        "krishna",
+        "arjuna"
+      ],
+      "dialogueText": null,
+      "actionDescription": null,
+      "visualDescription": "They are my own.\u0022 Krishna meets his eyes, unhurried, kind.",
+      "narrativeNodeId": "node_001"
+    },
+    {
+      "id": "scene_001_kurukshetra_teaching_b4",
+      "sceneId": "scene_001_kurukshetra_teaching",
+      "orderInScene": 4,
+      "kind": "visual",
+      "durationSeconds": 4,
+      "emotion": "reverent",
+      "characterIds": [
+        "krishna",
+        "arjuna"
+      ],
+      "dialogueText": null,
+      "actionDescription": null,
+      "visualDescription": "\u0022You grieve for those who need no grief.",
+      "narrativeNodeId": "node_001"
+    },
+    {
+      "id": "scene_001_kurukshetra_teaching_b5",
+      "sceneId": "scene_001_kurukshetra_teaching",
+      "orderInScene": 5,
+      "kind": "visual",
+      "durationSeconds": 6,
+      "emotion": "reverent",
+      "characterIds": [
+        "krishna",
+        "arjuna"
+      ],
+      "dialogueText": null,
+      "actionDescription": null,
+      "visualDescription": "The wise mourn neither the living nor the dead.\u0022 The wind drops.",
+      "narrativeNodeId": "node_001"
+    },
+    {
+      "id": "scene_001_kurukshetra_teaching_b6",
+      "sceneId": "scene_001_kurukshetra_teaching",
+      "orderInScene": 6,
+      "kind": "visual",
+      "durationSeconds": 5,
+      "emotion": "reverent",
+      "characterIds": [
+        "krishna",
+        "arjuna"
+      ],
+      "dialogueText": null,
+      "actionDescription": null,
+      "visualDescription": "The conch falls silent.",
+      "narrativeNodeId": "node_001"
+    }
+  ],
+  "shots": [
+    {
+      "id": "scene_001_kurukshetra_teaching_b0_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b0",
+      "orderInBeat": 0,
+      "type": "establishing",
+      "durationSeconds": 6,
+      "cameraMove": "crane",
+      "lensMm": 24,
+      "notes": "Slow crane reveal of locale; mythic scale; emotion=reverent",
+      "styleProfileName": "IndianEpicDrama"
+    },
+    {
+      "id": "scene_001_kurukshetra_teaching_b1_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b1",
+      "orderInBeat": 0,
+      "type": "mediumShot",
+      "durationSeconds": 2,
+      "cameraMove": "static",
+      "lensMm": 50,
+      "notes": "Default MS on krishna; emotion=reverent; kind=Visual",
+      "styleProfileName": "IndianEpicDrama"
+    },
+    {
+      "id": "scene_001_kurukshetra_teaching_b2_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b2",
+      "orderInBeat": 0,
+      "type": "mediumShot",
+      "durationSeconds": 3,
+      "cameraMove": "static",
+      "lensMm": 50,
+      "notes": "Default MS on krishna; emotion=reverent; kind=Visual",
+      "styleProfileName": "IndianEpicDrama"
+    },
+    {
+      "id": "scene_001_kurukshetra_teaching_b3_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b3",
+      "orderInBeat": 0,
+      "type": "mediumShot",
+      "durationSeconds": 6,
+      "cameraMove": "static",
+      "lensMm": 50,
+      "notes": "Default MS on krishna; emotion=reverent; kind=Visual",
+      "styleProfileName": "IndianEpicDrama"
+    },
+    {
+      "id": "scene_001_kurukshetra_teaching_b4_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b4",
+      "orderInBeat": 0,
+      "type": "mediumShot",
+      "durationSeconds": 4,
+      "cameraMove": "static",
+      "lensMm": 50,
+      "notes": "Default MS on krishna; emotion=reverent; kind=Visual",
+      "styleProfileName": "IndianEpicDrama"
+    },
+    {
+      "id": "scene_001_kurukshetra_teaching_b5_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b5",
+      "orderInBeat": 0,
+      "type": "mediumShot",
+      "durationSeconds": 6,
+      "cameraMove": "static",
+      "lensMm": 50,
+      "notes": "Default MS on krishna; emotion=reverent; kind=Visual",
+      "styleProfileName": "IndianEpicDrama"
+    },
+    {
+      "id": "scene_001_kurukshetra_teaching_b6_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b6",
+      "orderInBeat": 0,
+      "type": "mediumShot",
+      "durationSeconds": 5,
+      "cameraMove": "static",
+      "lensMm": 50,
+      "notes": "Default MS on krishna; emotion=reverent; kind=Visual",
+      "styleProfileName": "IndianEpicDrama"
+    }
+  ],
+  "audioCues": [
+    {
+      "shotId": "scene_001_kurukshetra_teaching_b0_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b0",
+      "startSeconds": 0,
+      "endSeconds": 6,
+      "kind": "score",
+      "text": ""
+    },
+    {
+      "shotId": "scene_001_kurukshetra_teaching_b1_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b1",
+      "startSeconds": 0,
+      "endSeconds": 2,
+      "kind": "silence",
+      "text": ""
+    },
+    {
+      "shotId": "scene_001_kurukshetra_teaching_b2_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b2",
+      "startSeconds": 0,
+      "endSeconds": 3,
+      "kind": "silence",
+      "text": ""
+    },
+    {
+      "shotId": "scene_001_kurukshetra_teaching_b3_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b3",
+      "startSeconds": 0,
+      "endSeconds": 6,
+      "kind": "silence",
+      "text": ""
+    },
+    {
+      "shotId": "scene_001_kurukshetra_teaching_b4_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b4",
+      "startSeconds": 0,
+      "endSeconds": 4,
+      "kind": "silence",
+      "text": ""
+    },
+    {
+      "shotId": "scene_001_kurukshetra_teaching_b5_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b5",
+      "startSeconds": 0,
+      "endSeconds": 6,
+      "kind": "silence",
+      "text": ""
+    },
+    {
+      "shotId": "scene_001_kurukshetra_teaching_b6_shot_0",
+      "beatId": "scene_001_kurukshetra_teaching_b6",
+      "startSeconds": 0,
+      "endSeconds": 5,
+      "kind": "silence",
+      "text": ""
+    }
+  ],
+  "totalDurationSeconds": 32,
+  "compiledAtUtcIso": "2026-05-04T12:00:00Z",
+  "durationMs": 7,
+  "passFingerprints": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {}
+  ]
+}

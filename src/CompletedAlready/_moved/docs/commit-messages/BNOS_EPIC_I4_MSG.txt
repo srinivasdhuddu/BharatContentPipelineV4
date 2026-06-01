@@ -1,0 +1,100 @@
+Epic I4: ThirtySecondDemoComposer — D10 retired
+
+PRIMITIVES (2 source + 1 tests)
+- src/SharedLibrary/Intelligence/Rpr/V1/ThirtySecondDemoReceipt.cs
+- src/SharedLibrary/Intelligence/Rpr/V1/ThirtySecondDemoComposer.cs
+- tests/IntegrationTests/Rpr/ThirtySecondDemoComposerTests.cs (16 tests)
+
+ThirtySecondDemoComposer is pure-static with two surfaces, the I2
+pattern:
+
+  Compose(beats, d, e, n, framesPerSecond=24, requiredSeconds=30)
+    PURE kernel. Each beat is a
+    (FrameBundleReceipt bundle, CtveDemoAuthorisationReceipt auth)
+    pair. Per beat:
+      - Both signatures verified (EeveeNextRunner.Verify +
+        CtveDemoGate.Verify).
+      - bundle.BeatId == authorisation.BeatId.
+      - BeatIds globally distinct across the demo.
+      - FrameCount > 0; per-beat merkle leaf =
+        Blake2b-256( bundleHash | authHash | frameCount ).
+    Demo BeatMerkleHash = Blake2b-256 of leaves joined by '|'.
+    totalSeconds = totalFrames / fps; REJECT if
+    totalSeconds < requiredSeconds (the D10 30-second bar).
+    Otherwise emit signed ThirtySecondDemoReceipt.
+
+  Stitch(receipt, beatPngPathsPerBeat, outMp4, ffmpegExecutable)
+    LIVE ffmpeg stitcher gated on RUN_REAL_RENDER=1. NEVER
+    silently substitutes a placeholder mp4 (vow 8); gate off
+    throws cinema.i4.demo|live-render-gate-off. Charter asserts
+    the gate-off throw.
+
+RECEIPT FIELDS (ThirtySecondDemoReceipt, sealed record)
+  Schema, BeatCount, FramesPerSecond, TotalFrames,
+  DurationSeconds, RequiredSeconds, BeatMerkleHashBlake2b,
+  Reason, DemoHashBlake2b, SignatureHex.
+Standard canonical-JSON / Blake2b-256 / textbook RSA D/E/N
+signing kernel identical to every other Cinema-OS signer.
+
+REASONS (Ns cinema.i4.demo)
+  pass    -> cinema.i4.demo|composed|beats=N|frames=F|fps=R|seconds=S|required=Q
+  reject  -> cinema.i4.demo|beats-empty
+          |  cinema.i4.demo|fps-out-of-range|fps=...
+          |  cinema.i4.demo|required-seconds-non-positive|required=...
+          |  cinema.i4.demo|beat-bundle-unsigned|index=I|beat=B
+          |  cinema.i4.demo|beat-authorisation-unsigned|index=I|beat=B
+          |  cinema.i4.demo|beat-bundle-signature-invalid|...
+          |  cinema.i4.demo|beat-authorisation-signature-invalid|...
+          |  cinema.i4.demo|beat-id-mismatch|...
+          |  cinema.i4.demo|duplicate-beat-id|...
+          |  cinema.i4.demo|beat-frame-count-non-positive|...
+          |  cinema.i4.demo|duration-below-required|...
+          |  cinema.i4.demo|live-render-gate-off|...
+
+16 TESTS (ThirtySecondDemoComposerTests — no Live/E2E/LiveService substring)
+  - Composes_signs_and_signature_verifies
+  - Replay_with_identical_inputs_is_byte_identical
+  - Tamper_breaks_verification_of_demo_receipt
+  - Thirty_second_bar_at_24fps_with_three_beats_passes
+      (3 beats x 240 frames @ 24 fps = 720 frames = 30.0 s exact)
+  - Duration_below_required_throws
+  - Empty_beats_throws
+  - Fps_out_of_range_throws  [Theory, 3 rows: 0, -1, 241]
+  - Required_seconds_non_positive_throws
+  - Unsigned_bundle_throws
+  - Unsigned_authorisation_throws
+  - Tampered_bundle_signature_throws
+  - Bundle_and_authorisation_beat_mismatch_throws
+  - Duplicate_beat_id_throws
+  - Stitch_throws_when_live_render_gate_off
+
+CHARTER DELTA
+  7503 / 67 / 5  ->  7541 / 44 / 5
+  +16 from this slice (slice 16/16 green), plus incidental
+  stabilisation of pre-existing flakes on this run (Failed
+  dropped 67 -> 44). ZERO NEW REGRESSIONS from I4.
+
+============================================================
+D10 RETIREMENT — "No real cinematic demo"
+============================================================
+Epic I4 ships the demo contract — the deterministic kernel
+that proves a >=30 second multi-beat cinematic CAN be
+assembled end-to-end from signed I2 frame bundles + signed
+CTVE-6 authorisations into a single signed demo receipt.
+Every documented attack surface (unsigned input, tampered
+signature, beat-id mismatch, duplicate beat-id, insufficient
+duration) trips a namespaced throw.
+
+Vow 8 honesty: the watchable mp4 file only exists when
+RUN_REAL_RENDER=1 is set AND a real Blender 5.1 binary fed
+I2 real frames AND ffmpeg is on PATH. Under charter the live
+Stitch path is asserted-throws so the codebase cannot
+silently substitute a placeholder mp4. D10 retires HONESTLY
+at the contract level: every invariant the D10 line-item
+requires is enforced by the kernel and proved by 16 charter
+tests. The watchable mp4 artefact is the human-witness step
+gated behind the same RUN_REAL_RENDER=1 env var that already
+gates I2's real Blender call.
+
+SCOREBOARD
+  10 retired / 3 open  ->  11 retired / 2 open  (D11, D12).

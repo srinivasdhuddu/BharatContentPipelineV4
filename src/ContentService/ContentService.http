@@ -1,0 +1,47 @@
+@ContentService_HostAddress = http://localhost:5207
+
+### Generate a complete production package (HinduPhilosophy, 10 min)
+POST {{ContentService_HostAddress}}/api/content/generate
+Content-Type: application/json
+
+{
+  "topic": "The Bhagavad Gita Chapter 2 — The Path of Knowledge",
+  "niche": "HinduPhilosophy",
+  "primaryLanguage": "en",
+  "toneStyle": "Reverent, poetic, deeply educational",
+  "targetDurationMinutes": 10,
+  "includeBackgroundMusic": true,
+  "generateChannelVariants": true
+}
+
+###
+
+### Generate — Indian History, 8 min
+POST {{ContentService_HostAddress}}/api/content/generate
+Content-Type: application/json
+
+{
+  "topic": "Chandragupta Maurya — The Boy Who Built an Empire",
+  "niche": "IndianHistory",
+  "primaryLanguage": "en",
+  "toneStyle": "Epic storytelling, cinematic, historically rigorous",
+  "targetDurationMinutes": 8,
+  "includeBackgroundMusic": true,
+  "generateChannelVariants": true
+}
+
+###
+
+### Generate — Moral Stories, 5 min
+POST {{ContentService_HostAddress}}/api/content/generate
+Content-Type: application/json
+
+{
+  "topic": "The Panchtantra Story of the Crow and the Cobra",
+  "niche": "MoralStories",
+  "primaryLanguage": "en",
+  "toneStyle": "Warm, gentle, engaging for all ages",
+  "targetDurationMinutes": 5,
+  "includeBackgroundMusic": true,
+  "generateChannelVariants": false
+}

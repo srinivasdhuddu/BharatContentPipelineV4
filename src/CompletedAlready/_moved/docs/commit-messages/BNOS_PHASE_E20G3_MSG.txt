@@ -1,0 +1,12 @@
+E20.G3 — Canon watermark primitive [KAN-301][KAN-191]
+
+Ns `cinema.gate.canon.watermark`. `WatermarkReceipt` schema
+`cinema.gate.canon.watermark.v1`. Pure-static `CanonWatermarkSigner`
+with deterministic `Compute(outputBytes, jobId, seed)` =
+Blake2b(outputBytes || utf8(jobId) || utf8(seed)) 32-byte digest.
+Charter triple.
+
+3 refusals: output-bytes-empty, job-id-empty, seed-negative.
+
+Tests `Phase=Real-CanonGate-G3` — 10/10 in 54 ms charter triple.
+Charter §3 §5 §6 §7 §9 §12 honoured.

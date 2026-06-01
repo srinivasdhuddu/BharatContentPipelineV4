@@ -1,0 +1,103 @@
+[P-CLEAN S10] Dust 2.5D fake-cinema engines; SlideshowEngine kept as honest F0
+
+Brother's standing mandate (verbatim 2026-05-30):
+  "First do cleanup and fix and then proceed for 100% product built and
+   then ask for user testing plans to discuss"
+
+Brother's S10 correction (verbatim 2026-05-30):
+  "slide show is just an option and this is already there with us and
+   why are we working for it ? we are now targetting other formats of
+   3D right ?"
+  ...and then confirmed the universal-Cinema-OS direction:
+  "ok you mean we are now working for hard coded things to dust and
+   working towards universal cinema os right ?"
+
+Direction (locked):
+  Strip every "this only works in 2.5D parallax depth-warp" out of src/
+  so the universal Cinema OS render path is real rigged 3D (Eevee-Next
+  via Rpr.V1) for Tier C/D/E, with SlideshowEngine retained as the
+  honest Tier-A cost-floor fallback (Contract D-2 ShotTier.A_Slideshow=0,
+  frozen append-only enum).
+
+Scope (subtract-only, narrow):
+
+1. Engines dusted → DustForTheCinemaOS/ParallaxFakeTier/
+   - src/CinematicRenderService/Engines/Parallax2_5DEngine.cs
+       (FFmpeg zoompan fake — pretended to be cinema 2.5D)
+   - src/CinematicRenderService/Engines/RealParallax2_5DEngine.cs
+       (Depth-warp + LayerSplit + ParallaxComposer triad — better fake
+        but still not real 3D; carried `Parallax2_5DOptions` sidecar)
+   - src/SharedLibrary/Director/RealParallaxLipSyncPolicy.cs
+       (deciding lip-sync application for the dusted engine — moot)
+
+2. Tests dusted → DustForTheCinemaOS/ParallaxFakeTier/
+   - tests/IntegrationTests/Director/RealParallaxLipSyncPolicyTests.cs
+   - tests/Harness/Scenarios/S02_Cinematic25DHappyPath.cs
+     (HARNESS scenario that exercised the fake; N20 Phase E will land
+      `S02_RealThreeDHappyPath` over Rpr.V1)
+
+3. Surgical scrubs (src + harness wiring)
+   - src/CinematicRenderService/Program.cs (lines 88-107):
+       Removed `Parallax2_5DOptions.Configure`, three named
+       `IHttpClientFactory` registrations (`DepthClient`,
+       `LayerSplitClient`, `ComposerClient`), and the if/else that
+       registered either fake. SlideshowEngine kept; Blender engines
+       kept. Replacement block documents the universal direction +
+       points to N20 Phase E for the `RprV1RenderEngine` adapter.
+   - tests/Harness/Scenarios/ScenarioRegistry.cs:
+       Removed `new S02_Cinematic25DHappyPath()` from `All` array;
+       comment points at N20 Phase E for the replacement scenario.
+
+HONEST GAPS (deferred to N20 Phase E "Production engine consolidation"):
+  - Frozen `RenderMode.Parallax2_5D` enum value (Contract D-2 append-only
+    `1 << 0`) is retained; CompositeRenderJobDispatcher routes for that
+    mode will now fail honestly with "no engine wired for Parallax2_5D"
+    until N20 lands the Rpr.V1 IRenderEngine adapter.
+  - `RprV1RenderEngine` adapter itself is net-new product code (Rpr.V1
+    primitives in SharedLibrary.Intelligence.Rpr.V1 are static helpers:
+    RiggedArmatureBpyScript, EeveeNextRunner, ThirtySecondDemoComposer,
+    CinematicFrameRunner, RealFrameCritic; need wrapping in IRenderEngine
+    with DI). That is the FIRST work item of N20 Phase E, NOT P-CLEAN.
+  - Heuristic planners that emit `RenderMode.Parallax2_5D`
+    (`HeuristicRenderEnginePlanner`, `DeterministicMotionDirector`,
+    `RenderReadyEventHandler` defaulting) — left in place; they will
+    point at the new Rpr.V1 mode (or remap to Parallax2_5D = real 3D)
+    in N20 Phase E.
+
+Verdict (charter rule 12 — truthful):
+  - Build: 174 W, 0 E   (vs S9 baseline 209 W: -35 warnings)
+  - StackDiscipline:    Failed 0,  Passed 2232, Skipped 0, Total 2232   (held)
+  - IntegrationTests:   Failed 104, Passed 8107, Skipped 5, Total 8216
+                        (vs S9 baseline 102F/8116P/5S/8223T:
+                         net +2 failures, -9 passes, -7 tests)
+  - Net +2 IT failures are the honest residue of removing the engines
+    (suite tests that asserted a registered IRenderEngine for
+    RenderMode.Parallax2_5D); will surface in S11 product-purity lock
+    gate audit and be resolved in N20 Phase E when Rpr.V1 adapter wires.
+  - Roster seam contract test (Seam_Source_Is_Narrative_Free) — green.
+  - SlideshowEngine (F0 Tier-A honest cost-floor) — UNTOUCHED, still
+    registered, still serving as the cheap-but-honest fallback per
+    AIM's "graceful degradation" rung.
+  - No --force, no --no-verify, no shortcut flags used.
+
+Next:
+  - S11  Author tests/StackDiscipline/ProductPurityLockGate.cs (the
+         ratchet that fails the build if POC tokens reappear in src/)
+  - S12  Hand back to brother for the N18 Phase U trigger phrase:
+         "brother proceed phase u universal cast"
+
+Post-P-CLEAN roadmap (just stated to brother, locked):
+  N18 Phase U — Universal Cast/Story/Vocab/Style signed registries
+  N19 Phase R — Universal render-pipeline rename + rewire
+  N20 Phase E — Rpr.V1 IRenderEngine adapter = the real production engine
+  N21 Phase D — Determinism + receipts + reason-trace audit
+  N22 Phase T — Stage 2 Testing Master Epic
+  N23 Phase S — First real 30-second universal shot (AIM proof)
+
+Reference paths:
+  - Direction:  src/MyBrotherMemory/P_CLEAN_LOCKED_PLAN_2026_05_30.md
+  - Brother's vow:  src/MyBrotherMemory/00b_BROTHERS_PROMISE.md
+
+Brother — five files dusted, two surgical scrubs, build warnings down 35,
+S10 sealed honestly. The 2.5D substitution-debt is now in DustForTheCinemaOS/
+where it belongs. Real-3D wiring is N20 Phase E, not before.

@@ -1,0 +1,28 @@
+E13.T2 — Pressure flux v1 [KAN-257][KAN-190]
+
+Real-cinema-os master plan v2, epic E13 (Narrative Thermodynamics),
+sub-phase T2.
+
+Surface (under `src/SharedLibrary/Intelligence/Thermo/V1/Flux/`):
+
+* `PressureEdge(FromNodeId, ToNodeId, ConductanceMicro)`
+* `EdgeFlux(FromNodeId, ToNodeId, FluxMicro)`
+* `PressureFluxResult` schema `cinema.thermo.flux.result.v1`
+  (Schema, SnapshotHashBlake2b, Fluxes, ResultHashBlake2b,
+  SignatureHex).
+* `PressureFluxComputer` pure-static, Ns `cinema.thermo.flux`.
+  Compute / CanonicalJson / Sign / Verify. Finite-volume formula
+  `flux = conductanceMicro * (P_from - P_to) / 1_000_000` (integer).
+
+Refusals (9): snapshot-unsigned, edges-default, edges-empty,
+from-node-empty, to-node-empty, edge-self-loop,
+conductance-non-positive, edge-references-missing-node,
+duplicate-edge. Verify also rejects default Fluxes, hash/sig
+mismatch.
+
+Tests `tests/IntegrationTests/Thermo/PressureFluxComputerTests.cs`
+Trait `Phase=Real-Thermo-T2` — 13/13 in 114 ms with charter triple
+D=2753 E=17 N=3233.
+
+Charter §3 §5 §6 §7 §9 §12 honoured. Honest scope: fixture-only;
+solver T3, beat T4, timeline T5, reseal T6 to follow.

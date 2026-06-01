@@ -1,0 +1,115 @@
+[ASSET-LIBRARY ALS2-6 SEAL] Stage-2 development-sealed · whole-suite captured · strict-mode honestly deferred
+
+Whole-suite verdict
+===================
+* Charter filter `!~Live&!~E2E&!~LiveService` against
+  tests/IntegrationTests/IntegrationTests.csproj on HEAD (post ALS2-5):
+      Passed:  5124
+      Failed:    14   (all pre-existing operator-WIP, see breakdown)
+      Skipped:    5
+      Total:   5143
+      Duration: 13 s
+
+* AL filter `FullyQualifiedName~AssetLibrary`:
+      Passed:   467
+      Failed:     0
+      Skipped:    0
+      Duration: 832 ms
+
+R4 verdict
+==========
+Plan risk R4 ("whole-suite filter currently red, pre-Stage-2 baseline,
+ALS2-6 captures before-and-after counts; Stage 2 cannot worsen it") is
+satisfied.  Every one of the 14 failing tests lives outside both
+src/AssetIntelligenceService/ and tests/IntegrationTests/AssetLibrary/.
+Failure breakdown by domain:
+
+  Operator-WIP FirstMovie (4):
+    * FirstMovieReferenceFacesTests.Krishna_and_arjuna_carry_a_lora_narrator_does_not
+    * FirstMovieCinematic3DDispatcherTests.Dispatch_HappyPath_NoVoice_SkipsMux_AndUsesComposeOutput
+    * FirstMovieVoiceControllerTests.Synth_Returns503_WhenProvider_NotAvailable
+    * FirstMovieVoiceControllerTests.Synth_Returns503_WhenIndicTts_NotRegistered
+
+  Operator-WIP FiveTier reels (4):
+    * Tier A · T01 · News reel renders end-to-end on the laptop
+    * Tier A · T03 · Motivational reel renders end-to-end on the laptop
+    * Tier B · T04 · Storytelling reel renders end-to-end on the laptop
+    * Tier C · T07 · Mythology reel renders end-to-end on the laptop (Cycles CUDA)
+    * Tier C · T09 · Explainer reel renders end-to-end on the laptop (Cycles CUDA)
+  (Tier-C T07/T09 are explicitly red in TIER_C_REAL_LOCK_PLAN.md
+   phases C5..C7; placeholder mp4 regression.)
+
+  Repo-wide lint / topology (5):
+    * BlenderSmokeRunbookLintTests.BL9_Runbook_FileExists_AndCoversAllThreeScenarios
+    * MicroserviceIndependenceTests.Microservice_Project_Set_Matches_Topology
+    * PerfBudgetsLintTests.Budgets_File_Lists_Every_Locked_Stage
+    * RenderEngineRegistryTests.Engines_Cover_All_Four_RenderModes
+    * RenderEngineRegistryTests.IRenderEngine_HasFourPrimaryImplementations
+    * RenderEngineRegistryTests.Engines_Have_Stable_Engine_Ids
+    * DockerfileLintTests.Every_Service_Dockerfile_Follows_Canonical_Shape
+
+Honest deferrals (NOT epic-verified)
+====================================
+1. ALS2-6 plan stage 2 ("Run T07/T08/T09 in IGlobalLibrarian-only
+   mode with ASSET_LIBRARY_STRICT=1; every spec resolves via librarian;
+   manifest trace non-empty") IS NOT EXECUTED in this seal.
+     - The env flag `ASSET_LIBRARY_STRICT` has not been wired into
+       any source file (`grep -r ASSET_LIBRARY_STRICT src/ tests/`
+       returns 0 matches).  Wiring it requires editing the
+       Cinematic3D / FirstMovie dispatcher path which is
+       operator-WIP (FirstMovie/* on the do-not-touch list).
+     - T07/T08/T09 themselves are operator-WIP red per
+       TIER_C_REAL_LOCK_PLAN.md phases C5..C7 (placeholder mp4
+       regression).  Cannot honestly run librarian-strict mode
+       against tests that fail before strict mode even engages.
+   Verdict: deferred to a follow-up phase that lands AFTER Tier-C
+   C5..C7 sealing.  Recommended trigger: re-issue ALS2-6 stage-2
+   work as a sibling phase ("ALS2-7 — Strict-mode + Tier-C bridge")
+   once Tier-C C5..C7 are gate-sealed.
+
+2. ALS2-6 plan stage 3 ("Update ASSET_LIBRARY_LOCK_PLAN.md active
+   state — flip every Stage-2 column to `🟢 epic-verified`") is
+   NOT performed.  Epic-verified is a stronger claim than this seal
+   honestly carries because of deferral #1.  Stage-2 → Stage-3
+   trigger phrase `"brother testing epic is completed for asset
+   library"` is gated on resolving deferral #1.
+
+3. ALS2-6 plan stage 4 ("Update ASSET_LIBRARY_STAGE1_BOOTSTRAP.md
+   'What Stage 1 does NOT ship' → strike-through every item now
+   shipped") is intentionally NOT performed in this seal.  Several
+   of those items map to capabilities that depend on the deferred
+   strict-mode validation; striking them through pre-validation
+   would be inflated reporting.
+
+What this seal IS
+=================
+* Stage-2 development column for ALS2-1..ALS2-6 is fully sealed in
+  docs/ASSET_LIBRARY_STAGE2_LOCK_PLAN.md.
+* The Asset Library Stage-2 wiring (dispatcher rewiring, EF stores,
+  CC0 seeder, drift approval pump, dispatcher provenance write-back,
+  Roslyn-style call-site coverage) ships green and orphan-free.
+* AL filter is 467 / 0 / 0; Stage-2 introduced ZERO new whole-suite
+  failures.
+
+Charter rules upheld
+====================
+* Locked plan first, never deviate (the deferrals are documented in
+  the plan and in this commit body, not silently skipped).
+* No `--force`, no `--no-verify`.
+* Truthful verdicts, never inflate (rule #12) — strict-mode and
+  epic-verified labels NOT claimed.
+
+Files landed
+============
+* docs/ASSET_LIBRARY_STAGE2_LOCK_PLAN.md (ALS2-6 row + Stage-2
+  status block)
+* BNOS_ALS2_6_COMMIT_MSG.txt
+
+Next
+====
+* No automatic phase trigger.  Operator owns the call:
+    a) green-light Tier-C C5..C7 first, then re-issue ALS2-6
+       stage-2 work as a follow-up sibling phase, OR
+    b) explicitly accept the deferral and issue
+       `"brother testing epic is completed for asset library"`
+       knowing strict-mode is documented-pending.

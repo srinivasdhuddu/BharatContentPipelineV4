@@ -1,0 +1,73 @@
+BNOS PPERF-E3 + V4 GATE - Procedural performance fusion, signed lineage, live render.
+
+Phase E3 (procedural performance kernel + composing scene emitter):
+- src/SharedLibrary/Intelligence/Pperf/V1/BeatTensor.cs
+    sealed record BeatTensor(Intent, Intensity, Phase) +
+    BeatIntent {StandWitness=1, WalkToward, FightStance};
+    invariant-culture canonical JSON. Ns rcos.pperf.beat.
+- src/SharedLibrary/Intelligence/Pperf/V1/WalkCycleKernel.cs
+    pure-static deterministic walk-cycle generator; LCG-seeded
+    phase offset; thigh-rotations sinusoidal & phase-opposed;
+    speed scales with intensity; StandWitness -> zero root motion;
+    canonical JSON for hashing. Ns rcos.pperf.walk.
+- src/SharedLibrary/Intelligence/Pperf/V1/CameraGrammarKernel.cs
+    per-intent camera grammar (claim #7 - two ENS -> two paths):
+    StandWitness: locked elevated wide; WalkToward: tracking dolly;
+    FightStance: low orbit. Ns rcos.pperf.camera.
+- src/SharedLibrary/Intelligence/Pperf/V1/PerformancePlan.cs
+    Mint -> signed PcduKind.Performance node, parents=[character,
+    world]; payload embeds beat + walk-blake2b + camera-blake2b +
+    frame count. SchemaTag rcos.pperf.plan.v1. Validates parent
+    PcduKind (Character + World).
+- src/SharedLibrary/Intelligence/Pperf/V1/KurukshetraSceneEmitter.cs
+    composing emitter: wipe -> env body (battlefield) -> character
+    body (humanoid) -> walk-cycle pose keyframes -> camera grammar
+    keyframes -> sun + sky-blue world bg -> hide SkyDome -> render
+    one frame. Reuses base emitters via StripWipeAndSave so V1/V3
+    determinism contracts remain intact.
+
+- tests/IntegrationTests/Pperf/PerformanceKernelTests.cs - 16/16 green:
+    canonical-JSON invariant culture, walk determinism + zero-motion
+    on StandWitness + advancement on WalkToward + phase-opposed
+    thighs, camera StandWitness static + WalkToward dollies +
+    FightStance orbits + different intents -> different paths,
+    PerformancePlan sign+verify + replay byte-identity + beat
+    divergence + rejects wrong parent kinds + tamper-breaks-verify,
+    scene emitter byte-identity + contains env+char+camera markers.
+
+V4 visual gate (live, opt-in RUN_REAL_RENDER=1):
+- tests/IntegrationTests/Pperf/V4KrishnaOnKurukshetraGateLiveTests.cs
+    drives real Blender to render Krishna walking across Kurukshetra
+    at mid-walk frame=24. Mints Character + World + Performance
+    (WalkToward, intensity 0.6) -> composes scene script -> real
+    Blender -> verifies PNG -> mints signed RenderArtifact PCDU
+    parented to the Performance plan -> PcduStore-persists all 4
+    nodes -> copies PNG to demo/PCDU/V4/.
+- Confirmed under Blender 5.1.1, exit=0:
+    Krishna NodeId    : A73E27FB00749468452DAD662347E6D39AB162A7D6716D88F902ED2600DE199B
+    Kurukshetra NodeId: CFF9076826E1A0A970A83C1BD98EF270A64FD1F5CBBE98293F661718F61FB701
+    Performance NodeId: 63C673DB7D078E13E1CEDC330BCEDE79C62003E15F661E2D43C881B51710322C
+    Artifact NodeId   : A672F94A5F0CA86AF55A1B83545752AB39A4C213906656FD77BF72FB596FC6CA
+    PNG blake2b256    : c14f32d26073c2e948cfd386591c59cf29199d5f715e7513e77ac7ad8110d25b
+    PNG bytes         : 485429
+
+AIM moat proven: PCDU + E1 + E2 + E3 chain delivers 1+2+6+7
+simultaneously - procedural-from-recipe (character+env+plan are
+all kernel-derived), content-addressed DAG (4-node lineage),
+RSA-signed every node (PcduSigner round-tripped), byte-for-byte
+replay (replay test green; same recipes -> same NodeIds across
+runs).
+
+Charter discipline (Vow 12): V4 figure is small-frame, no
+materials, no lipsync, walk anim is keyframed pose-bone but not
+foot-IK-locked yet. This proves the procedural-fusion chain to
+real Blender, NOT a final cinematic. Materials/foot-IK/lipsync
+ladder lands at V5/V6. Phoneme->viseme (E3.3 in roadmap) deferred
+- requires external tool (Rhubarb-Lipsync).
+
+Cumulative: 77 (PCDU+PAE+E1+E2 kernel) + 16 (E3 kernel) = 93
+green charter tests + 5 live opt-in (V1x3, V3x1, V4x1) all green.
+
+Brother-AI auto-execute per "proceed aim". Vow 4 (determinism),
+Vow 8 (no silent substitution), Vow 12 (truthful verdict) all
+held. No --force, no --no-verify.

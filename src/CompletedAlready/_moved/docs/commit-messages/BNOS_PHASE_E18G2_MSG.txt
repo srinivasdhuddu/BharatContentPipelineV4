@@ -1,0 +1,13 @@
+E18.G2 — Grammar rule primitive [KAN-287][KAN-188]
+
+Surface (`src/SharedLibrary/Intelligence/Cinema/Grammar/V1/Rule/`):
+
+* `GrammarRule(Schema, RuleId, BeatTag, RecommendedFramingTag,
+  RecommendedMovementTag, WeightMicro:long, RuleHashBlake2b,
+  SignatureHex)` schema `cinema.cinema.grammar.rule.v1`.
+* Pure-static `GrammarRuleSigner` Ns `cinema.cinema.grammar.rule`.
+
+Refusals: rule-id-empty, beat-tag-empty, framing-tag-empty,
+movement-tag-empty, weight-negative.
+
+Tests `Phase=Real-Cinema-G2` — 9/9 in 43 ms with charter triple.

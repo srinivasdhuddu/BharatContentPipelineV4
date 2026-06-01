@@ -1,0 +1,74 @@
+P1.15 — Final image hygiene + prod build smoke (signed pin)
+
+Phase 1 Prelaunch — gate 15/15 (closes Phase 1). Reason-trace Ns
+`cinema.prelaunch.image-hygiene`. Receipt schema
+`cinema.image-hygiene.attestation.v1`.
+
+What's pinned
+-------------
+* `src/SharedLibrary/Hygiene/ImageHygieneManifest.cs`
+  - 19 forbidden glob patterns sorted Ordinal (BNOS commit-msg /
+    *_COMMIT_MSG / *_FOLLOWUP_MSG / appsettings.Development.json /
+    **/*.jsonl / .env / .git/ / **/bin/ / **/obj/ / tests/ / samples/
+    / firstmovie-frames/ / playwright-report/ / test-results/ /
+    probe-*.json / gpu_probe.py / *.err / *.log / docs/commit-messages/).
+  - 6 canonical .dockerignore sections actually used: BuildArtefacts,
+    ImageHygieneP1_2, LogsTemp, SecretsEnv, SourceControl,
+    TestsBenchmarks.
+* `src/SharedLibrary/Receipts/ImageHygieneAttestationReceipt.cs`
+  - Canonical JSON (Ordinal sort by Glob) -> Blake2b-256 -> textbook
+    RSA via SharedLibrary.Intelligence.VideoLab.RsaModularSign.Sign.
+  - Mirrors LegalConsentManifestReceiptSigner exactly.
+* `docs/runbooks/PROD_IMAGE_BUILD_RUNBOOK.md`
+  - Forbidden-pattern matrix, hygiene actions, prod-build smoke
+    procedure, charter wiring, Honest Deferrals, trigger.
+
+Final hygiene actions
+---------------------
+* `git mv` 6 stragglers from repo root -> docs/commit-messages/:
+  BNOS_P1_10_MOTIF_LIBRARY_MSG.txt, BNOS_P1_11_TTS_MSG.txt,
+  BNOS_P1_12_GPU_MSG.txt, BNOS_P1_13_KRISHNA_MSG.txt,
+  BNOS_P1_14_LEGAL_MSG.txt, TIER_C_FINAL_SEAL_MSG.txt.
+* `.dockerignore` already covered all 19 globs (P1.2 baseline) — no
+  edits needed. P1.15 lint cross-asserts each manifest glob against
+  `.dockerignore` content + the runbook matrix.
+
+Tests
+-----
+* `tests/IntegrationTests/ImageHygieneAttestation/
+  ImageHygieneManifestTests.cs` — 23 tests
+  - 11 manifest matrix (count, sections, every glob present,
+    For() throws Ns-prefixed KeyNotFoundException, sort,
+    well-formed rows).
+  - 7 signed-receipt (schema, signer Ns, sign+verify round-trip,
+    tampered count fails, reordered patterns still verify,
+    tampered glob fails, null verify false, empty sig fails,
+    Sign(null) throws, canonical JSON deterministic).
+  - 4 repo-handoff lint (.dockerignore covers every manifest glob,
+    zero root msg stragglers, runbook exists + lists every glob,
+    runbook references parent Phase 1 trigger).
+
+Slice
+-----
+* Slice 23/0/0 (P1.15 only).
+* Charter 8037/44/5 (Vow-11 filter
+  `!~Live&!~E2E&!~LiveService`). Was 8014/44/5 at P1.14 ACK
+  -> +23 passes, baseline failure SET unchanged at 44, zero
+  new failures, zero image-hygiene failures.
+* P1.2 ImageHygieneTests 14/14 green (the
+  `No_BNOS_Commit_Message_Files_At_Repo_Root` test now sees zero
+  stragglers).
+
+Triggers
+--------
+* P1.15 ACK trigger (verbatim, brother-only):
+  `brother lock p1.15 prod image done`
+* Parent Phase 1 trigger (only fires when P1.1..P1.15 all ACK'd):
+  `brother lock phase 1 prep done`
+
+Charter discipline
+------------------
+No `--force`. No `--no-verify`. Vow-8 dedup confirmed (44 unique
+baseline failures unchanged, none in hygiene). Vow-11 filter
+applied. Commit-message file placed directly in
+docs/commit-messages/ to keep ImageHygiene root-straggler lint green.

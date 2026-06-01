@@ -1,0 +1,32 @@
+E23 — Multi-Modal Output [KAN-197 under KAN-175]
+
+Same story-seed compiles to mp4 + comic-strip + podcast + novella;
+all four share the story-seed lineage hash. Per Master Plan v2
+§11.4 and Jira KAN-197.
+
+Primitives delivered:
+  - ModalKind {Mp4, ComicStrip, Podcast, Novella}.
+  - ModalOutputReceipt schema cinema.modal.output.v1:
+      StorySeedHashBlake2b, Modality, ModalitySchemaTag,
+      PayloadHashBlake2b, LineageHashBlake2b, OutputHashBlake2b, Sig.
+  - ModalBundleReceipt schema cinema.modal.bundle.v1:
+      StorySeedHashBlake2b, Outputs:ImmutableArray<ModalOutputReceipt>,
+      LineageMerkleHashBlake2b, BundleHashBlake2b, Sig.
+  - ModalOutputSigner (Ns cinema.modal.output):
+      LineageHash = Blake2b("cinema.modal.output:<seed>:<modality>:<payload>").
+  - ModalBundleSigner (Ns cinema.modal.bundle):
+      All outputs must share seed; modality uniqueness enforced;
+      merkle root over lineage hashes.
+
+Refusals: output → story-seed-hash-empty | modality-unknown
+          | modality-schema-empty | payload-hash-empty.
+          bundle → story-seed-hash-empty | outputs-default/-empty
+          | output-unsigned | output-seed-hash-mismatch
+          | modality-duplicate.
+
+Tests Phase=Real-Modal-E23 = 12/12 in 91 ms. Four-modality bundle
+verifies end-to-end; lineage hash differs per modality but all
+share the story-seed; payload tamper detected.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E24 Replay Theatre.

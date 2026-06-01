@@ -1,0 +1,89 @@
+Phase B: Cinema OS substrate (5 dials + signed request + intent receipt)
+
+Locks the deterministic data substrate every later phase rides on.
+All new files live under src/SharedLibrary/Intelligence/Cinema/V1/
+and tests under tests/IntegrationTests/Cinema/. Mirrors the
+existing ENS / UPC / PLE signing kernel exactly (canonical JSON ->
+Blake2b-256 -> textbook RSA, charter fixture D=2753 E=17 N=3233).
+
+New substrate types
+- StoryCategory enum (T1..T13, verbatim from output matrix sec.2).
+- NativityLane enum (N01..N17, verbatim from output matrix sec.3).
+- OutputFormat enum (F0..F30, 31 members, verbatim from sec.5).
+- DimensionalStyle enum (8 members, dim-* tag slugs from sec.7).
+- CinemaOsRequest sealed record + CinemaOsRequestSigner.
+- OperatorIntentReceipt (E48) sealed record + signer.
+- Reused existing PerformanceContractTag from NoIllusion.V1
+  (no duplication).
+
+OutputFormat policy
+- F0 forces PerformanceContractTag.Slideshow.
+- F1..F30 force PerformanceContractTag.RealPerformance.
+- AllowsCyclesHeroPass true only for F13 / F14 / F18 / F20 per the
+  matrix; every other format is EEVEE-Next-only.
+- MatrixTier returns 0 (F0 slideshow), 1 (F1..F8), 2 (F9..F14),
+  3 (F15..F22), 4 (F23..F30).
+
+EEVEE-Next default
+- Verified RealtimeRenderPathPlanner.Plan(...) returns
+  RenderEngineBackend.EeveeNextVulkan by default.
+- Verified EeveeRenderScriptEmitter.Emit(...) writes
+  BLENDER_EEVEE_NEXT + VULKAN, never CYCLES, on the default path.
+
+Reason-trace namespaces (charter rule 5)
+- cinema.dial.story
+- cinema.dial.nativity
+- cinema.dial.format
+- cinema.dial.dimension
+- cinema.os.request
+- cinema.os.intent
+
+Cross-stage payload (charter rule 4)
+- CinemaOsRequestSigner.TracePayload(req, stageId, kernelTraceId)
+  emits job=...|stage=...|seed=...|kernel=... for trace echoing.
+
+Tests (29 new, all green)
+- StoryCategoryTests (2): count=13, T-prefixed tag stability.
+- NativityLaneTests (2): count=17, zero-padded N-prefixed tag.
+- OutputFormatTests (4): count=31 (F0..F30), F0=Slideshow,
+  F1+ RealPerformance, Cycles-allowed={F13,F14,F18,F20}, tier
+  buckets per matrix.
+- DimensionalStyleTests (2): count=8, dim-* slug verbatim match.
+- CinemaOsRequestSignerTests (11): sign/verify roundtrip, contract
+  derivation, canonical hash stability, every dial changes hash,
+  tampered Seed/JobId breaks verify, refuses empty JobId, refuses
+  undefined enum values, TracePayload charter quad.
+- OperatorIntentReceiptTests (5): sign/verify roundtrip for both
+  Slideshow and RealPerformance election, tampered OperatorId
+  breaks verify, refuses unsigned request, refuses JobId mismatch.
+- EeveeNextDefaultRenderPathTests (3): default backend pin, emitted
+  script contains BLENDER_EEVEE_NEXT and VULKAN never CYCLES,
+  Cycles-heropass permission matches matrix.
+
+Gate status (charter rule 8, charter test filter)
+- IntegrationTests.Cinema scope: 634 passed / 0 failed / 0 skipped
+  (includes the existing Cinema.Grammar tests, all still green).
+- Full suite under charter filter !~Live & !~E2E & !~LiveService:
+  7204 passed / 72 failed / 5 skipped.
+- The 72 failures are pre-existing infra-debt from the prior
+  md-sweep (commit fdcb640) -- stale lint tests asserting that
+  docs/adr/*.md, docs/runbooks/*.md, asset-library inventory.md
+  and similar deleted artefacts still exist. Zero Phase B test
+  fails. Zero Phase B file is touched by any failing test. This
+  is reported truthfully per charter rule 12 (never inflate); the
+  lint cluster needs a separate brother-level call (restore vs
+  retire the dead lint tests) and is explicitly out of Phase B
+  scope.
+
+Charter compliance
+- Sealed records primary-ctor only; no body validators in record
+  ctors (rule 6).
+- Pure-static signer classes (rule 7).
+- Reason-trace Ns const per primitive, echoed in every Reason
+  string (rule 5).
+- Signed via canonical JSON + Blake2b-256 + textbook RSA, fixture
+  triple D=2753 E=17 N=3233 (rule 9).
+- Fixed UTC fixture 2026-05-04T12:00:00Z (rule 10).
+- No --force, no --no-verify, no shortcut flags (rule 3).
+- All design notes remain inside src/MyBrotherMemory/ only; this
+  commit adds code, not direction.

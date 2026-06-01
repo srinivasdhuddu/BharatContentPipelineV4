@@ -1,0 +1,81 @@
+BNOS Commit 13 — Intent Primitives Layer (closes critic-response gap G1)
+
+Branch: feature/bnos-13-intent-primitives
+Status: GREEN — xUnit 1750/0/5 (was 1695; +55 new tests, 0 regressions).
+
+Why this exists
+---------------
+Critic-response §3 / §G Commit 13. Plans had no first-class concept of authorial
+intent (Theme / CoreConflict / StakesLevel / Urgency / EmotionalWeight). A plan
+could pass every existing validator yet betray the story it was authored under
+(e.g. flat-tension energy on a "loyalty over ambition" plan with stakes=0.95).
+Closes critic gap G1.
+
+What landed
+-----------
+SharedLibrary
+- Narrative/Script/NarrativeIntent.cs — sealed record + validating factory
+  (unit-interval guards on stakes/urgency/weight, non-empty theme/conflict).
+- Narrative/Script/NarrativePlan.cs — additive Intent? = null at end of record
+  + Create() factory. Backward-compatible (every pre-Commit-13 call site is
+  unchanged).
+- Narrative/Vm/IntentValidator.cs — INarrativeValidator. No-op when intent null.
+  Soft-fail. Activation-gated (default 600s). Convergence:
+  StakesLevel↔EnergyState.Tension, Urgency↔EnergyState.Conflict. Pure.
+- Narrative/Mutation/ValidatorLabelMapper.cs — added LabelIntentStakesMismatch
+  ("intent-stakes-mismatch"). Slotted "intent" into Priority between "syncnet"
+  and "brisque" (locked: ABOVE low-aesthetic, BELOW lipsync-drift).
+- Narrative/Mutation/AdjustEnergyForIntentMutator.cs — INarrativeMutator paired
+  with IntentValidator. Boosts TensionDeltaOverride and ConflictDeltaOverride
+  proportional to StakesLevel/Urgency × 0.20. Preserves stronger existing
+  overrides. Targets explicit TargetNodeId or longest-duration node.
+- Narrative/Mutation/DefaultMutationStrategy.cs — chain now
+  [InjectConflict, AdjustEnergyForIntent, AdjustDuration, ChangeEmotion,
+   RerouteEdge].
+
+IntelligenceService (single-writer per ADR-0010)
+- Data/Entities/IntentConstraintsEntity.cs — new EF entity.
+- Data/IntelDbContext.cs — IntentConstraints DbSet + OnModelCreating block
+  (index on NarrativePlanId, max-lengths Theme=300 / CoreConflict=500).
+- Data/Migrations/BNOS04_IntentConstraints.sql — idempotent CREATE TABLE
+  intel.IntentConstraints (guarded by IF OBJECT_ID(...) IS NULL). Auto-picked
+  up by IntelMigrationRunner BNOS-glob.
+- IntelligenceService.csproj — BNOS04 migration registered with PreserveNewest.
+- Services/IIntentConstraintsRepository.cs + IntentConstraintsRepository.cs —
+  single-writer EF repo (Append / GetByPlan / GetLatestByPlan) with full
+  validation.
+- Controllers/IntentConstraintsController.cs — api/intel/intent-constraints
+  POST + GET by-plan + GET by-plan/latest.
+- Program.cs — repo DI registration.
+
+Tests (+55 xUnit, +0 Playwright)
+--------------------------------
+- NarrativeIntentTests.cs — factory + boundaries + blanks + OOR + equality.
+- IntentValidatorTests.cs — gate / mismatch / match / tolerance / determinism /
+  label / HardFail / ctor guards.
+- AdjustEnergyForIntentMutatorTests.cs — gating, boost math, target resolution,
+  stronger-override preservation, determinism, default-strategy routing.
+- IntentConstraintsRepositoryTests.cs — persistence + validation theory across
+  every required field + GetByPlan ordering + GetLatestByPlan empty/non-empty.
+- MutationStrategyTests.DefaultStrategy_Default_Chain_Is_Locked_Order — updated
+  for 5-link chain.
+- ValidatorLabelMapperTests.Priority_Table_Is_Locked — updated for 7-entry
+  priority list with "intent" slotted between "syncnet" and "brisque".
+
+Locks honoured
+--------------
+- §I-2 Determinism: validator + mutator are pure (no clock / no random / no IO).
+- §I-3 VM never generates content: validator inspects, mutator rewrites payload
+  deltas only; nothing fabricates dialogue / shots / artifacts.
+- §I-4 / ADR-0010 Single-writer: intel.IntentConstraints owned by
+  IntelligenceService; exposed only via the new HTTP surface.
+- ADR-0012 chokepoint: IntentValidator and AdjustEnergyForIntentMutator live
+  below the chokepoint.
+- §K rule #5 LOC cap: 470 prod LOC (well under 700).
+
+Critic-response §5 reservations: IntentBadge Spine-header placeholder (Commit
+9c) is now ready to be populated — NarrativePlan.Intent is the data source.
+AudienceLens (Commit 14) and ThreadLens (Commit 15) reservations remain
+untouched.
+
+Next on §G ladder: Commit 14 — Heuristic Audience Model + AudienceLens.

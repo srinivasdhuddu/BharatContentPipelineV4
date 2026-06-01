@@ -1,0 +1,34 @@
+E38 — Emotional Sound Physics (ESP) [KAN-333 under KAN-175]
+
+BGM emerges from ENS tensor per Master Plan v2 §11.4 and Jira
+KAN-333 (extends E7 Adaptive BGM via physics derivation from
+emotional state — never canned).
+
+Primitives delivered:
+  - EspBgmReceipt schema cinema.esp.bgm.v1:
+      BeatId, StoryAxisTag, NativityAxisTag,
+      AmbientBass, ReverbDepth,
+      HarmonicInstability, SilenceDistribution,
+      SourceTensorHashBlake2b, BgmHashBlake2b, SignatureHex
+  - EspBgmSigner (Ns cinema.esp.bgm):
+      AmbientBass         = grief·0.5 + war·0.3 + tension·0.2
+      ReverbDepth         = divinity·0.5 + awe·0.5
+      HarmonicInstability = fear·0.4 + war·0.4 + tension·0.2
+      SilenceDistribution = intimacy·0.5 + (1-tension)·0.3 + divinity·0.2
+    All clamped to [0,1]. Source tensor required signed.
+
+Story+nativity tags chain ESP into Matrix-221 cells; BGM kind
+remains adaptive-orchestrated as demanded by the No-Illusion
+contract (E33).
+
+Refusals:
+  beat-id-empty | story-axis-empty | nativity-axis-empty
+  source-tensor-unsigned
+
+Tests Phase=Real-Esp-E38 = 12/12 in 68 ms. Verify, determinism,
+distinct-story / distinct-nativity branching, axis-clamp, source
+chain-back, tamper detection, and physics direction checks
+(high-grief/war ⇒ high-bass, high-divinity/awe ⇒ high-reverb).
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended order: E41 ERM (KAN-330).

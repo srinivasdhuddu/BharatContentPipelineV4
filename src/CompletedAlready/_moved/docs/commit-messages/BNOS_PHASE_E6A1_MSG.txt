@@ -1,0 +1,45 @@
+E6.A1 — Asset Library Reality Inventory (KAN-213, parent KAN-181)
+
+First sub-phase of E6 Real Asset Library. Honest classification
+of every (AssetKind × Tier) cell across Cinema OS v2 production
+paths so the subsequent A2..A6 phases target the exact gaps.
+
+Ns: cinema.assets.real.inventory · Flag: RUN_ASSET_LIBRARY_REAL=1
+
+Files
+- docs/E6_ASSET_INVENTORY.md — sealed inventory document.
+  Frontmatter `sealed: true`, predecessor commit reference,
+  story+epic JIRA links. Two fenced inventory blocks:
+    * inventory-v1: 30 rows covering 6 V1 AssetKind × 5 tiers
+    * inventory-v2: 22 rows covering 11 V2 AssetKind3D × 2 3D tiers
+  Verdict legend = {HasRealCorpus | StubOnly | NotApplicable}.
+  Honest take: nothing claims HasRealCorpus yet — A4 has not landed.
+- tests/IntegrationTests/AssetLibrary/RealInventoryLintTests.cs —
+  [Trait("Phase","Real-A1")] · 14 tests:
+    1. File exists and is sealed (sealed: true + ns header)
+    2. Every row carries a valid verdict
+    3. Every StubOnly row has non-empty PLANNED_ACTION starting with "A4:"
+    4. Every NotApplicable row has non-empty reason
+    5. Every V1 AssetKind has ≥1 row
+    6. Every V2 AssetKind3D has ≥1 row
+    7..11 [Theory] every V1 kind has a verdict per tier (Tier-A..E)
+    12,13 [Theory] every V2 kind3D has a verdict per 3D tier (C, E)
+    14. Honest-take section present + premature-real-claim guard
+       (forbids HasRealCorpus until A4 lands)
+
+Test result: 14 passed, 0 failed, 0 skipped (91 ms).
+
+Charter rules honoured
+- §5 reason-trace: every assertion message echoes
+  `cinema.assets.real.inventory` Ns + the offending row/cell.
+- §6 sealed records: private sealed InventoryRow record.
+- §7 pure-static: parser is a pure-static method set.
+- §12 honest scope: phase produces NO new functional code —
+  only an inventory + lint. Real-corpus ingest is A4.
+
+DoD
+- docs/E6_ASSET_INVENTORY.md exists and is sealed. ✔
+- ≥1 lint assertion per inventory cell category. ✔
+- Charter filter: no new failures from A1.
+
+[KAN-175] [KAN-181] [KAN-213]

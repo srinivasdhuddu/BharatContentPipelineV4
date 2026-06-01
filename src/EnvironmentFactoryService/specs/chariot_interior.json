@@ -1,0 +1,24 @@
+{
+  "id": "chariot_interior",
+  "displayName": "Chariot Interior (Krishna-Arjuna)",
+  "description": "Inside Arjuna's war chariot — wooden curved walls, simple bench, reins to the horses ahead. Used for two-shot and over-shoulder shots between Krishna (charioteer) and Arjuna (warrior).",
+  "scale": "intimate",
+  "sky":   { "fallback_rgb": [0.65, 0.55, 0.4], "strength": 0.45 },
+  "sun":   { "loc": [-3, -2, 4], "rotation_deg": [70, 0, 20], "energy": 3.0, "color": [1.0, 0.82, 0.55] },
+  "ground":{ "kind": "plane", "size": 6, "color": [0.45, 0.32, 0.2], "roughness": 0.85 },
+  "geometry_hints": [
+    { "name": "WallLeft",  "kind": "cube", "count": 1, "loc": [-1.4, 0, 0.9], "size": [0.08, 2.0, 1.4], "color": [0.42, 0.28, 0.18] },
+    { "name": "WallRight", "kind": "cube", "count": 1, "loc": [ 1.4, 0, 0.9], "size": [0.08, 2.0, 1.4], "color": [0.42, 0.28, 0.18] },
+    { "name": "WallFront", "kind": "cube", "count": 1, "loc": [0, 1.0, 0.9], "size": [2.8, 0.08, 1.4], "color": [0.45, 0.30, 0.18] },
+    { "name": "Bench",     "kind": "cube", "count": 1, "loc": [0, -0.4, 0.45], "size": [2.6, 0.6, 0.08], "color": [0.5, 0.34, 0.22] },
+    { "name": "Reins",     "kind": "cylinder", "count": 2, "loc": [-0.5, 1.1, 1.0], "spacing": [1.0, 0, 0], "size": [0.04, 0.04, 0.8], "color": [0.3, 0.22, 0.15] }
+  ],
+  "camera":{ "loc": [0, -1.6, 1.5], "rotation_deg": [82, 0, 0], "focal_mm": 28 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/spruit_sunrise_2k.exr"
+  ],
+  "mattePrompts": [
+    "interior of an ancient Indian war chariot at dawn, two warriors facing each other, painterly oil portrait, soft warm side-light",
+    "over-the-shoulder view inside an ornate wooden chariot, reins and weapons, classical Indian realism"
+  ]
+}

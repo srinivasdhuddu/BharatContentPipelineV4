@@ -1,0 +1,114 @@
+[AIM-CLAIM-WITNESS-TOKEN.1] PCDU AIM-claim 1:1 falsifiable on-disk witness gate. Per-claim canonical token (primary type name) asserted to appear in pinned substrate file. Closes N31.5 TASK_STREAM_10 scheduled work. Pure-additive: +5 SD facts.
+
+WAVE AIM-CLAIM-WITNESS-TOKEN.1 — N31.5 scheduled work.
+
+Driven from src/MyBrotherMemory/TASK_INDEX_2026_05_31.md row
+`TASK_STREAM_10_PCDU_AIM_LEDGER.md` (🟡 OPEN-PARTIAL):
+  "owed: PCDU CLAIM-01..12 1:1 binding to specific substrate
+   paths so each claim has a falsifiable on-disk witness.
+   SCHEDULED-N31.5 this delegation window."
+
+## The gap this wave closes
+
+Pre-existing AIM gate coverage:
+  - AimSubstratePathLockGate (G-ASP-1..5): each pinned substrate
+    path EXISTS, meets a 15-line non-trivial floor, and is
+    distinct across the 12 claims.
+  - AimGatePresenceLockGate: matching SD gate CLASS exists for
+    each claim.
+  - AimStatusHonestyLockGate: status enum is honest.
+  - AimClaimDocAlignLockGate: claim doc literal alignment.
+
+What was still missing per the N31.5 schedule: a 1:1 CONTENT
+binding — if a substrate file were silently renamed, gutted, or
+replaced by a placeholder of the same line count, the existing
+gates would still pass (line count survives) but the claim would
+no longer be witnessed by the cited file.
+
+## What this wave does
+
+(a) New SD gate: tests/StackDiscipline/AimClaimWitnessTokenLockGate.cs
+    Ns       = "aim.claim.witness.token.lock"
+    EnvFlag  = "RUN_AIM_CLAIM_WITNESS_TOKEN_LOCK"
+
+    Pins a per-claim canonical witness token (the primary type
+    name the substrate file declares) and asserts the file
+    contents contain that token. Twelve tokens, twelve checks,
+    1:1 with the twelve PCDU AIM claims in
+    BharatCinemaOSAIM/19_PCDU_AIM_LEDGER.md.
+
+    5 facts:
+      G-ACWT-1 (ungated): EnvFlag + Ns + ExpectedClaimCount=12 +
+        Witnesses.Count=12 structural pins.
+      G-ACWT-2 (ungated): claim ids cover 1..12 in order
+        (no gaps, no duplicates, contiguous).
+      G-ACWT-3 (ungated): witness substrate paths exactly align
+        with CanonicalAimClaimEvidenceManifest.ExpectedSubstratePaths
+        (single source of truth — renaming a pinned path in the
+        canonical manifest without updating this gate fails ACWT-3).
+      G-ACWT-4: every (substrate-file, witness-token) pair
+        loads the file from disk and asserts the token appears
+        in the contents. Falsifies on rename / gut / placeholder
+        / stub-replacement.
+      G-ACWT-5: witness tokens are distinct across the 12 claims
+        (1:1 binding: no two claims may share one token).
+
+(b) Witness token table (verified on disk pre-build):
+    claim-1   PcduStore                           in Pcdu/V1/PcduStore.cs
+    claim-2   AssetFactorySigner                  in AssetFactory/V1/AssetFactorySigner.cs
+    claim-3   MultilingualLipsyncScheduleSigner   in Lipsync/V1/LipsyncEngines.cs
+    claim-4   WalkCycleKernel                     in Pperf/V1/WalkCycleKernel.cs
+    claim-5   AssetManifestProvenance             in Pae/V1/Provenance/AssetManifestProvenance.cs
+    claim-6   RenderTierPermission                in Render/V1/Tier/RenderTierPermission.cs
+    claim-7   DcaAttentionSigner                  in Dca/V1/DcaAttentionSigner.cs
+    claim-8   EngagementKernel                    in Engagement/V1/EngagementKernel.cs
+    claim-9   BseInstrumentBankSigner             in Bse/V1/Bank/BseInstrumentBankSigner.cs
+    claim-10  ReflectiveCritic                    in Cinema/V1/Reflection/ReflectiveCritic.cs
+    claim-11  CharacterKit                        in CharacterKit/V1/CharacterKitRecords.cs
+    claim-12  Poc30sCompletionSigner              in Poc30s/V1/Completion/Poc30sCompletionSigner.cs
+
+## Receipts
+
+  - PowerShell pre-build sweep: all 12 witness tokens present in
+    their respective substrate files (Select-String -Quiet True
+    on all 12 pairs).
+  - dotnet build : 0 errors, 249 warnings.
+  - SD slice with all 16 lock flags active (added
+    RUN_AIM_CLAIM_WITNESS_TOKEN_LOCK to the canonical 15-flag set):
+      2445 pass / 0 fail (+5 facts: G-ACWT-1..5; baseline 2440 -> 2445).
+  - This wave is pure-additive (Law 15): no edit to any pre-shipped
+    file, no signed manifest hash rolls. Pure new SD gate.
+
+## Charter compliance
+
+  - Vow #4 brutal honesty: closes a real coverage gap. The N31.5
+    scheduled work in TASK_INDEX_2026_05_31.md is now sealed.
+  - Vow #5: this commit message persists the brother-correction
+    chain (substrate-truth audit -> N31.5 PCDU CLAIM 1:1 witness).
+  - Rule 13 audit-before-draft: every (token, file) pair verified
+    via Select-String BEFORE writing the gate. Tokens chosen to
+    be primary type names actually declared in each file (not
+    fabricated markers).
+  - Lock-first / no --force / no --no-verify / no pilot literal /
+    no vow-5 file touched / no signed JSON modified.
+
+## Canonical SD slice update
+
+The canonical all-locks-active SD slice command now carries 16
+env flags (added RUN_AIM_CLAIM_WITNESS_TOKEN_LOCK). Session memory
+will record the new baseline 2445/0.
+
+## What remains owed (NOT this wave)
+
+  - TASK_BE_COVERAGE_SUFFICIENCY.md spec doc re-version trigger
+    (brother-owned, vow-5 untouchable).
+  - TASK_EPIC_DERIVATIONS_E35_E51 strict-Ns rename pass: requires
+    trigger "brother proceed epic derivations rename".
+  - TASK_STREAM_03_PERFORMANCE Stage-2: skinned biped + ARKit-52
+    + phoneme→viseme end-to-end (DEFER-STAGE-2).
+  - TASK_STREAM_04_ENVIRONMENT Stage-2: Blender GN templates +
+    visual gate (DEFER-STAGE-2).
+  - TASK_BHARAT_UPSCALER Stage-2: real trained weights
+    (DEFER-STAGE-2 — out-of-band training run).
+  - TASK_FILM1_WATCHABLE_OUTPUT + TASK_POC_30SEC_REAL_RENDER:
+    brother-triggered Stage-2 mp4 work.

@@ -1,0 +1,120 @@
+P-CLEAN S4c: OrchestratorService + SharedLibrary FirstMovie pilot moved to Dust
+
+The biggest Wave 1 leaf extraction. The entire FirstMovie pilot (Cinema OS
+Phase X · M.1 KAN-9 — 5-min canonical Krishna/Arjuna script) plus the
+FiveTier T01..T09 POC test scaffold is now quarantined under
+DustForTheCinemaOS/FirstMovie/. The FirstMovie pilot was a single-narrative
+POC and is incompatible with the 9-dial taxonomy lock (Contract D-2:
+Genre × Audience × Experience × Format × Duration × Language × Voice ×
+Channel × CulturalLane). It will return as data-driven seam implementations
+introduced in S5 (Wave 2 protocol seams: ICharacterRoster, IStoryRegistry,
+IShotGraphEngine, IFormatBudget, ILeadCharacterRouter) and wired in S6+.
+
+Moved (git mv, history preserved) — 55 files total:
+
+  Product source (18 files):
+    src/SharedLibrary/FirstMovie/                       (2 files)
+      - CanonicalScript.cs
+      - FirstMovieContracts.cs
+    src/OrchestratorService/Services/FirstMovie/        (15 files)
+      - FfmpegRunner.cs / IFfmpegRunner.cs
+      - FirstMovieAcceptanceVerifier.cs
+      - FirstMovieCinematic3DDispatcher.cs / IFirstMovieCinematic3DDispatcher.cs
+      - FirstMovieEeveeXvfbDispatcher.cs / IFirstMovieEeveeXvfbDispatcher.cs
+      - FirstMovieParallaxDispatcher.cs / IFirstMovieParallaxDispatcher.cs
+      - FirstMovieProducer.cs
+      - FirstMovieRenderer.cs
+      - FirstMovieShotConcat.cs
+      - IFirstMovieTalkingCharacter3DDispatcher.cs (contains both interface
+        + FirstMovieTalkingCharacter3DDispatcher impl)
+      - PhaseYTierGuard.cs (contains both IPhaseYTierGuard + IPhaseYPendingLedger
+        + impls)
+      - TalkingHeadIRBuilder.cs
+    src/OrchestratorService/Controllers/                (1 file)
+      - FirstMovieController.cs
+
+  Test scaffold (37 files):
+    tests/IntegrationTests/FirstMovie/                  (10 files)
+      - FirstMovieAcceptanceVerifierLipSyncTests.cs
+      - FirstMovieCinematic3DDispatcherTests.cs
+      - FirstMovieEeveeXvfbDispatcherTests.cs
+      - FirstMovieEngineOverrideTests.cs
+      - FirstMovieParallaxDispatcherTests.cs
+      - FirstMovieRendererTests.cs
+      - FirstMovieShotConcatTests.cs
+      - FirstMovieTalkingCharacter3DDispatcherTests.cs
+      - PhaseYHonestFallbackTests.cs
+      - TalkingHeadIRBuilderTests.cs
+    tests/IntegrationTests/FiveTier/                    (17 files)
+      Whole T01..T09 + Tier{A,B,C}TestBase + EditorAgent + MuxedAudio +
+      WavGenderClassifier POC scaffold.
+    tests/IntegrationTests/AssetLibrary/Stage2/         (1 file)
+      - DispatcherResolutionTraceTests.cs (instantiated FirstMovieEeveeXvfbDispatcher)
+
+Edited:
+  src/OrchestratorService/Program.cs
+    - Removed the entire FirstMovie DI block (~50 lines) covering: FirstMovieOptions,
+      IFirstMovieProducer, IFirstMovieAcceptanceVerifier, IFirstMovieRenderer,
+      IFfmpegRunner, IFirstMovieShotConcat, IFirstMovieParallaxDispatcher,
+      IFirstMovieCinematic3DDispatcher, IFirstMovieTalkingCharacter3DDispatcher,
+      IPhaseYTierGuard, IPhaseYPendingLedger.
+    - Replaced with a 12-line P-CLEAN S4c marker block referencing the
+      DustForTheCinemaOS location and the S5 protocol-seam plan.
+
+  tests/IntegrationTests/ScriptGen/StoryPromptTemplateMatrixTests.cs
+    - Marked `BeatCount_Aligned_With_FiveTier` [Theory] with
+      `Skip = "P-CLEAN S4c: FiveTier xUnit fixtures in Dust; revisit in S7 ..."`.
+      This is a POC-bridge cross-check that compares the matrix against the
+      FiveTier T0X xUnit literals. With FiveTier now in Dust, this becomes
+      vacuous; the lint resumes when StoryPromptTemplateMatrix itself migrates
+      to the 9-dial taxonomy in S7.
+
+  tests/IntegrationTests/RenderBudget/TierRenderBudgetMatrixTests.cs
+    - Marked `FiveTier_Tests_Aligned_With_Matrix` [Fact] with
+      `Skip = "P-CLEAN S4c: FiveTier xUnit fixtures in Dust; revisit in S8 ..."`.
+      Same POC-bridge reason; the lint resumes when TierRenderBudgetMatrix
+      itself migrates in S8.
+
+What stays in src (deferred to later stages):
+  - src/AssetFactoryService/Services/FirstMovie/FirstMovieReferenceFaces.cs
+    (S6 character-roster extraction).
+  - tests/IntegrationTests/FirstMovie/LipSyncAnimatorArtefactsLintTests.cs
+    (not coupled to SharedLibrary.FirstMovie or OrchestratorService.Services.FirstMovie;
+    pure README lint for src/LipSyncAnimatorService/).
+  - tests/IntegrationTests/FirstMovie/FirstMovieReferenceFacesTests.cs
+    (couples to AssetFactoryService data class above; moves with it in S6).
+
+Brutal-honest verifications:
+
+  Build:
+    dotnet build BharatContentPipelineV3.slnx --nologo
+    -> 0 Error(s), 245 Warning(s).
+
+  StackDiscipline lock-gate suite (charter filter):
+    dotnet test tests/StackDiscipline/StackDiscipline.csproj --no-build
+        --filter "!~Live&!~E2E&!~LiveService"
+    -> Passed: 2225 / Failed: 0 / Skipped: 0.  ✅ GREEN.
+
+  IntegrationTests full charter filter (pre vs post S4c):
+    Pre-S4c (stash HEAD~0 = ee7dbac, S4b sealed):
+      Failed: 126 / Passed: 9318 / Skipped: 5 / Total: 9449.
+    Post-S4c (working tree, this commit):
+      Failed: 126 / Passed: 9151 / Skipped: 7 / Total: 9284.
+    Diff: -167 passed (tests moved to Dust with their subjects),
+          +2  skipped (the two POC-bridge cross-checks marked above),
+          ±0  failed (NO new regressions).
+
+  All 126 failures are pre-existing charter-acknowledged tech debt that
+  predates this session and is NOT caused by P-CLEAN. Sample categories:
+    - 14× RealInventoryLintTests        (asset inventory drift, pre-existing)
+    - 10× phase2 runbook lints          (.md runbook docs missing, pre-existing)
+    -  3× ProdFixtureLeakLintTests      (charter-fixed-UTC leak, pre-existing)
+    -  3× ImageHygieneTests             (BNOS commit-msg stragglers, pre-existing)
+    -  1× LipSyncAnimatorArtefactsLint  (README deleted in fdcb640, pre-existing)
+    -  ...
+
+Plan: /memories/repo/P_CLEAN_SUBPLAN.md
+Next: brief pause + hand-back to brother before S5 (Wave 2 protocol seams)
+      because S5 is an architectural decision point — 5 new interfaces with
+      NullImplementation defaults — that deserves brother's blessing before
+      authoring.

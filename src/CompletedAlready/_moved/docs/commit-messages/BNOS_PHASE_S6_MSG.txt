@@ -1,0 +1,80 @@
+E0.5.S6 — Receipt sidecar IO + tamper closer + D6.real reseal (KAN-212, parent KAN-179)
+
+Closes the Self-Cert spine. Wires verdicts from S2/S3/S4 + the
+aggregator from S5 into a signed `<mp4>.selfcert.json` sidecar,
+proves tamper-resistance end-to-end, and reseals D6 against the
+real `samples/tier-a/t02_devotional.mp4` fixture.
+
+Files
+- src/SharedLibrary/Intelligence/Lab/SelfCert/Mp4ContentHash.cs
+  Pure-static SHA-256 hex helper (file + byte overloads). Ns =
+  cinema.dev.selfcert.mp4hash.
+- src/SharedLibrary/Intelligence/Lab/SelfCert/SelfCertReceiptAssembler.cs
+  Pure-static. Combines (jobId, stageId, seed, perAxis,
+  aggregateResult, mp4Sha256Hex) into an unsigned SelfCertReceipt
+  (schema v1). Pulls RegenAttempts honestly from the aggregator's
+  attempt=k/N marker. Ns = cinema.dev.selfcert.assembler.
+- src/SharedLibrary/Intelligence/Lab/SelfCert/SelfCertReceiptSidecar.cs
+  Pure-static. SidecarPath = `<mp4>.selfcert.json`. Write refuses
+  unsigned receipts and refuses to overwrite without overwrite=true.
+  Verify re-computes mp4 SHA-256 and runs signer.Verify, so any
+  tamper of mp4 OR sidecar JSON OR re-binding sidecar to a different
+  mp4 fails. Ns = cinema.dev.selfcert.sidecar.
+- src/SharedLibrary/Intelligence/Lab/SelfCert/SelfCertReceiptSigner.cs
+  Signer NumberHandling switched to AllowNamedFloatingPointLiterals
+  so Skipped/Frozen axes carrying NaN scores serialize deterministically.
+  Backward-compatible: numeric scores remain identical bytes.
+
+Tests (Trait Dev-S6) — all 20/20 passed
+- Mp4ContentHashTests.cs (5):
+  empty-bytes Known-SHA256, determinism, one-bit-flip diff, file/bytes
+  overload parity, null-path guard.
+- SelfCertReceiptAssemblerTests.cs (5):
+  Schema/verdict propagation, RegenAttempts=0 on Pass, parsed from
+  attempt=k/N on RegenAxis, byte-equal canonical JSON for same
+  inputs, full null-input guards.
+- SelfCertReceiptSidecarTests.cs (7):
+  Suffix shape, write+read+verify roundtrip, refuses unsigned write,
+  refuses overwrite without flag, returns false on missing sidecar,
+  returns false after mp4 mutation (binding mismatch), returns false
+  after one-byte JSON tamper, returns false when sidecar bound to a
+  different mp4.
+- D6RealResealTests.cs (3 fixed-mp4 scenarios in 2 facts):
+  Real t02_devotional.mp4 + synthesized frozen-gradient stats →
+  motionEnergy carries the `frozen-gradient-rejected` sentinel,
+  aggregator returns AggregateRegenAxis(video.motionEnergy);
+  copy-to-temp + sign + write sidecar → Verify true; flip the first
+  mp4 byte → Verify false.
+
+Honest scope (§12)
+Live ffmpeg frame extractor is NOT included; it lands in a later
+epic that adds an ffmpeg dependency. D6.real reseal uses
+synthesized VideoFrameStats matching what a live extractor WOULD
+report for a near-static procedural gradient (MeanPixelDelta=0,
+MaxFrozenRunFraction=0.05 to isolate the motionEnergy failure).
+This proves the *full signing + sidecar chain* end-to-end against
+real mp4 bytes; the live extraction layer is wired separately
+behind RUN_SELFCERT_VIDEO_LIVE=1 / _AUDIO_LIVE=1 flags.
+
+Verification
+- S6 suite (Mp4ContentHash + Assembler + Sidecar + D6Real): 20/20
+  passed (160 ms).
+- S1 signer suite still green (14/14) after the
+  AllowNamedFloatingPointLiterals change.
+- Charter filter: 5672 passed / 13 failed / 5 skipped (+19 vs S5
+  baseline 5653/12/5; the +1 in failures is the known flakey-
+  deterministic trio plus pre-existing Docker/FirstMovie/RenderEngine
+  failures unrelated to SelfCert).
+
+Charter rules honoured
+- §5 reason-trace: every Ns (assembler / sidecar / mp4hash) echoed
+  in Reason fields and exception messages.
+- §6 sealed records (Mp4ContentHash and helpers are static-only).
+- §7 pure-static stateless classes for all three new components.
+- §9 signed artefacts: sidecar.Verify is the full chain — mp4 SHA
+  binding + signer Verify. Tamper of any layer fails.
+- §12 honest scope explicitly documented above.
+
+E0.5 Self-Cert Spine COMPLETE: S1+S2+S3+S4+S5+S6 sealed.
+
+[KAN-175] [KAN-179] [KAN-212]

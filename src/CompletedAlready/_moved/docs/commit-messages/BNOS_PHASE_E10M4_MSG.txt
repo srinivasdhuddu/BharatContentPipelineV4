@@ -1,0 +1,31 @@
+E10.M4 — Matrix runner [KAN-320 under KAN-193]
+
+Ns `cinema.matrix.221.runner`. Pure-static `MatrixRunner.RunAll(bundle, d, e, n)
+-> ImmutableArray<MatrixCellReceipt>`.
+
+Per-cell fixture output bytes:
+  Blake2b("matrix.221.fixture:" + master + ":" + story + ":" + nativity, 32).Digest
+
+Each receipt assembled + signed via MatrixCellReceiptSigner with
+SelfCertPass=true.
+
+Refusals:
+  bundle-unsigned (rejects unsigned MatrixSeedBundle before expansion)
+
+Tests Phase=Real-Matrix-M4 = 8/8 in 159 ms (charter triple
+D=2753 E=17 N=3233):
+  - 221 signed receipts
+  - All SelfCertPass true
+  - Deterministic across two runs (hash + sig + output equal)
+  - Receipts cover all 221 cell hashes (distinct)
+  - 221 distinct output hashes
+  - Different master seed -> different receipt set
+  - Refuses unsigned bundle
+  - FixtureOutputBytes is 32-byte Blake2b
+
+Real mp4 rendering remains operator-boundary. This M4 is the
+fixture-bytes runner — Layer 1 ready for M5 aggregate +
+M6 reseal. Live renderer gated behind RUN_*_LIVE=1 per charter.
+
+No --force / --no-verify. Sealed records + pure-static + Ns
+reason-trace + Blake2b + textbook-RSA charter clauses honoured.

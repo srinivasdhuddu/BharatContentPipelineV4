@@ -1,0 +1,110 @@
+BNOS Commit 9c — SignalR BrainHub + live Whisper / Lens stream (closes Commit 9)
+
+Branched off 1d5c011 (Commit 9b — 9 BNOS Lenses + Lens Panel).
+
+WHAT SHIPS:
+
+Backend (NarrativeService — ADR-0012 chokepoint host):
+
+- Hubs/BrainEvent.cs — locked BrainEventKinds roster (5 kinds:
+  scoring-completed, mutation-applied, action-pending, lens-snapshot, whisper)
+  + BrainEvent record (JobId, Kind, Sequence, Payload). Caller stamps Sequence;
+  hub adds no timestamps (§I-2 Determinism).
+
+- Hubs/BrainHub.cs — SignalR Hub mapped at /hubs/brain. One group per jobId
+  ("job:{id}"); JoinJob(jobId) / LeaveJob(jobId) reject blank ids with
+  HubException. Method name on the wire is "BrainEvent". Hub is a relay only —
+  no merging, no enrichment, no producer logic.
+
+- Hubs/BrainHubBroadcaster.cs — IBrainHubBroadcaster facade for producers
+  (orchestrator pipeline, self-correction loop, scoring callbacks). Validates
+  null / empty jobId / unknown kind / negative sequence on every push, then
+  forwards to IHubContext<BrainHub>.Group(...).SendAsync("BrainEvent", ...).
+
+- Program.cs — AddSignalR(),
+  AddSingleton<IBrainHubBroadcaster, SignalRBrainHubBroadcaster>(),
+  app.MapHub<BrainHub>("/hubs/brain").
+
+Frontend (Cinematic IDE):
+
+- cinematic-ide/brain/brain-event.types.ts — TS projection of the wire shape.
+  BRAIN_EVENT_KINDS mirrors backend roster verbatim.
+
+- cinematic-ide/brain/brain-hub.client.ts — BrainHubClient Angular signal-based
+  service (providedIn: 'root'). Lazy import('@microsoft/signalr') so the shell
+  bundle never depends on a static CJS resolution. ≤200-event newest-first
+  ring buffer, automatic reconnect, deterministic offline fallback (§I-2).
+  Installs window.__bcpBrainHub test hook (pushTestEvent / setConnected /
+  clear) so Playwright can drive the rail without a live server.
+
+- cinematic-ide-shell.component.ts — Whisper rail now renders the live event
+  signal (newest-first, kind + payload, with a [data-bnos-conn-state]
+  connection-label line). lensSnapshot is now a computed() that prefers the
+  latest server-pushed lens-snapshot event and falls back to
+  STUB_LENS_SNAPSHOT whenever no live snapshot has arrived. effect() drives
+  brainHub.connect(jobId) on route param change.
+
+- src/client/package.json — adds @microsoft/signalr ^9.0.0 (single new runtime
+  dep).
+
+TESTS:
+
+xUnit (+13 → 1643 / 0 / 5):
+
+- BrainHubContractTests — 13 cases using a hand-rolled FakeHubContext
+  implementing IHubContext<BrainHub> to capture sent calls (Group / Method /
+  Args). Asserts: locked-kinds roster; group naming ("job:{id}"); broadcaster
+  rejects null event / empty jobId / unknown kind / negative sequence; correct
+  group routing; sequence ordering preserved; per-job isolation; hub-side
+  JoinJob rejects blank jobId.
+
+Playwright (+3 → 25 / 25 cumulative):
+
+- 11-bnos-brainhub-whisper.spec.ts      — pushTestEvent renders a live whisper
+                                           item with [data-bnos-event-kind] /
+                                           [data-bnos-event-seq] attrs.
+- 12-bnos-brainhub-lens-update.spec.ts  — a lens-snapshot event re-drives the
+                                           Mode lens render (uses
+                                           data-bnos-lens-id="mode").
+- 13-bnos-brainhub-fallback.spec.ts     — when offline (setConnected(false)),
+                                           all 9 lens kinds still render from
+                                           the deterministic stub (§I-2).
+
+playwright.config.ts — baseURL now reads PLAYWRIGHT_BASE_URL env var, default
+http://localhost:4200. Lets the suite run against any local dev port.
+
+LOC REPORT:
+- Backend (Hubs/ + DI wiring): 153 LOC.
+- Frontend (brain/ + shell delta): 158 LOC.
+- Tests (xUnit contract + 3 Playwright + config delta): 240 LOC.
+- Total: ~551 LOC. Within §K rule #5 cap of 700.
+
+MASTER-DOC §G Commit 9 FLOOR PROGRESS:
+- §G floor: 1471 → 1483 (Commit 9 = +12 Playwright UX cumulative).
+- Delivered after 9a + 9b + 9c: 3 + 6 + 3 = 12 of 12 ✓. Floor met.
+- xUnit: 1630 → 1643 (+13 BrainHub contract tests). 0 regressions.
+
+LOCKS HONOURED:
+- §I-2 Determinism: stub fallback path is structural; offline tests never
+  depend on time, randomness, or a live backend. Hub stamps no time.
+- §I-3 VM never generates content: hub is a pure relay; producers stamp
+  sequences; payloads opaque to the hub.
+- §I-4 Single-writer / ADR-0010: hub does NOT touch intel.* tables. Mutation
+  / score writes still funnel through IntelligenceService HTTP endpoints.
+- ADR-0012 chokepoint: hub does NOT call ICinematicConductor. It is a
+  downstream observer of conductor outputs only.
+- Critic-response §5 reservations: IntentBadge / AudienceLens / ThreadLens
+  placeholder slots remain untouched.
+
+NOTES / DESIGN CALLS:
+- Dynamic import of @microsoft/signalr was chosen over static import because
+  the static path broke the cinematic-ide chunk during dev build (CJS interop
+  with Angular esbuild bundler). The dynamic path keeps the shell route
+  loadable even if the signalr package is absent or fails to resolve, which
+  also aligns with §I-2 (offline determinism).
+- Test hook (window.__bcpBrainHub) is gated behind dev/test only by virtue
+  of the test specs being Playwright-only; it is harmless in prod but can
+  be guarded by environment.production in a follow-up if required.
+
+Commit 9 — CLOSED. All three sub-commits (9a / 9b / 9c) landed under one
+§G entry. Next on §G ladder: Commit 10 — Multilingual.

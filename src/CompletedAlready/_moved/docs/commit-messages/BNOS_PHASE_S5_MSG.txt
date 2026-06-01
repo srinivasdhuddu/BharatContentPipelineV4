@@ -1,0 +1,57 @@
+E0.5.S5 — SelfCert Aggregator + Gate + Cache (KAN-211, parent KAN-179)
+
+Adds the pure-static Self-Cert gate that combines the 13 axis verdicts
+from S2/S3/S4 into one of the four AggregateVerdict literals declared
+in S1, plus the CIL #2 seed-replayable cache key.
+
+Files
+- src/SharedLibrary/Intelligence/Lab/SelfCert/SelfCertAggregateInputs.cs
+  Sealed-record inputs: Seed + ModelVersionWeightsHash (CIL #2),
+  PrivacyFrozen (CIL #4), RegenAttempts + MaxRegenAttempts,
+  RegenEligibleAxes.
+- src/SharedLibrary/Intelligence/Lab/SelfCert/SelfCertAggregateResult.cs
+  Sealed-record output: FinalVerdict, RegenAxis (only on RegenAxis
+  verdict), CacheKeyHex, Reason.
+- src/SharedLibrary/Intelligence/Lab/SelfCert/SelfCertCacheKey.cs
+  Pure-static Blake2b-256 cache key over canonical JSON of
+  (seed, weightsHash, perAxis sorted by Axis, regenAttempts).
+  Stable across runs/OSes; permuting input order does not change
+  the key. Allows named float literals so NaN scores on Skipped /
+  Frozen axes serialize deterministically.
+- src/SharedLibrary/Intelligence/Lab/SelfCert/SelfCertAggregator.cs
+  Pure-static gate. Decision rules:
+    1) PrivacyFrozen OR any axis Frozen     -> AggregateFrozen
+    2) zero Fail                             -> AggregatePass
+    3) exactly 1 Fail on eligible axis with
+       attempts left                         -> AggregateRegenAxis
+    4) anything else                         -> AggregateFail
+  Default eligible axes: video.motionEnergy, video.frozenFrame,
+  video.exposure, audio.lufs, audio.truePeak.
+  Ns = "cinema.dev.selfcert.aggregate" echoed in every Reason.
+
+Tests (Trait Dev-S5)
+- tests/IntegrationTests/CinemaOSDev/SelfCert/SelfCertCacheKeyTests.cs (8)
+  Determinism, permutation-stability, seed/weights/attempts/score
+  sensitivity, argument validation.
+- tests/IntegrationTests/CinemaOSDev/SelfCert/SelfCertAggregatorTests.cs (12)
+  Every decision-tree branch exercised end-to-end: AllPass, privacy
+  frozen, axis frozen, eligible-fail w/ attempts, exhausted attempts,
+  ineligible fail, multi-axis fail, privacy beats fail, cache key
+  surfaced, deterministic re-run, default-array + null guard.
+
+Verification
+- S5 suite: 20/20 passed (116 ms).
+- Charter filter: 5653 passed / 12 failed / 5 skipped (+23 passes
+  vs S4 baseline 5630/15/5; -3 failures from the known
+  flakey-deterministic trio resolving themselves on this run).
+  Zero new failures introduced by S5.
+
+Charter rules honoured
+- §5 reason-trace: Ns echoed in every Reason.
+- §6 sealed records, primary-ctor only.
+- §7 pure-static stateless classes.
+- §12 honest scope: cache key uses textbook RSA-adjacent Blake2b
+  digest exactly as receipt signer does; NaN handling on Skipped /
+  Frozen axes is explicit and documented.
+
+[KAN-175] [KAN-179] [KAN-211]

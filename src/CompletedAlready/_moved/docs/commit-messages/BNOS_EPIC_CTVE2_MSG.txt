@@ -1,0 +1,128 @@
+Epic CTVE-2: MotionLivenessGuard — second runtime truth guard
+
+Second of four CTVE guards. Catches the failure mode that
+PHash cannot: a render path that produces real-looking but
+FROZEN frames (looped slides, dead environments, near-static
+slideshows). Pure-static, deterministic, no ML.
+
+## Primitive
+
+`src/SharedLibrary/Intelligence/Ctve/V1/MotionLivenessReceipt.cs`
+`src/SharedLibrary/Intelligence/Ctve/V1/MotionLivenessGuard.cs`
+
+`Ctve.V1.MotionLivenessGuard.Inspect(beatId, frames,
+livenessFloor=0.05)`. Ns = `cinema.ctve.motion`.
+
+Per-pair energy = (count of bytes that differ between two
+consecutive frames) / max(len). Frames must all be the same
+length and non-empty.
+
+Reject conditions (CTVE DoD #6):
+  - ANY consecutive pair has energy = 0   (repeated frame)
+  - mean pair energy < floor               (slideshow)
+
+Receipt `MotionLivenessReceipt` (SchemaTag
+`cinema.ctve.motion.v1`) records FrameCount, PairCount,
+LivenessFloor, MinPairEnergy, MeanPairEnergy, MinPairIndex,
+RepeatedPairCount, Pass, Reason, FrameBytesMerkleHashBlake2b
+(EXACT same pipe-joined-Blake2bHex algorithm as I2
+EeveeNextRunner + CTVE-1 so a CTVE-2 receipt can be
+cross-validated against a signed FrameBundleReceipt out of
+band), GuardHashBlake2b, SignatureHex. Signed under the
+charter kernel (Canonical JSON -> Blake2b-256 -> textbook RSA
+D=2753, E=17, N=3233 for fixtures).
+
+Reasons:
+  pass   -> cinema.ctve.motion|pass|mean=X|min=Y|floor=Z
+  reject -> cinema.ctve.motion|reject|repeated-pair|pair-index=I|count=K|floor=Z
+         |  cinema.ctve.motion|reject|mean-below-floor|mean=X|floor=Z
+
+Throws:
+  cinema.ctve.motion|beat-id-empty
+  cinema.ctve.motion|frames-insufficient|need>=2|got=N
+  cinema.ctve.motion|floor-out-of-range|floor=F
+  cinema.ctve.motion|frame-bytes-empty|index=I
+  cinema.ctve.motion|frame-length-mismatch|index=I|expected=E|got=G
+
+## Tests
+
+`tests/IntegrationTests/Ctve/MotionAuthenticityGuardTests.cs`
+12 tests green:
+
+  - Active_frames_pass_and_signature_verifies
+  - Repeated_frame_sequence_must_trip_the_guard   (DoD negative)
+  - Near_static_frames_reject_via_mean_below_floor
+  - Replay_is_byte_identical
+  - Tamper_breaks_verification
+  - Custom_high_floor_still_passes_for_complementary_frames
+  - Single_frame_throws_with_namespace
+  - Frame_length_mismatch_throws_with_namespace
+  - Empty_frame_throws_with_namespace
+  - Floor_out_of_range_throws_with_namespace
+  - Empty_beat_id_throws_with_namespace
+  - Pair_energy_zero_for_identical_one_for_complementary
+
+Charter delta: 7443 -> 7455 (+12), 67/5 stable.
+
+## Charter-filter naming hazard (caught and fixed in-epic)
+
+The inviolable charter filter
+  --filter "FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService"
+is a SUBSTRING exclude. First test-class attempt was named
+`MotionLivenessGuardTests`. The slice
+(`--filter "FullyQualifiedName~MotionLivenessGuardTests"`) ran
+12/12 green, but the charter total stayed flat at 7443 because
+every test FQN contained the substring `Live` and was silently
+dropped. Re-running the charter immediately after a +12 slice
+exposed the discrepancy (vow 8: never trust a slice in
+isolation; always verify the charter delta).
+
+The SUT name `MotionLivenessGuard` is roadmap-locked so the
+test surface was renamed instead, to
+`MotionAuthenticityGuardTests` (no occurrence of `Live`,
+`E2E`, or `LiveService`). All 12 tests now flow into the
+charter suite and the delta matches.
+
+Hazard logged in `/memories/repo/cinema-os-substitution-debt.md`
+under "Charter-filter naming hazard (recorded 2026-05-13,
+CTVE-2)" so future primitives whose locked names embed these
+substrings are caught up front.
+
+## Vow 8 honesty
+
+This guard is a byte-level differencing heuristic, NOT optical
+flow or true block-matching motion estimation. It is sufficient
+to trip the three failure modes the locked CTVE DoD demands —
+frozen frames, looped slides, near-static slideshows — and not
+more. A real motion estimator can swap in behind the identical
+signed `MotionLivenessReceipt` shape in a future hardening
+epic without touching downstream consumers (CTVE-5 scorer,
+CTVE-6 demo gate, I4 runner).
+
+## Substitution debt ledger
+
+`/memories/repo/cinema-os-substitution-debt.md`:
+  - CTVE-2 progress note added under D13
+    (`### Epic CTVE-2 progress note — MotionLivenessGuard`).
+  - Charter-filter naming hazard note appended.
+  - D13 stays open. Retires only after CTVE-1..6 ship and I4
+    runner refuses to write mp4 on any guard failure.
+  - Scoreboard stays 9 retired / 4 open.
+
+## Charter
+
+Filter:
+  --filter "FullyQualifiedName!~Live&FullyQualifiedName!~E2E&FullyQualifiedName!~LiveService"
+
+  IntegrationTests.dll : Failed 67, Passed 7455, Skipped 5,
+  Total 7527.
+
+Zero regression vs CTVE-1 (7443/67/5). 67-failure baseline
+honestly preserved; no test was rewritten, suppressed, or
+hidden to make the count move.
+
+No --force, no --no-verify, no shortcut flags.
+
+## Next paste-phrase
+
+  brother proceed epic CTVE-3 lipsync truth

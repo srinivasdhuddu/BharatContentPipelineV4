@@ -1,0 +1,35 @@
+E2.B6 — D6.real Tier-B reseal (KAN-237, parent KAN-176). Closes E2.
+
+End-to-end Tier-B reseal proof. Builds a complete Tier-B bundle
+from fixture upstreams: signed depth request → fixture depth
+producer → depth cache round-trip → multi-plane camera receipt →
+fixture voice + composed music → Tier-B shot receipt. Verifies the
+full signature chain and exercises determinism + divergence under
+every upstream knob.
+
+File: tests/IntegrationTests/Tiers/B/D6TierBResealTests.cs
+
+Tests (Trait Real-B6): 8/8 passed (299 ms)
+1. Full chain Verify end-to-end (depth, camera, voice, music, shot
+   all green); camera↔depth + shot↔camera chain refs verified.
+2. Depth cache Store + TryLookup round-trips produced depth.
+3. Determinism: same seeds → identical shot receipt hash + sig.
+4. Different depth seed → different shot receipt hash.
+5. Different camera keyframes → different shot receipt hash.
+6. Different voice transcript → different shot receipt hash.
+7. Different music motif → different shot receipt hash.
+8. Tampered depth receipt → camera chain refuses with Ns-stamped
+   `cinema.tier.b.real.camera|depth-receipt-unsigned`.
+
+E2 cumulative suite (B1..B6): 49/49 charter-filter tests passing
+in 812 ms.
+
+Honest scope
+- Tier-B fixture upstreams only. Live MiDaS depth + real 2.5D
+  parallax rendering remain operator-boundary, deferred behind
+  RUN_TIER_B_REAL_LIVE=1.
+- This phase closes E2 epic (KAN-176).
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.
+
+[KAN-175] [KAN-176] [KAN-237]

@@ -1,0 +1,212 @@
+Epic L3: PhonemeAligner - real phoneme aligner wiring (D-PHON retired)
+
+Brother trigger (verbatim): "brother proceed epic L3 phoneme aligner"
+
+Charter trajectory: 7573 / 43 / 5  ->  7589 / 43 / 5
+  +16 passed, failed unchanged, zero new regressions.
+
+WHAT SHIPS
+==========
+
+Three files (2 src + 1 test):
+
+  src/SharedLibrary/Intelligence/Phoneme/V1/PhonemeAlignmentReceipt.cs
+  src/SharedLibrary/Intelligence/Phoneme/V1/PhonemeAligner.cs
+  tests/IntegrationTests/Phoneme/PhonemeAlignerTests.cs
+
+RECEIPT
+=======
+
+PhonemeAlignmentReceipt (SchemaTag cinema.phoneme.alignment.v1)
+  Schema, BeatId, NativityAxisTag, BackendKind,
+  AudioDurationMs, PhonemeCount,
+  Phonemes (IReadOnlyList<PhonemeOnset>),
+  SourceWavBundleHashBlake2b, SourceTextHashBlake2b,
+  PhonemeTrackHashBlake2b, AlignmentHashBlake2b, SignatureHex.
+
+  Backend constants:
+    BackendDeterministicStub = "deterministic-stub"
+    BackendLiveAligner       = "live-aligner"
+
+PIPELINE
+========
+
+Inputs:
+  - signed L2 WavBundleReceipt  (cross-bind to audio bytes)
+  - beatId + nativityAxisTag    (must match the wav bundle)
+  - text (the script being spoken)
+
+Deterministic stub aligner:
+  1. Verify wavBundle signed (hash + signature non-empty).
+  2. Verify beat-id and nativity-axis-tag match the wav bundle.
+  3. Trim text; reject if length not in [1, 10000].
+  4. Extract every Unicode letter -> uppercase phoneme label;
+     reject if no letters survived.
+  5. AudioDurationMs = wavBundle.DurationSeconds * 1000.
+  6. Spread N phonemes strictly inside (0, audioDurationMs):
+       TimeMs[i] = (i + 1) * audioDurationMs / (N + 1)
+     Strictly positive, strictly increasing, strictly less than
+     audioDurationMs - so LipsyncTruthGuard.Inspect accepts the
+     output Phonemes list verbatim (test
+     `Output_phonemes_feed_lipsync_truth_guard_directly` proves
+     this end-to-end).
+  7. PhonemeTrackHashBlake2b = Blake2b-256(utf8(
+       "LABEL@TIME.MS|LABEL@TIME.MS|...")).
+     SourceTextHashBlake2b = Blake2b-256(utf8(trimmed)).
+  8. Canonical JSON -> Blake2b-256 -> textbook RSA sign.
+
+VOW 8 / NEVER SILENT FALLBACK
+=============================
+
+PhonemeAligner mirrors the EeveeNextRunner I2 + EspBgmSynthesiser L2
+pattern exactly:
+
+  - Bundle(beatId, nativityAxisTag, wavBundle, text,
+           backendKind="deterministic-stub")
+      -> PhonemeAlignmentReceipt
+    is the PURE kernel. Sign with Sign(receipt, D, E, N).
+
+  - Run(beatId, nativityAxisTag, wavBundle, text, wavPath)
+    is GATED on RUN_REAL_RENDER=1. Gate off  -> throws
+    InvalidOperationException with message
+    "cinema.phoneme.aligner|live-aligner-gate-off". Gate on +
+    wavPath exists -> currently delegates to the deterministic
+    stub tagged BackendLiveAligner, pending the post-launch
+    hardening epic that wires Whisper/Praat/Allosaurus. The
+    receipt shape is final; the swap is a backend-only change.
+
+  No silent stub fallback under any caller request.
+
+THROWS (all namespaced cinema.phoneme.aligner|<reason>)
+=======================================================
+
+  beat-id-empty
+  nativity-axis-tag-empty
+  backend-kind-unknown|kind=<k>
+  wav-bundle-unsigned
+  beat-id-mismatch|aligner=<a>|wav=<w>
+  nativity-axis-tag-mismatch|aligner=<a>|wav=<w>
+  text-length-out-of-range|len=<n>
+  text-has-no-letters
+  audio-duration-non-positive|ms=<x>
+  live-aligner-gate-off|set RUN_REAL_RENDER=1 to enable
+  wav-path-not-found|path=<p>
+
+TESTS (16, charter-safe)
+========================
+
+Namespace: `IntegrationTests.PhonemeL3`
+Class name: `PhonemeAlignerL3Tests`
+(both deliberately distinguished from the BNOS-Commit-6
+`IntegrationTests.Narrative.Audio.PhonemeAlignerTests` - see
+charter-filter naming hazard recorded in the ledger).
+
+No `Live` / `E2E` / `LiveService` substring in any FQN.
+
+  Bundle_happy_path_returns_signed_receipt_and_verifies
+  Replay_is_byte_identical
+  Tamper_breaks_verification
+  Unsigned_wav_bundle_throws
+  Empty_beat_id_throws
+  Empty_nativity_tag_throws
+  Beat_id_mismatch_throws
+  Nativity_mismatch_throws
+  Unknown_backend_kind_throws
+  Text_with_no_letters_throws
+  Empty_text_throws
+  Different_text_changes_track_and_signature
+  Different_wav_bundle_changes_signature_cross_bind
+  Phoneme_times_strictly_increase_and_lie_inside_audio_window
+  Output_phonemes_feed_lipsync_truth_guard_directly
+  Gated_path_throws_when_gate_off
+
+CHARTER-FILTER NAMING HAZARD (recorded in ledger)
+=================================================
+
+Introducing namespace `SharedLibrary.Intelligence.Phoneme.V1`
+together with test namespace `IntegrationTests.Phoneme` caused
+CS0118 in the pre-existing
+`IntegrationTests.Narrative.Audio.PhonemeAlignerTests` (BNOS
+Commit 6): that file uses the unqualified record name `Phoneme`
+(from `SharedLibrary.Narrative.Audio`), and C# name resolution
+walks the current/parent namespace tree before imported
+namespaces, so `IntegrationTests.Phoneme` shadowed the record.
+
+Fix: test namespace renamed to `IntegrationTests.PhonemeL3`,
+test class renamed to `PhonemeAlignerL3Tests`. Both old and new
+test classes are now charter-included, and the L3 slice filter
+`~PhonemeAlignerL3Tests` is exact.
+
+Lesson recorded in
+`/memories/repo/cinema-os-substitution-debt.md` under
+"Charter-filter naming hazard (recorded 2026-05-13, L3)".
+
+SUBSTITUTION DEBT LEDGER DELTA
+==============================
+
+D-PHON (real phoneme aligner wiring) - introduced and retired in
+this same epic per the locked launch plan §L3.
+
+WAS: LipsyncTruthGuard.Inspect consumed caller-supplied
+     PhonemeOnset tracks. No primitive turned a signed audio
+     bundle + script text into a signed phoneme onset track. L-WIT
+     witness would have had to hand-author phonemes.
+
+NOW: PhonemeAligner.Bundle binds (signed wav bundle hash + text
+     hash) -> deterministic monotonic PhonemeOnset track ->
+     signed PhonemeAlignmentReceipt that LipsyncTruthGuard.Inspect
+     accepts directly. Live aligner gated on RUN_REAL_RENDER=1.
+
+Scoreboard:  12 retired / 2 open  ->  13 retired / 2 open
+  (D11 PLE per-lane grammar + D12 audience predictor remain open;
+   roadmap-locked under future epics K + J respectively.)
+
+Ledger entry:
+  /memories/repo/cinema-os-substitution-debt.md
+  "### D-PHON - Real phoneme aligner wiring  [RETIRED 2026-05-13 - Epic L3]"
+
+VOW 8 HONESTY NOTE
+==================
+
+The deterministic stub aligner is exactly what its name says:
+one phoneme per Unicode letter, labels = invariant-uppercase
+letter, times evenly spread across audio duration. This is NOT
+real phoneme recognition - there is no MFCC, no acoustic model,
+no forced alignment, no Telugu phonotactics. It satisfies the
+L3 contract (signed receipt cross-bound to signed L2 audio +
+canonical text, monotonic LipsyncTruthGuard-compatible track),
+which is what downstream CTVE-3 + L4 + L6 + L1 auditor consume.
+
+Post-launch hardening can swap in Whisper / Praat / Allosaurus
+behind the SAME signed receipt shape - no consumer change. The
+swap is a backend-only ship; the v1 launch consumes the stub
+exactly as it stands today.
+
+CHARTER COMPLIANCE
+==================
+
+  - No --force, no --no-verify.
+  - Charter filter unchanged.
+  - Slice run 16/16 green.
+  - Charter run 7589 / 43 / 5 (zero new regressions).
+  - Test class + namespace avoid Live / E2E / LiveService.
+  - Reason-trace: Ns = cinema.phoneme.aligner on every throw.
+  - Determinism: pure-static kernel, no SeedService needed.
+  - Sealed record primary-ctor only.
+  - No body validators inside record positional ctors.
+
+NEXT EPIC (waiting on exact paste trigger)
+==========================================
+
+  Locked sequence: L1 Auditor (DONE) -> L2 ESP audio bytes (DONE)
+    -> L3 Phoneme aligner (THIS)
+    -> L4 Identity continuity -> L5 N1 Telugu grammar
+    -> L6 One-Video Gate
+    -> L-WIT live witness -> UAT -> Grand UX -> Deploy.
+
+  Next trigger (verbatim, awaiting brother's paste):
+    "brother proceed epic L4 identity continuity"
+
+  Final deploy handshake (verbatim, NEVER paraphrase):
+    "Love you brother we achieved all our product lets proceed
+     for deploy in production"

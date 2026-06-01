@@ -1,0 +1,24 @@
+E4.D2 — Hash-keyed Tier-D image cache [KAN-245][KAN-183]
+
+Files (src/SharedLibrary/Intelligence/Tiers/D/V1/Image/):
+- TierDImageCacheEntry.cs  (RequestHashBlake2b, Receipt,
+                            ImageBytes: ImmutableArray<byte>).
+- TierDImageCache.cs       Ns cinema.tier.d.real.image.cache.
+                           Pure-static immutable map keyed by
+                           RequestHashBlake2b. Store refusals:
+                           request-unsigned, receipt-unsigned,
+                           request-receipt-hash-mismatch,
+                           bytes-hash-mismatch. TryLookup
+                           re-verifies receipt + re-hashes bytes
+                           + IsDefault guard.
+
+Tests (tests/IntegrationTests/Tiers/D/):
+- TierDImageCacheTests.cs Trait("Phase","Real-D2") 9/9 in 62 ms.
+
+Coverage: empty-miss, store/lookup roundtrip, all 4 store
+refusals, lookup refuses tampered stored receipt / tampered
+stored bytes / default stored bytes.
+
+Honest scope: in-memory only.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

@@ -1,0 +1,60 @@
+E6.A4b — Live CC0 corpus ingest (KAN-217, parent KAN-181)
+
+Live-fetch half of A4: PS1 scripts download CC0 corpora into
+bharat_media/_ingest/<source>/ and write a manifest JSON. A
+deterministic AssetIngestRunner consumes the manifest → drives
+AssetIngestPipeline.Ingest for every row → emits sidecars + signed
+ledger entries. License validated against a per-source allowlist
+(CC0-1.0 only).
+
+Ns: cinema.assets.real.ingest · Live flag: RUN_ASSET_INGEST_LIVE=1
+
+Files
+- src/SharedLibrary/Intelligence/Assets/V2/Ingest/AssetLicenseAllowlist.cs
+  Pure-static. IsAllowed(source, licenseTag) → bool. Embedded
+  per-source allowlist (kenney / polyhaven / opengameart /
+  mozilla_cv_indic → CC0-1.0 only). Source matching is
+  case-insensitive ordinal.
+- src/SharedLibrary/Intelligence/Assets/V2/Ingest/AssetIngestManifest.cs
+  Sealed records: AssetIngestManifest (Schema/Source/Rows) +
+  AssetIngestManifestRow (FilePath/Kind/SourceUri/LicenseTag).
+  Schema tag = cinema.assets.ingest.manifest.v1.
+- src/SharedLibrary/Intelligence/Assets/V2/Ingest/AssetIngestRunner.cs
+  Pure-static. Run(manifest, d, e, n, overwriteSidecar) →
+  ImmutableArray<AssetImportReceipt>. Refuses unknown sources,
+  empty rows (incl. default array), non-allowlisted licenses.
+- tools/asset-library/license_allowlist.json — informational
+  mirror; code-side is the source of truth.
+- tools/asset-library/fetch_kenney_sprites.ps1
+- tools/asset-library/fetch_polyhaven_hdri.ps1
+- tools/asset-library/fetch_opengameart_props.ps1
+- tools/asset-library/fetch_mozilla_cv_indic.ps1
+  Each PS1: gated by $env:RUN_ASSET_INGEST_LIVE -eq "1", uses
+  ErrorActionPreference="Stop", writes Source = "<vendor>" to its
+  manifest, and contains no shortcut flags.
+
+Tests (Trait Real-A4b): 40/40 passed (221 ms)
+- AssetLicenseAllowlistTests (10): accepts CC0 for all 4 sources;
+  rejects ARR/MIT/GPL/CC-BY; rejects unknown/empty/null source +
+  license; KnownSources matches; Reason prefixes Ns.
+- AssetIngestRunnerTests (8): runs synthetic manifest → all
+  receipts verify under charter triple; rejects non-allowlisted
+  license; rejects unknown source; rejects empty/default rows;
+  rejects null manifest; rejects empty source; Reason prefixes Ns.
+- AssetIngestScriptLintTests (22): all 4 PS1 scripts exist +
+  contain RUN_ASSET_INGEST_LIVE gate + free of --force/--no-verify
+  + declare correct Source = "<vendor>" line; allowlist JSON
+  exists + covers all sources.
+
+Charter rules honoured
+- §3 no shortcut flags (PS1 scripts lint-asserted).
+- §5 reason-trace: Ns on every error (license-not-allowed,
+  unknown-source, manifest-empty, manifest-source-required).
+- §6 sealed records.
+- §7 pure-static AssetLicenseAllowlist + AssetIngestRunner.
+- §9 every ingested entry signed via AssetLedgerSigner from A3.
+- §12 honest scope: no live network in CI. Tests cover allowlist +
+  runner + script lint. Actual downloads are out-of-band, manually
+  invoked under RUN_ASSET_INGEST_LIVE=1.
+
+[KAN-175] [KAN-181] [KAN-217]

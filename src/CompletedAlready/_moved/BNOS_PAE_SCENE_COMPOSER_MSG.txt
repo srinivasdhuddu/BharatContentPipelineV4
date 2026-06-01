@@ -1,0 +1,145 @@
+BNOS-PAE-SCENE-COMPOSER: deterministic per-shot scene assembly
+(§3.3b SceneComposer — completes §3.3).
+
+WHY
+---
+13_PROCEDURAL_ASSET_NOTE.md §3.3 promised a "pure-static composer
+taking a UPC PerformancePlan shot list and deterministically placing
+environment archetype, camera per CinematicAttention.Derive, lights
+per material packet's expected response, characters per beat
+blocking with foot IK to ground plane, and props." §3.3a landed the
+parametric env library; this commit lands the composer proper that
+consumes it and emits a signed SceneSpec — the seam the existing
+EeveeRenderScriptEmitter is meant to render from.
+
+WHAT
+----
+A pure-static, integer-precise composer with a sealed SceneSpec
+output. The composer never invents blocking or attention intensity
+(those are the beat planner's and CinematicAttentionDeriver's jobs);
+it deterministically TRANSLATES already-decided inputs into camera
+pose, three-light rig, foot-IK'd character placements, and a prop
+scatter, then signs the result.
+
+  src/SharedLibrary/Intelligence/Pae/V1/
+    SceneBlocking.cs        per-character beat blocking input
+                             (Role, AssetRequestHash, anchor, facing).
+    SceneInput.cs           composer input — references upstream
+                             UpcPerformancePlanReceipt by hash only,
+                             so no transitive UPC type coupling.
+    SceneSpec.cs            schema rcos.scene.spec.v1
+                             sealed records, primary-ctor only:
+                             CameraPose, LightSpec, CharacterPlacement,
+                             PropPlacement, SceneSpec.
+    SceneComposer.cs        Ns "rcos.scene"
+                             Compose / Sign / Verify, pure-static.
+
+DERIVATION RULES (all integer arithmetic, no floats in the
+canonical form — sin/cos are doubles internally but the result is
+rounded to int cm before serialization)
+-------------------------------------------------------------------
+Foot-IK:
+  Every CharacterPlacement.Z = env.GroundElevationCm.
+  For ForestPond (-40 cm) characters sit sunken; for VillageSquare/
+  TempleCourtyard/PalaceHall/MountainValley (0 cm) they stand on
+  the world plane. This is the §3.3 "foot IK to ground plane"
+  promise made literal.
+
+Camera per attention intensity (0..100):
+  Distance(cm) = 400 - (400-120) * intensity / 100
+                 (linear 400cm wide -> 120cm tight)
+  Focal(mm)    = 35 + (85-35) * intensity / 100
+                 (35mm wide -> 85mm tight)
+  Camera positioned BEHIND focal character along facing axis at
+  Distance; height = ground + 160cm eye-line; LookAt = focal anchor
+  at ground + 140cm chest level.
+
+Three-light rig from env recipe:
+  Key  = env.KeyLightAzimuthDeg, distance 300cm, height clamped
+         to ground + max(60, env.KeyLightElevationDeg*6), lumens
+         = env.KeyLightLumens, temperature 5400K.
+  Fill = key azimuth + 180deg, distance 260cm, ground + 140cm,
+         lumens = key/2 (integer truncation), 4200K.
+  Rim  = key azimuth +  90deg, distance 240cm, ground + 220cm,
+         lumens = key/3, 6500K.
+
+Props scatter:
+  count = min(256, env.PropDensityPerHundredM2 * extent_m^2 / 100)
+  LCG seeded from (env.LayoutSeed XOR input.PropSeed) generates
+  (x, y, rot) per slot. Each candidate must clear every character
+  anchor by >= 80cm (squared distance check); reject-and-retry up
+  to (count*32) iterations, then accept to guarantee termination.
+
+SIGNING CONTRACT
+----------------
+Canonical JSON (sealed record stripped of SceneHash + SignatureHex)
+-> Blake2b-256 -> textbook RSA, mirroring AssetManifestSigner
+exactly. Verify recomputes the canonical hash and runs
+BigInteger.ModPow(sig, e, n) == hash%n.
+
+REFUSALS (no quiet downgrade)
+-----------------------------
+  plan-hash-empty                shot-id-empty
+  material-binding-empty         utc-empty
+  blocking-empty                 blocking-role-empty
+  focal-role-empty               focal-role-not-in-blocking|role=<r>
+  attention-out-of-range|value=<v>    (must be 0..100)
+
+CHARTER COMPLIANCE
+------------------
+  * Sealed records, primary-ctor only.                            [PASS]
+  * Pure-static composer + signers.                               [PASS]
+  * Ns "rcos.scene" echoed in every refusal + failure path.       [PASS]
+  * Canonical JSON -> Blake2b-256 -> textbook RSA.                [PASS]
+  * Fixture triple D=2753 E=17 N=3233 / fixed UTC 2026-05-04...   [PASS]
+  * Determinism: identical SceneInput -> byte-identical hash + sig
+    (proven by Compose_IsByteIdenticalForIdenticalInput).         [PASS]
+  * No --force / --no-verify / shortcut flags.                    [PASS]
+  * Integer-precise canonical form (sin/cos rounded to int cm).   [PASS]
+
+TEST RESULTS
+------------
+New: tests/IntegrationTests/Pae/SceneComposerTests.cs
+  Trait Phase=Pae-Scene-Composer: 24 tests, 0 failed.
+  Coverage:
+    Determinism: byte-identical replay, shot/propseed/env/material
+      changes all produce distinct SceneHash.
+    Foot-IK: characters sit at env.GroundElevationCm (ForestPond
+      sunken to -40 cm; VillageSquare flat at 0 cm).
+    Camera framing: attention=0 -> 400cm/35mm; attention=100 ->
+      120cm/85mm; camera looks at focal anchor.
+    Lights: fill = key/2, rim = key/3, all roles correctly tagged.
+    Props: bounded <= 256; 80cm clearance from every character
+      anchor; identical inputs -> identical layout; different
+      propSeed shifts layout.
+    Signing: Verify round-trip; tampered FocalLengthMm fails verify;
+      empty hash/sig fails verify.
+    Refusals (Theory ×8): all empty-field and out-of-range refusals,
+      plus focal-role-not-in-blocking with role echo.
+
+Pae namespace (charter filter):
+  before: 142 passed / 0 failed
+  after:  166 passed / 0 failed (+24 new SceneComposer tests).
+
+Full suite (charter filter):
+  before: 9468 passed / 72 failed / 5 skipped
+  after:  9492 passed / 72 failed / 5 skipped (+24 passes, 0 new
+          failures; 72 pre-existing PipelineApi failures unchanged).
+
+NOT IN SCOPE
+------------
+- Wiring SceneSpec into EeveeRenderScriptEmitter. The emitter
+  currently accepts a separate "draft" type; bridging SceneSpec -> 
+  emitter is the natural next commit but touches the render path
+  surface (a different axis). Doing it inside this commit would
+  conflate scene composition with render dispatch.
+- CinematicAttention -> AttentionIntensity bridging. The composer
+  honestly takes the intensity as input; the upstream wiring from
+  CinematicAttentionDeriver belongs in the journey-host glue layer
+  that already knows about UPC receipts.
+- Real Geometry-Nodes scatter for props. PropPlacement is an
+  integer (x, y, rot) list — the bpy emission that turns it into a
+  GN scatter is the renderer's job and out of scope here.
+- Cache key extension to (Plan, Env, Material, Shot). Will land on
+  the §3.4 AssetCache axis once SceneSpec is wired into the
+  render path.

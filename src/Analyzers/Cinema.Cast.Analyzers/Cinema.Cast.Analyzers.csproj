@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Bharat Cinema OS · Phase U sub-step U.4 · Roslyn analyzer project.
+
+    Implements the build-time half of Charter Rule 13: forbidden proper-noun
+    literals (krishna / arjuna / kurukshetra / mahabharata / bhagavad /
+    rama / sita) must not appear in *.cs sources outside the signed
+    allow-list (path prefixes) and outside per-line allow-tags
+    (AIM-REF: / FORBIDDEN-LITERAL-ALLOWED: / QUARANTINE-PILOT:).
+
+    Targets netstandard2.0 by Roslyn analyzer convention. CANNOT
+    reference SharedLibrary (different TFM). Parity with the signed
+    manifest is enforced by the PhaseURoslynAnalyzerLockGate.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <!-- RS2008: release tracking is procedural; suppress until U.4.b shipping step. -->
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" PrivateAssets="all">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

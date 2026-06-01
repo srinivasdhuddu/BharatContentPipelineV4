@@ -1,0 +1,32 @@
+E2.B3 — Tier-B fixture depth producer (KAN-234, parent KAN-176)
+
+Deterministic fixture depth producer. NOT real MiDaS. Live MiDaS
+inference remains operator-boundary, gated behind
+RUN_TIER_B_REAL_LIVE=1, deferred.
+
+Files under src/SharedLibrary/Intelligence/Tiers/B/V1/Depth/
+- TierBDepthProduction.cs sealed record
+  (SignedReceipt, DepthBytes: ImmutableArray<byte>).
+- ITierBDepthProducer.cs producer interface.
+- FixtureTierBDepthProducer.cs sealed class; Ns
+  `cinema.tier.b.real.depth.producer`. Refuses unsigned. Emits
+  WidthPx*HeightPx*2 bytes from concatenated Blake2b-256 of
+  "fixture-depth:"+reqHash+":"+i, signs receipt.
+
+Tests (Trait Real-B3): 7/7 passed (61 ms)
+1. Refuses unsigned request (Ns-stamped).
+2. Deterministic for same signed request (bytes + receipt).
+3. Different seeds → different bytes + receipt hash.
+4. Bytes length = WidthPx*HeightPx*2.
+5. Bookkeeping echoed (width, height, ModelTag,
+   MimeType=application/x-depth16).
+6. Produced receipt Verify true.
+7. Producer→cache interop: Store + TryLookup round-trips.
+
+Honest scope
+- Fixture only — Blake2b-derived noise, not depth.
+- Live MiDaS producer deferred behind RUN_TIER_B_REAL_LIVE=1.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.
+
+[KAN-175] [KAN-176] [KAN-234]

@@ -1,0 +1,18 @@
+E8.R5 — Regen proposal emission [KAN-309][KAN-189]
+
+Surface (`src/SharedLibrary/Intelligence/Regen/V1/Proposal/`):
+
+* `RegenProposal(Schema, ReceiptHashBlake2b, Allowed, ReasonCode,
+  AttemptCount, CounterfactualReason, NeverGatesDeterminism,
+  ProposalHashBlake2b, SignatureHex)` schema
+  `cinema.reflect.regen.proposal.v1`. NeverGatesDeterminism=true.
+* Pure-static `RegenProposer.Propose` Ns
+  `cinema.reflect.regen.proposal`. Counterfactual
+  `cinema.reflect.regen.proposal|allowed:<bool>|reason:<code>|attempts:<n>`.
+* CIL #1 (proposal-only, scored) + CIL #3 (counterfactual on every
+  output) honoured.
+
+Refusals (2): policy-unsigned, chain-unsigned.
+
+Tests `Phase=Real-Regen-R5` — 8/8 in 74 ms charter triple. Charter
+§3 §5 §6 §7 §9 §12 honoured.

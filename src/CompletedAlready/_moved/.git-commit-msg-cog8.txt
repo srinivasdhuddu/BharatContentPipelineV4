@@ -1,0 +1,32 @@
+[COGNITIVE-LOCK Phase 8.1-8.5 + Playwright 61] Outcome Prediction
+
+— OutcomePredictorModel : ICognitiveModel<OutcomeInput, EngagementScore>.
+  · 32-feature Blake2b extraction over recipe|multilingual|parallax|cinematic|seed.
+  · Per-audience linear heads (retention, shares, quality) — weights derived
+    from "VL.cog.cil.outcome|<head>|<aud>|<trainedOnSeed>" via Blake2b-256
+    mapped to ((b/127.5)-1)*0.5 ∈ [-0.5,0.5].
+  · Sigmoid → triple in [0,1]; composite = 0.5·r + 0.3·q + 0.2·s.
+  · Requested audience receives a deterministic +1 bus-score boost so the
+    CILBus surfaces it as Top while underlying engagement triples remain
+    comparable across calls; other audiences become counterfactuals.
+  · Version.WeightsHash = Blake2b-128 over invariant-culture stringified
+    weights for all 3 audiences × 3 heads — stable across instances.
+
+— OrchestratorService.Controllers.OutcomeController:
+  POST /api/cil/outcome/predict, GET /api/cil/outcome/audiences.
+  Process-singleton InMemoryCognitiveInferenceCache.
+
+— Tests (xUnit, 8 new):
+  · Bit-exact triple + digest across two cache instances.
+  · Heads ∈ [0,1].
+  · Counterfactual is a different-audience triple.
+  · Tampering recipeHash ⇒ |Δretention| ≥ 1e-3 + digest flip.
+  · Different audience ⇒ different Top triple.
+  · allScores carries all three audience tags.
+  · Empty recipeHash throws ArgumentException.
+  · Identical repeat call hits cache once.
+
+— Playwright 61-outcome-prediction.spec.ts (3 specs, gated RUN_INNOVATION_LOCK=1).
+
+— Ledger flipped: Phase 8 → 🟢 gate-ready.
+— Suite 4269/0/5 → 4277/0/5.

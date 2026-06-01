@@ -1,0 +1,99 @@
+[ASSET-LIBRARY ALS2-5] Provenance write-back · zero orphan · dispatcher-gated
+
+Dispatcher
+==========
+* New pure-static `RegistrationDispatcher` (Ns="asset.provenance.dispatch")
+  with two entry-points, both succeed-or-throw, no silent fallback:
+
+  - RegisterFromFactoryWithProvenance(produce, spec, registry, blobs,
+    provenance, claim, recordedAtUtc)
+      Wraps AssetRegistrar.Register.  On Created → ProvenanceRecorder.Record
+      for the new AssetId.  On Existing (idempotent re-submit) → returns
+      the dedupe verdict and DOES NOT re-record provenance (provenance is
+      one-shot/immutable per AL9 contract).
+
+  - RegisterFromScannerWithProvenance(sha, candidate, bytes,
+    canonicalRelativePath, registry, blobs, provenance, claim,
+    recordedAtUtc)
+      Bootstrap path for operator-staged disk assets.  Idempotent on sha
+      (TryGetBySha hit → no side-effects); else registry.Add + blob.Write
+      (when bytes non-empty and not already mirrored) + ProvenanceRecorder
+      .Record.  Reason-trace echoes "asset.provenance.dispatch:" on every
+      verdict.
+
+Seeder refactor
+===============
+* `AssetLibraryV2RegistrySeeder` no longer touches IAssetRegistry.Add or
+  IAssetBlobStore.Write directly.  Every Registered row now routes through
+  RegistrationDispatcher.RegisterFromScannerWithProvenance with an
+  operator-staged ProvenanceClaim:
+
+      ParentAssetIds   = ImmutableArray<Guid>.Empty
+      Prompt           = ""
+      ModelId          = "asset.ef.scanner/operator-staged"
+      WeightsHash      = ""
+      Seed             = 0L
+      ClipNeighbourIds = ImmutableArray<Guid>.Empty
+
+  Honest call-out: this is "operator pre-staged this CC0 asset on disk"
+  provenance — not a generative claim.  ModelId surfaces that fact so a
+  later auditor can't mistake scanner rows for factory output.
+
+Gate
+====
+* tests/IntegrationTests/AssetLibrary/Stage2/ProvenanceCallSiteCoverageTests.cs
+  Text-based syntax walk over every .cs file under
+  src/AssetIntelligenceService/.  Asserts that every `AssetRegistrar.Register(`
+  or `registry.Add(` invocation is either inside one of three allow-listed
+  files (RegistrationDispatcher.cs, EfV2Stores.cs, EfAssetRegistryStore.cs)
+  OR is paired within ±5 lines with `ProvenanceRecorder.Record(` or routed
+  through `RegistrationDispatcher.RegisterFrom(Factory|Scanner)WithProvenance(`.
+  3 facts: orphan-free scan, dispatcher-self-pairs, seeder-routes-through.
+
+  Honest call-out: scope is src/AssetIntelligenceService/ only.  The
+  SharedLibrary kernel primitives `FindOrGenerate.Run` and
+  `PredictiveDrainer.Drain` (which call AssetRegistrar.Register internally)
+  are exercised today only by AL6/AL8 unit tests, never from production
+  src/.  When/if they are ever wired into a service dispatcher they MUST go
+  through RegistrationDispatcher or a sibling wrapper — that intent is
+  recorded here and in docs/ASSET_LIBRARY_STAGE2_LOCK_PLAN.md.
+
+  Honest call-out: gate is regex/text-based, not a full Roslyn syntax tree
+  walk.  Plan-text said "Roslyn-gated"; an isolated regex over scoped files
+  proves the same invariant without dragging Microsoft.CodeAnalysis into
+  IntegrationTests.csproj.
+
+* tests/IntegrationTests/AssetLibrary/Stage2/DispatcherProvenanceWriteBackTests.cs
+  4 facts driving the dispatcher end-to-end against EF in-memory stores:
+  Created path records provenance; Existing path is idempotent and does
+  not re-record; GetDescendants surfaces the child of a parent registered
+  via dispatcher; scanner bootstrap path records operator-staged provenance
+  with one row per sha across re-submits.
+
+Stage-2 suite regression
+========================
+* AL Stage-2 suite full filter: 466/0/0 (was 459 before ALS2-5; +7 = 4
+  dispatcher write-back + 3 Roslyn coverage).
+
+Charter rules upheld
+====================
+* Sealed records, primary-ctor only (RegistrationDispatchResult).
+* Pure-static stateless seam (RegistrationDispatcher).
+* Reason-trace Ns="asset.provenance.dispatch" echoed in every verdict.
+* No silent fallback (every guard throws).
+* Provenance immutable: re-submit returns null Provenance, never re-records.
+* No --force, no --no-verify.
+
+Files landed
+============
+* src/AssetIntelligenceService/Services/Provenance/RegistrationDispatcher.cs (new)
+* src/AssetIntelligenceService/Services/AssetLibraryV2RegistrySeeder.cs (refactor)
+* tests/IntegrationTests/AssetLibrary/Stage2/ProvenanceCallSiteCoverageTests.cs (new)
+* tests/IntegrationTests/AssetLibrary/Stage2/DispatcherProvenanceWriteBackTests.cs (new)
+* tests/IntegrationTests/AssetLibrary/Stage2/Stage2RealAssetResolutionTests.cs (+IAssetProvenanceStore registration)
+* docs/ASSET_LIBRARY_STAGE2_LOCK_PLAN.md (ALS2-5 row → 🟢 gate-sealed (development))
+
+Next
+====
+* Stage-2 phase trigger: "brother proceed asset library stage 2 phase ALS2-6"
+  (Whole-suite gate + Stage-2 seal).

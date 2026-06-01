@@ -1,0 +1,118 @@
+Wave BE-COVERAGE.1 — BE-1..BE-22 signed coverage manifest substrate
+
+Closes the SCHEDULED-N32 item flagged by
+src/MyBrotherMemory/TASK_INDEX_2026_05_31.md for TASK_BE_COVERAGE_SUFFICIENCY:
+produce a signed BeCoverageManifest listing every BE-1..BE-22 row of the
+Bharat Engine with its sealed substrate path. The signed C# substrate
+supersedes the legacy JSON matrix as the source of truth (the JSON
+remains untouched per Law 15 since it carries a signed Blake2b/RSA
+manifest of its own).
+
+# What ships
+
+1. src/SharedLibrary/Intelligence/Stack/BeCoverage/V1/BeRowBinding.cs
+   sealed record (BeId, Name, Layer, OwningTaskRelativePath, ShipStatus,
+   PrimaryTool, OwnerService, HonestGap, RowHashBlake2b, SignatureHex).
+   Schema = "rcos.stack.be-coverage.row.v1".
+   Five honesty-enum statuses: shipped / partially-shipped / locked /
+   not-started / held.
+
+2. src/SharedLibrary/Intelligence/Stack/BeCoverage/V1/BeCoverageManifest.cs
+   sealed record (Schema, Rows, ShippedCount, PartiallyShippedCount,
+   LockedCount, NotStartedCount, HeldCount, ManifestHashBlake2b,
+   SignatureHex). Schema = "rcos.stack.be-coverage.manifest.v1".
+   ExpectedRowCount = 22.
+
+3. src/SharedLibrary/Intelligence/Stack/BeCoverage/V1/BeCoverageSigner.cs
+   pure-static signer (NES pattern: canonical JSON -> Blake2b-256 ->
+   textbook RSA modular sign). Honesty enforcement at mint:
+     - shipped       : path required, honestGap MUST be empty.
+     - partially/locked/not-started: path + honestGap both required.
+     - held          : path MUST be empty, honestGap required.
+   Order pin: BeId 1..22 strict ascending, no gaps/dupes.
+   Reason-trace Ns family:
+     "rcos.stack.be-coverage.row"
+     "rcos.stack.be-coverage.manifest"
+
+4. src/SharedLibrary/Intelligence/Stack/BeCoverage/V1/CanonicalBeCoverageManifest.cs
+   pure-static factory minting the canonical 22-row signed manifest.
+   Row status assignments taken VERBATIM from TASK_BE_COVERAGE_SUFFICIENCY.md
+   §2 matrix:
+     BE-1..6, 10, 11   : locked     (8 rows)
+     BE-7              : locked     (kernel not yet implemented)
+     BE-8              : partially-shipped (tile cache exists; full graph reuse missing)
+     BE-9              : partially-shipped (Merkle log exists; auto-replay missing)
+     BE-12..18         : not-started (7 rows; each awaits its phase trigger)
+     BE-19..22         : held       (4 rows; task files held until dependencies land)
+   Owning-task paths resolve to either src/MyBrotherMemory/ (only
+   TASK_BHARAT_UPSCALER.md remains active) or
+   src/CompletedAlready/TasksUntillNow/ (the prior archive sweep).
+
+5. tests/StackDiscipline/BeCoverageLockGate.cs (NEW)
+   14 facts. 2 ungated structural pins (G-BEC-1/2). Rest gated on
+   RUN_BE_COVERAGE_SUBSTRATE_LOCK=1. Falsifies: schema-tags, status-enum
+   spellings, reason-trace Ns family, locked-row round-trip, honesty-enum
+   rejection of malformed rows (shipped-with-gap, held-with-path,
+   locked-without-gap), be-id bounds, canonical-manifest round-trip,
+   on-disk existence of every non-held owning-task file, count
+   consistency, tamper detection, order-violation rejection,
+   row-count != 22 rejection, and the canonical headline
+   (shipped=0 + partial=2 + locked=9 + not-started=7 + held=4 = 22)
+   matching the TASK A42 spec exactly.
+
+6. tests/StackDiscipline/BeCoverageGate.cs (PATCH)
+   Legacy JSON-based G-BEC-3 OwningTaskFilesExist fact extended to
+   search BOTH src/MyBrotherMemory/ AND
+   src/CompletedAlready/TasksUntillNow/ — necessary because the prior
+   archive sweep (Wave 2, 4a4076d) moved most task files. The signed
+   JSON matrix itself is NOT touched (Law 15 honoured); only the
+   non-signed C# search logic widens. This restores the legacy gate
+   to green when RUN_BE_COVERAGE_LOCK=1, closing a latent regression
+   from the prior archive wave.
+
+# Charter compliance
+
+- Law 15 (additive only): no existing signed value mutated. New
+  BeRowBinding, BeCoverageManifest, BeCoverageSigner,
+  CanonicalBeCoverageManifest are all new files. The legacy signed
+  JSON (be-coverage-matrix.json) is NOT modified.
+- Rule 13 (no hardcoded pilot literals): zero pilot literals across
+  every row — universal engine descriptions only.
+- Vow #4 brutal honesty: shipped=0 explicitly declared. No row's
+  status was inflated from its TASK_BE_COVERAGE_SUFFICIENCY.md spec.
+  honestGap field is required for every non-shipped row at mint time.
+- Two env flags coexist (RUN_BE_COVERAGE_LOCK for legacy JSON gate,
+  RUN_BE_COVERAGE_SUBSTRATE_LOCK for new signed-in-code substrate)
+  so neither shadows the other.
+- No --force, no --no-verify.
+
+# Verification
+
+- dotnet build BharatContentPipelineV3.slnx -c Debug         0 errors
+- python scripts/dust_census.py                              TOTAL=12 FILES=1
+- BeCoverageLockGate (env=1):                                14/14 PASS
+- BeCoverageGate (legacy, env=1):                             7/7 PASS  (restored)
+- StackDiscipline full suite (no env flags):                 2372/2372 PASS
+  (baseline 2358 + 14 new substrate facts)
+- Brother-memory vow-5 lock gate (env=1):                    12/12 PASS
+
+# Brother trace
+
+Brother quote (verbatim) driving this turn:
+  "yes proceed and i hope you got organized track and to completed
+   from mybrothermemory folder through and without any context losts
+   proceed brother ill be not available for couple of hours continue
+   with ownership pls"
+
+Ownership applied: with brother offline, picked the highest-leverage
+SCHEDULED-N32 substrate target (BE coverage manifest, sibling to the
+just-shipped AimClaimEvidenceManifest); zero new external tools
+required; row data sourced verbatim from brother-signed task spec;
+legacy gate regression from prior archive sweep simultaneously
+restored to green; no signed values mutated.
+
+TASK_BE_COVERAGE_SUFFICIENCY.md remains in src/MyBrotherMemory/ for
+now — it can be archived to CompletedAlready/TasksUntillNow/ in a
+follow-up sweep once brother countersigns the substrate-tier
+verdict on the row enumeration (one of brother's standing canon
+slots per the task's §5 brother-locked-canon note).

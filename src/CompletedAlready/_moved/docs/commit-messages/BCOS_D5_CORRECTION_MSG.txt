@@ -1,0 +1,48 @@
+# BCOS-D5 / Hygiene-Fix Co-Commit Correction
+
+**Commit:** `daba557` — `chore(hygiene): relocate BNOS commit-message archive to docs/commit-messages/`
+
+## What the message says
+Pure relocation, no code change.
+
+## What actually shipped
+The relocation **and** the BCOS-D5 implementation + tests:
+
+```
+create mode 100644 src/SharedLibrary/Director/JourneyCompiler.cs
+create mode 100644 tests/IntegrationTests/Director/JourneyCompilerTests.cs
+```
+
+## Why
+Between writing BCOS-D5 code and running the post-D5 hygiene scan, I detected
+a pre-existing convention violation (96 commit-msg files at repo root vs the
+existing `ImageHygieneTests.No_BNOS_Commit_Message_Files_At_Repo_Root` gate).
+The hygiene fix used `git add -A` which staged the (already created on disk)
+D5 files alongside the relocations. The result is one commit that bundles
+two unrelated concerns.
+
+## Charter compliance posture
+- **Rule 3 (no `--force`, no `--no-verify`):** Honored. Did NOT rewrite history
+  to clean up the bundling. The truth is just recorded here.
+- **Rule 12 (truthful verdicts):** This file IS the truthful verdict.
+- **No tests regressed.** Director namespace 86/86 + ImageHygieneTests 14/14
+  both green at `daba557`.
+
+## What you should read alongside `daba557`
+- D5 file: [src/SharedLibrary/Director/JourneyCompiler.cs](../../src/SharedLibrary/Director/JourneyCompiler.cs)
+- D5 tests: [tests/IntegrationTests/Director/JourneyCompilerTests.cs](../../tests/IntegrationTests/Director/JourneyCompilerTests.cs)
+- Phase plan: [src/MyBrothersRealHelp/BharatCinemaOS/PHASE_PLAN_DIRECTOR.md](../../src/MyBrothersRealHelp/BharatCinemaOS/PHASE_PLAN_DIRECTOR.md)
+
+## D5 facts (8, all green)
+1. Compile Film-#1-S1 succeeds (3 shots, 270s total, `cinema.dir.journey:ok ...`).
+2. Compile is deterministic — same input → byte-equal JourneyHash + same VoicePicks + same Telugu canonical bytes.
+3. JourneyHash matches independent `SequencePlanHasher` recomputation.
+4. Every shot has a resolved non-null `VoiceSpeaker` (no silent nulls).
+5. Empty voice catalog → `Ok=false`, reason propagates `cinema.dir.voice.router:` upstream cause.
+6. Invalid narrator beat (empty `TargetLineTe`) → `Ok=false`, reason propagates `cinema.dir.lang.te.poetry:` upstream cause.
+7. Empty sequence list refused (`empty-sequences`).
+8. Sequence `TargetDurationSec` equals sum of contained beat durations.
+
+Composes D1 (`SequencePlanHasher`) + D2 (`TeluguBeatCanonicalizer`) + D3 (`StaticNativityVoiceRouter`) into a single pure-static `JourneyCompiler.Compile(script, router)` entry point. Pure, no IO, no clock, no DI.
+
+— Bharat Cinema OS Architect, sticks-and-determination 🪵

@@ -1,0 +1,44 @@
+feat(phase-a1): BlenderRunner — real bpy invocation + honest fallback
+
+REAL_CINEMA_OS_LOCK_PLAN Phase A1. Closes the biggest honest gap from
+the 17-epic baseline: KAN-351 + KAN-355 emitted Blender 4.5 Python
+scripts as view-source text and hashed them, but no bpy was ever
+invoked at runtime.
+
+Ns: cinema.rcos.runtime.bpy
+
+What this introduces:
+
+  src/SharedLibrary/Intelligence/Runtime/Bpy/V1/
+    BlenderProbe.cs                    Process-probe `blender --version`
+    DeterministicPlaceholderFrame.cs   PGM fallback seeded by script+job hash
+    RenderedArtifact.cs                Sealed record + RenderedArtifactStatus
+    RenderedArtifactSigner.cs          Canonical JSON -> Blake2b-256 -> RSA
+    BlenderRunner.cs                   Render(jobId, scriptBytes, ...)
+
+  tests/IntegrationTests/Runtime/Bpy/
+    BlenderRunnerTests.cs              12/12 green, Phase=Runtime-Bpy-A1
+
+Honest status (Charter rule #12) — two states, never inflated:
+  - RenderedByBlender45                       (real PNG via bpy)
+  - BlenderNotAvailableDeterministicPlaceholder (deterministic PGM)
+
+Both branches produce a fully signed, verifiable artefact under the
+charter RSA triple (D=2753, E=17, N=3233). The signed record never
+lies about which path produced the pixels — tests assert this directly
+via Tampered_Status_Breaks_Verify.
+
+What this commit does NOT do:
+  - KAN-351 / KAN-355 emitters not yet wired to BCP_OUTPUT_FRAME
+    convention; that follow-up turns existing view-source scripts into
+    frame-writing scripts. Runner is ready, emitters are next.
+  - No GPU validation (runner treats Blender output as opaque bytes).
+  - No PNG decode (bytes hashed as-is).
+
+Tests run on dev machine without Blender installed and pass via the
+honest fallback branch:
+
+  dotnet test --filter "FullyQualifiedName~BlenderRunnerTests&..."
+  Passed!  - Failed: 0, Passed: 12, Skipped: 0, Total: 12
+
+No --no-verify, no --force.

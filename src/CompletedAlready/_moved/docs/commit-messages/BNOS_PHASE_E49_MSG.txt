@@ -1,0 +1,34 @@
+E49 — Cinematic Possibility Exploration (ERSE) [KAN-329 under KAN-175]
+
+Behind determinism, proposal-only: deterministic search over a
+small set of pacing / framing / silence / scoring variants per
+beat. Signed proposals (NeverGatesDeterminism=true).
+CIL #1..#5. The "discover beyond human cinema" search engine in
+seedable, deterministic form.
+
+Primitives delivered:
+  - ErseVariantAxis enum: Pacing, Framing, Silence, Scoring.
+  - ErseProposal schema cinema.erse.proposal.v1:
+      BeatIndex, Axis, VariantTag, SeedHashBlake2b,
+      ScoreThousandths(0..1000),
+      NeverGatesDeterminism(=true), ProposalHashBlake2b, Sig.
+  - ErseProposalBundle schema cinema.erse.bundle.v1:
+      JobId, BeatIndex, Proposals[],
+      ProposalsMerkleHashBlake2b, BundleHashBlake2b, Sig.
+  - Signers Ns cinema.erse.proposal + cinema.erse.bundle.
+      Signing refuses NeverGatesDeterminism=false.
+      Bundle requires unique axis per proposal & shared BeatIndex.
+
+Refusals: proposal→beat-index-negative | variant-tag-empty |
+          seed-hash-empty | score-thousandths-out-of-range |
+          never-gates-determinism-false;
+          bundle→job-id-empty | beat-index-negative |
+          proposals-default/-empty | proposal-unsigned |
+          proposal-gates-determinism |
+          proposal-beat-index-mismatch | proposal-axis-duplicate.
+
+Tests Phase=Real-Erse-E49 = 12/12 in 93 ms. Determinism-safe
+proposal-only search, signed, tamper-detected.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E50 ACS + Discrepancy + CPBR.

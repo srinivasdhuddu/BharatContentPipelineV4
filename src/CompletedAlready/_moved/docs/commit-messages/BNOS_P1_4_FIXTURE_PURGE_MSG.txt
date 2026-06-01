@@ -1,0 +1,62 @@
+P1.4 — charter-fixture purge: remove leaked const, rename probe boot UTC
+
+Sub-item P1.4 of Phase 1 (Prep) under brother's locked prelaunch plan.
+Trigger received: "brother begin p1.4 fixture purge".
+
+Audit findings (recorded under /memories/repo/PHASE_1_SUBPLAN.md):
+- beat_i4_*, beat_ctve6, beat-i2: already 0 hits in src/.
+- master seed 9999: already 0 hits in src/.
+- "2026-05-04T12:00:00Z" string literal: 3 hits in src/. Inspected each:
+  1. OperatorIntentReceipt.FixedFixtureUtc - leaked test fixture
+     consumed only by tests/IntegrationTests/Intent/OperatorIntentTests
+     (6 callsites). Moved.
+  2. CinemaOsSubdomainProbes.FixedUtc - genuine production canon
+     (deterministic boot timestamp shared by 10 prod probes to seed
+     primitive empty-state). Renamed FixedUtc -> DeterministicProbeBootUtc
+     and class-level doc clarified it is NOT a test fixture. Numeric
+     constructor `new(2026, 5, 4, ...)` kept (no string literal in src/).
+  3. FsLedgerScanner header comment - documentation only, no code value.
+     Comment reworded to remove the literal date string.
+
+What landed:
+- src/SharedLibrary/Intelligence/Intent/V1/OperatorIntentReceipt.cs:
+  removed `public const string FixedFixtureUtc`.
+- tests/IntegrationTests/Fixtures/IntentTestFixtures.cs (NEW):
+  internal static class with `FixedUtc` const for test-only use.
+- tests/IntegrationTests/Intent/OperatorIntentTests.cs: 6 callsites
+  updated; `using IntegrationTests.Fixtures;` added.
+- src/OrchestratorService/Stages/CinemaOsSubdomainProbes.cs:
+  FixedUtc -> DeterministicProbeBootUtc; 6 internal callsites updated;
+  class-level <para> remark clarifies prod canon vs test fixture.
+- src/SharedLibrary/Intelligence/Assets/V2/Scanning/FsLedgerScanner.cs:
+  header comment date literal replaced with descriptive text.
+- tests/IntegrationTests/Fixtures/ProdFixtureLeakLintTests.cs (NEW):
+  12 [Fact]/[Theory] cases asserting:
+    * No prod source contains `FixedFixtureUtc` symbol.
+    * No prod source has a `*FixtureUtc =` constant-style declaration.
+    * No prod source contains the literal "2026-05-04T12:00:00Z" string.
+    * No prod source references master seed `9999` (word-boundary).
+    * No prod source references `beat_i4_*`, `beat_ctve6`, or `beat-i2`.
+    * tests/IntegrationTests/Fixtures/IntentTestFixtures.cs exists with
+      the canonical fixed UTC.
+    * Probe class is renamed and no longer uses "FixedUtc".
+    * OperatorIntentReceipt no longer exposes FixedFixtureUtc.
+    * OperatorIntentTests now reaches through IntentTestFixtures, not
+      the prod type.
+    * Charter RSA triple `2753` footprint guarded (count <= 40, current
+      baseline; P1.5 will retire this).
+  Reason-trace Ns: cinema.prelaunch.fixture-purge.
+
+Gates (Vow 11 filter):
+  Slice (lint + affected intent tests):  28 / 0 / 0
+  Charter:  7776 / 43 / 5  (baseline 7764/43/5; +12 passes, 0 new regressions)
+
+Charter discipline:
+- No --force, no --no-verify.
+- All 5 edited files re-verified UTF-8-clean (no mojibake).
+- No semantics changed in prod probes: rename is internal; numeric
+  constructor identical; probe fingerprints byte-stable.
+
+Next sub-item: P1.5 - real RSA key surface (IKeyProvider). Begin trigger
+"brother begin p1.5 real keys". ACK trigger for P1.4:
+"brother lock p1.4 fixture purge done".

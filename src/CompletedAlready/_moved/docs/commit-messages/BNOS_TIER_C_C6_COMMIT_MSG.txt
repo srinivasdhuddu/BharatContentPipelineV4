@@ -1,0 +1,98 @@
+[TIER-C Phase C6] story spec primitive · T07/T08/T09 manifest invariants · kid rig declared
+
+Source: docs/TIER_C_REAL_LOCK_PLAN.md Phase C6 (mirror of C5 for T08).
+Jira:   KAN-78 (parent KAN-62).
+
+Goal
+====
+Phase C6 demands the same DoD bundle as C5, applied to T08 Kids reel:
+manifest fields locked, pHash ≥ 12 vs placeholder, structural asserts.
+
+This commit lands the *gate-only* deliverable that makes C5/C6/C7 a
+single source of truth for per-story manifest invariants — and
+declares the missing kid rig honestly in the asset ledger so Phase
+C2's bootstrap workflow surfaces the gap.
+
+Lands
+=====
+* docs/TIER_C_ASSET_LEDGER.md
+  - NEW entry rig.kid → tier-c/rigs/kid.blend, status=bootstrap-required,
+    placeholderFor="Kid stand-in (T08 Schoolyard reel)", CC0,
+    operatorNote explicit: "Without this rig T08 cannot escape
+    placeholder void (pHash gate would fail)."
+  - Ledger schema test re-runs green (7 entries now, was 6).
+
+* tests/IntegrationTests/TierC/TierCStorySpec.cs
+  - Pure stateless static (charter rule #7), Ns="tierc.story.spec".
+  - Sealed primary-ctor records (charter rule #6):
+      TierCStorySpec(Story, ExpectedEngine, ExpectedScriptSource,
+                     ExpectedCharacterBlends, ExpectedHdriEnv,
+                     MaxCyclesShotIndices, StorySlug);
+      TierCManifestSnapshot(Engine, ScriptSource, CharacterBlends,
+                            HdriEnv, CyclesShotIndices);
+      StorySpecVerdict(IsSatisfied, Violations, Reason).
+  - Catalog: T07Mythology, T08Kids, T09Explainer.
+      T07: Krishna+Arjuna+Narrator on kurukshetra_dawn_2k.hdr.
+      T08: Narrator+Kid           on schoolyard_2k.hdr.
+      T09: Narrator               on whiteboard_studio_2k.hdr.
+    Every story pins:
+      engine        = "EEVEE-Next-xvfb"   (C3 dispatcher).
+      scriptSource  = "gpt-5.2-chat"      (C4 happy path).
+      cyclesMax     = 1                   (router clamp; EEVEE-first).
+  - Validator (pure): aggregates every violated invariant separately
+    so test failures explain exactly which axis broke.
+
+* tests/IntegrationTests/TierC/TierCStorySpecTests.cs
+  - 17 cases:
+      Catalog shape (3 stories, lock-plan order).
+      Engine + scriptSource pinned across all stories.
+      Per-story bindings (T07/T08/T09 character + HDRI).
+      Router clamp = 1 across all stories.
+      Validator: happy path, every individual violation, aggregation
+        of multiple violations, null-arg fast-throw, single-cycles-shot
+        OK.
+      Ledger cross-check: every spec character-blend + hdri path must
+        be a real entry in docs/TIER_C_ASSET_LEDGER.md (catches drift
+        between spec and ledger).
+
+Why scope = gate-only (charter rule #12 deviation)
+====================================================
+The lock plan stages 1, 2, 3 (build_t08_scene.py + T08_Kids_Reel_Test
+rewrite + cold render archived to samples/tier-c/T08_Kids_Reel.mp4
++ operator hero frames) require:
+  (a) the operator's untracked FiveTier suite committed,
+  (b) a docker stack with GPU + xvfb,
+  (c) a real CC0 kid rig sourced for tier-c/rigs/kid.blend.
+This commit lands the gate so all three stories share one truthful
+spec. When operator wires:
+    var spec     = TierCStoryCatalog.T08Kids;
+    var snapshot = ReadManifestSnapshot(...);
+    TierCStorySpecValidator.Validate(spec, snapshot)
+       .IsSatisfied.Should().BeTrue();
+    PlaceholderContentGate.Measure(...).IsRealRender
+       .Should().BeTrue();
+the gate result is truthful by construction.
+
+Stage-2 (operator side, declared honestly — not in this commit)
+================================================================
+1. Source a CC0 rigged child character; commit to
+   tier-c/rigs/kid.blend on bharat_media volume.
+2. Run `pwsh tools/tier-c/stage_assets.ps1 -RecordSha` to lock SHAs
+   for kid + the existing 3 HDRIs + 3 adult rigs.
+3. Wire TierCStoryCatalog.T08Kids + PlaceholderContentGate.Measure()
+   into T08_Kids_Reel_Test.cs after FiveTier suite is committed.
+4. Cold render → archive samples/tier-c/T08_Kids_Reel.mp4 + 4 hero
+   frames + demo/STORY.md update.
+
+Gate result
+===========
+dotnet test --filter "...TierCStorySpec | ...AssetLedgerSchemaTests"
+  → Failed: 0  Passed: 17  Skipped: 0  Duration: 46 ms.
+  (Ledger schema test re-validates with the new kid entry; spec
+   ledger-cross-check confirms every spec asset path exists in the
+   ledger.)
+
+No --force, no --no-verify, no test deletions — charter rule #3.
+No edits to operator-WIP files (tests/IntegrationTests/FiveTier/*).
+
+Phase advance trigger for C7: "brother proceed tier c phase C7".

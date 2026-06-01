@@ -1,0 +1,489 @@
+{
+  "Routes": [
+    {
+      "UpstreamPathTemplate": "/api/voice/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE", "HEAD" ],
+      "DownstreamPathTemplate": "/api/voice/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "voiceservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "_Comment": "M.1b.4 / KAN-20 — LipSyncAnimatorService (Wav2Lip GPU sidecar).",
+      "UpstreamPathTemplate": "/api/animator/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "DownstreamPathTemplate": "/api/animator/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "lipsyncanimatorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "_Comment": "KAN-28 (Story 2) — DepthService (Depth Anything V2 GPU sidecar).",
+      "UpstreamPathTemplate": "/api/depth/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "depthservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "_Comment": "KAN-28 (Story 2) — LayerSplitService (LaMa-inpainted parallax bands).",
+      "UpstreamPathTemplate": "/api/layersplit/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "layersplitservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "_Comment": "KAN-28 (Story 2) — ParallaxComposer (three.js + headless-gl + ffmpeg pipe).",
+      "UpstreamPathTemplate": "/api/parallax/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "parallaxcomposer", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "_Comment": "KAN-27 (Story 3) — EnvironmentFactoryService (Blender env builds; FastAPI exposes /env/* so we PRESERVE the /env prefix when forwarding). KAN-65: cold env builds (e.g. kurukshetra plate) can run 25-60s; default Ocelot timeout was cancelling them mid-flight, which surfaced as OperationCanceledException in the Cinematic3D dispatcher. Mirror /api/blender's 1800s ceiling.",
+      "UpstreamPathTemplate": "/api/env/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "DownstreamPathTemplate": "/env/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "environmentfactoryservice", "Port": 8080 }
+      ],
+      "Timeout": 1800,
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "_Comment": "KAN-27 (Story 3) — RiggingService (auto-rig / retarget / visemes / bake-mp4; FastAPI exposes /rig/* so we PRESERVE the /rig prefix when forwarding).",
+      "UpstreamPathTemplate": "/api/rig/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "DownstreamPathTemplate": "/rig/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "riggingservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "_Comment": "Cinema OS Phase X / A.8 KAN-14 — ScriptAnalyzerService (port 5030 in dev).",
+      "UpstreamPathTemplate": "/api/analyzer/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "DownstreamPathTemplate": "/api/analyzer/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "scriptanalyzerservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "_Comment": "Cinema OS Phase X / A.8 KAN-14 — MotionDirectorService (port 5031 in dev).",
+      "UpstreamPathTemplate": "/api/director/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "DownstreamPathTemplate": "/api/director/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "motiondirectorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "_Comment": "Cinema OS Phase X / M.1 KAN-9 — First Real Movie producer + verifier on OrchestratorService.",
+      "UpstreamPathTemplate": "/api/firstmovie/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "DownstreamPathTemplate": "/api/firstmovie/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "_Comment": "BNOS Phase I §H-4 follow-up — generic OrchestratorService catch-all. This is the gateway path that surfaces /api/orchestrator/conduct-and-trace/execute (ConductAndTraceController, first live caller of IConductAndTraceWorkflow). Keep this catch-all above any future more-specific /api/orchestrator/* routes only when the more-specific route exists; until then, file order here is informational.",
+      "UpstreamPathTemplate": "/api/orchestrator/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/orchestrator/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/pipeline/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE", "PATCH" ],
+      "DownstreamPathTemplate": "/api/pipeline/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/approval/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/approval/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/stats/{everything}",
+      "UpstreamHttpMethod": [ "GET" ],
+      "DownstreamPathTemplate": "/api/stats/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/content/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/content/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/translation/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/translation/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "translationservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/media/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/media/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "bgmservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/assets/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/assets/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "assetfactoryservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/youtube/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/youtube/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "youtubeservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    }
+    ,
+    {
+      "UpstreamPathTemplate": "/api/script/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/script/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "scriptservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/style/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/style/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "styleservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "_Comment": "BNOS ADR-0012 — NarrativeService is the Cinematic Conductor. /api/conductor/conduct is the single chokepoint that compiles a locked NarrativePlan into a renderable ExperiencePlan. Specific prefix; no shadow with any other service today, but pinned here for explicit traceability.",
+      "UpstreamPathTemplate": "/api/conductor/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "DownstreamPathTemplate": "/api/conductor/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "narrativeservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "_Comment": "BNOS Phase I §H-4 follow-up — NarrativeService also exposes /api/audience-traces/publish, which composes the deterministic audience simulator + reference VM and POSTs the resulting batch into IntelligenceService (single-writer per ADR-0010). Pinned alongside the conductor route for the same authoring service.",
+      "UpstreamPathTemplate": "/api/audience-traces/{everything}",
+      "UpstreamHttpMethod": [ "POST" ],
+      "DownstreamPathTemplate": "/api/audience-traces/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "narrativeservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "_Comment": "BNOS Phase I §H-3 — FrontierReplay belongs to IntelligenceService (single-writer of intel.* per ADR-0010). This more-specific upstream MUST sit above the generic /api/intel/{everything} → sceneintelligenceservice route so Ocelot picks it first.",
+      "UpstreamPathTemplate": "/api/intel/frontier-replay/{everything}",
+      "UpstreamHttpMethod": [ "GET" ],
+      "DownstreamPathTemplate": "/api/intel/frontier-replay/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "intelligenceservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/intel/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/intel/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "sceneintelligenceservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/factory/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/factory/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "assetfactoryservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/assetfactory/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/assetfactory/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "assetfactoryservice", "Port": 8080 }
+      ],
+      "Timeout": 600,
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/timeline/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/timeline/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "timelineservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/render/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/render/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "cinematicrenderservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "_Comment": "KAN-34 — Cinematic3D HTTP composer on BlenderWorker (POST /render/cinematic).",
+      "UpstreamPathTemplate": "/api/blender/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "DownstreamPathTemplate": "/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "blenderworker", "Port": 8080 }
+      ],
+      "Timeout": 1800,
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "_Comment": "KAN-30 (Story 4) — LipSync facade on CinematicRenderService (visemes / 2d / 3d / drift-check).",
+      "UpstreamPathTemplate": "/api/lipsync/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST" ],
+      "DownstreamPathTemplate": "/api/lipsync/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "cinematicrenderservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "UpstreamPathTemplate": "/api/intelligence/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/intelligence/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "assetintelligenceservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "UpstreamPathTemplate": "/api/lab/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/lab/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "labservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": {
+        "EnableRateLimiting": false
+      }
+    },
+    {
+      "_Comment": "LEVEL3 Phase 16 \u2014 fused cognitive surface. /api/cil/* (8-step external-user flow + /api/cil/flow/run, /publish-gate, /fuse-recipe, /verify), /api/cog/*, /api/intent/*, /api/adaptive/*, /api/experience/*, /api/outcome/* all land on the orchestrator. Specific cognitive prefixes pinned alongside the existing /api/orchestrator/* catch-all so the gateway exposes the entire Level-3 contract on a single host.",
+      "UpstreamPathTemplate": "/api/cil/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/cil/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "UpstreamPathTemplate": "/api/cog/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/cog/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "UpstreamPathTemplate": "/api/intent/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/intent/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "UpstreamPathTemplate": "/api/adaptive/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/adaptive/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "UpstreamPathTemplate": "/api/experience/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/experience/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "UpstreamPathTemplate": "/api/outcome/{everything}",
+      "UpstreamHttpMethod": [ "GET", "POST", "PUT", "DELETE" ],
+      "DownstreamPathTemplate": "/api/outcome/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "_Comment": "LEVEL3 Phase 16 \u2014 operational endpoints. /healthz and /metrics are mapped on every service via SharedLibrary.Telemetry.HealthEndpoints; gateway publishes the orchestrator's view as the canonical cluster snapshot.",
+      "UpstreamPathTemplate": "/healthz",
+      "UpstreamHttpMethod": [ "GET" ],
+      "DownstreamPathTemplate": "/healthz",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    },
+    {
+      "UpstreamPathTemplate": "/metrics",
+      "UpstreamHttpMethod": [ "GET" ],
+      "DownstreamPathTemplate": "/metrics",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [
+        { "Host": "orchestratorservice", "Port": 8080 }
+      ],
+      "RateLimitOptions": { "EnableRateLimiting": false }
+    }
+  ],
+  "GlobalConfiguration": {
+    "BaseUrl": "http://localhost:5000",
+    "RateLimitOptions": {
+      "DisableRateLimitHeaders": false,
+      "QuotaExceededMessage": "Rate limit exceeded. Please wait before retrying.",
+      "HttpStatusCode": 429,
+      "ClientIdHeader": "X-Client-Id"
+    },
+    "_FutureRoutes_AI_VL_BL_Comment": "Reserved by CL.11. Add when AI.0 / VL.0 / BL.0 ship: (1) AI.0 → /api/intelligence/{everything} → assetintelligenceservice:8080; (2) VL.0 → /api/videolab/{everything} → videolabservice:8080 (note: /api/lab/* is currently LabService — VL.0 will use a distinct prefix); (3) BL.0 has no HTTP route — Blender worker is RabbitMQ-only."
+  }
+}

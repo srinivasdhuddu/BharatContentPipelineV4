@@ -1,0 +1,48 @@
+E37 — Dynamic Cinematic Attention (DCA) [KAN-332 under KAN-175]
+
+Camera as emotional attention per Master Plan v2 §11.4 and Jira
+KAN-332. Push / pull / dwell / cut emerges deterministically from
+ENS curvature between two consecutive tensors. E18 grammar feeds
+DCA as a prior, never as a script (handled at integration time).
+
+Primitives delivered:
+  - CameraActionKind { Dwell, Push, Pull, Cut }
+  - DcaAttentionReceipt schema cinema.dca.attention.v1:
+      FromBeatId, ToBeatId, ActionKind,
+      CurvatureMagnitude, IntensityDelta,
+      SourceTensorFromHashBlake2b, SourceTensorToHashBlake2b,
+      AttentionHashBlake2b, SignatureHex
+    Constants: DwellMagnitudeBelow=0.10,
+               CutMagnitudeAtOrAbove=0.60,
+               PushPullIntensityThreshold=0.05
+  - DcaAttentionSigner (Ns cinema.dca.attention):
+      .Intensity(t) := (tension+war+fear+grief)/4 − (hope+divinity)/2
+      .Curvature(a,b) := sqrt(Σ(a_i−b_i)² / 8)
+      .Assemble(from, to) / .Sign / .Verify
+
+Decision (in order):
+  mag ≥ CutMagnitudeAtOrAbove           → Cut
+  mag <  DwellMagnitudeBelow            → Dwell
+  ΔIntensity >  PushPullThreshold       → Push
+  ΔIntensity < -PushPullThreshold       → Pull
+  otherwise                             → Dwell
+
+Receipt carries both source-tensor hashes so each camera decision
+chains back through ENS into Matrix-221 cells.
+
+Refusals:
+  from-beat-id-empty | to-beat-id-empty
+  from-tensor-unsigned | to-tensor-unsigned
+  from-to-same-beat
+
+Tests Phase=Real-Dca-E37 = 11/11 in 77 ms. Push / Pull / Dwell /
+Cut all exercised on hand-built tensors; tamper detection on
+ActionKind confirmed; determinism + source-hash chain-back
+verified. Enum serialised via JsonStringEnumConverter for stable
+canonical JSON. Charter triple D=2753 E=17 N=3233.
+
+Charter clauses honoured: sealed record primary-ctor, pure-static
+signer + decision kernel, Ns reason-trace, Blake2b + textbook-RSA,
+no --force / --no-verify, no shortcut flags.
+
+Next per amended order: E38 ESP (KAN-333).

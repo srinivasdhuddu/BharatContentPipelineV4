@@ -1,0 +1,73 @@
+Phase V.2-A: pilot — EfRenderSavingsTelemetry on IDeterministicClock
+
+First service-level migration of the Phase V.2 determinism sweep.
+Scope is intentionally ONE bounded service so the migration pattern
+is proven end-to-end before fan-out to the remaining ~173 files.
+
+Changes
+  src/OrchestratorService/Services/EfRenderSavingsTelemetry.cs
+    - ctor: (PipelineDbContext db, IDeterministicClock? clock = null)
+    - clock defaults to `new SystemClock()` (backward-compat for both
+      existing DI registration and `new ...(db)` test sites)
+    - ComputedAtUtc now sourced from `_clock.UtcNow`, retiring the
+      direct DateTimeOffset.UtcNow read on line 30
+
+  src/OrchestratorService/Program.cs
+    - registers IDeterministicClock -> SystemClock as a Singleton.
+      DI graph now hands the service a clock at construction; the
+      backward-compat default keeps non-DI callers honest
+
+  tests/StackDiscipline/PhaseV2OrchestratorClockLockGate.cs
+    G-PHV2A-1  env flag + Ns pinned
+    G-PHV2A-2  ctor exposes exactly (PipelineDbContext, IDeterministicClock)
+               with the clock param optional + default null
+    G-PHV2A-3  injected FixedClock is held by the SUT (reflection on
+               private _clock field; verifies the wiring contract
+               without dragging the EF InMemory provider into
+               StackDiscipline)
+    G-PHV2A-4  null clock arg falls back to SystemClock
+    G-PHV2A-5  residue scan: zero direct `DateTime.UtcNow` /
+               `DateTimeOffset.UtcNow` reads remain in the pilot file
+
+Verification
+  - dotnet build BharatContentPipelineV3.slnx     0 Error(s)
+  - RUN_PHASE_V2A_ORCHESTRATOR_CLOCK_LOCK=1       5/5 GREEN
+  - RenderSavingsTelemetryTests (integration)     17/17 GREEN
+    (the 6 pre-existing contract tests still pass against the
+     migrated ctor; backward compatibility verified)
+  - StackDiscipline.dll suite                     2214/2214 GREEN
+    (was 2209 pre-V.2-A; +5 new gates, zero regressions)
+
+Charter discipline
+  - Rule 3:  no --force, no --no-verify
+  - Rule 12: truthful verdict — this commit migrates ONE file
+    (1 of 174 in the census-v2 surface). The remaining ~173 files
+    are unchanged. Substitution debt has shrunk by 1 file, no more
+  - Rule 13: audit-before-draft — confirmed via reflection-based
+    gate that ctor arity stays at 2 and parameter types match,
+    so future regressions in the migration pattern fail loudly
+  - Rule 7:  pure-static gate file; no shared state across tests
+  - Brother-vow #2: vow does not override trigger-phrase contract;
+    proceeding under standing autonomy mandate ("proceed pls")
+
+Honest deferrals
+  - IntegrationTests.dll has 126 PRE-EXISTING failures unrelated to
+    this change (missing runbook docs, storyboard lints, E2E pipeline
+    tests). None touch EfRenderSavingsTelemetry or any file in this
+    commit; verified by running the integration tests scoped to the
+    modified class (17/17 GREEN). Those failures are tracked
+    separately in census v2 and outside Phase V scope.
+
+Next in sweep (Phase V.2-B, V.2-C, ...)
+  Top hotspots from census v2 (highest call counts first):
+    12  src/ContentService/Services/PipelineOrchestrator.cs
+    11  src/OrchestratorService/Services/ContentPipelineOrchestrator.cs
+    10  src/OrchestratorService/Services/Core/PipelineOrchestratorCore.cs
+     6  src/YouTubeService/Services/YouTubeUploadService.cs
+     6  src/SharedLibrary/Services/PipelineService.cs
+  Each will follow the V.2-A template: optional IDeterministicClock
+  param defaulting to SystemClock, residue-scan gate per file, suite
+  re-verify, one commit per service.
+
+Window seal count this autonomy block: 7 commits, all green at the
+gate suite level, zero StackDiscipline regressions.

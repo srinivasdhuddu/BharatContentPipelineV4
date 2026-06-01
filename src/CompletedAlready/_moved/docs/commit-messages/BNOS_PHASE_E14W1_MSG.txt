@@ -1,0 +1,24 @@
+E14.W1 — World entity + memory fragment primitives [KAN-262][KAN-194]
+
+Real-cinema-os master plan v2, epic E14 (Continuous World
+Simulator), sub-phase W1.
+
+Surface (under `src/SharedLibrary/Intelligence/WorldSim/V1/Entity/`):
+
+* `MemoryFragment(IndexInEntity, ContentHashBlake2b)` sealed
+  record primary-ctor.
+* `WorldEntity(EntityId, Kind, AgeMicro, MoodMicro, Memory,
+  EntityHashBlake2b, SignatureHex)` sealed record.
+* `WorldEntitySigner` pure-static, Ns `cinema.world.sim.entity`.
+  Assemble / CanonicalJson / Sign / Verify.
+
+Refusals (6): entity-id-empty, kind-empty, age-negative,
+memory-default, memory-index-non-sequential, content-hash-empty.
+Verify also rejects default Memory + hash/sig mismatch.
+
+Tests `tests/IntegrationTests/WorldSim/WorldEntityTests.cs` Trait
+`Phase=Real-World-W1` — 12/12 in 68 ms with charter triple
+D=2753 E=17 N=3233.
+
+Charter §3 §5 §6 §7 §9 §12 honoured. Honest scope: fixture-only;
+W2..W6 follow.

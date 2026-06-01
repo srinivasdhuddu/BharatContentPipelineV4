@@ -1,0 +1,94 @@
+{
+  "schema": "stack-ssot-v0",
+  "fixedUtc": "2026-05-04T12:00:00Z",
+  "ns": "cinema.stack.ssot",
+  "rationale": "Signed single-source-of-truth for the Bharat Cinema OS tech stack. AIM files + docker-compose.yml + source code must all align to this manifest. Stack-SSOT gate (G-SSOT-1..6) refuses to load unsigned manifests and refuses to merge any PR that drifts a store name, image, port, schema, or hard-exclusion category.",
+  "stores": {
+    "canonical_rdbms": {
+      "name": "SQL Server 2022",
+      "container": "bharat_sqlserver",
+      "image": "mcr.microsoft.com/mssql/server:2022-latest",
+      "port": 1433,
+      "schemas": ["intel", "ai", "style", "timeline", "hangfire", "dbo"],
+      "honest": "deployed and used today (docker-compose.yml lines 5-17, 08_HONEST_STATE.md line 38). Postgres was never deployed; the 2026-05-23 doc-drift correction is locked here."
+    },
+    "cache": {
+      "name": "Redis 7",
+      "container": "bharat_redis",
+      "image": "redis:7-alpine",
+      "port": 6379,
+      "honest": "deployed; used as L2 cache and PCDU tile-cache substrate"
+    },
+    "queue": {
+      "name": "RabbitMQ 3.13",
+      "container": "bharat_rabbitmq",
+      "image": "rabbitmq:3.13-management-alpine",
+      "port": 5672,
+      "managementPort": 15672,
+      "vhost": "bharat",
+      "honest": "deployed; canonical bus locked by ADR-0006"
+    },
+    "graph": {
+      "name": "Neo4j",
+      "container": "bharat_neo4j",
+      "image": "neo4j:5",
+      "port": 7687,
+      "honest": "planned, not yet deployed — Phase B"
+    },
+    "vector": {
+      "name": "Qdrant",
+      "container": "bharat_qdrant",
+      "image": "qdrant/qdrant",
+      "port": 6333,
+      "honest": "planned, not yet deployed — Phase C"
+    }
+  },
+  "kernelRuntime": {
+    "name": ".NET 10 / C#",
+    "honest": "primary deterministic kernel — sealed records, primary-ctors, pure-static primitives"
+  },
+  "orchestrationRuntime": {
+    "name": "Python 3 + FastAPI",
+    "honest": "high-level orchestration + Blender subprocess wrappers"
+  },
+  "renderSubstrate": {
+    "name": "Blender 5.1 LTS",
+    "components": ["EEVEE-Next", "Cycles", "Geometry Nodes", "Action Slots", "Light Linking", "Sequencer", "Compositor"],
+    "honest": "~30% of total render need; remaining 70% authored by Bharat Engine primitives (BE-1..BE-11)"
+  },
+  "scoreSubstrate": {
+    "name": "Bharat Score Engine (BE-10)",
+    "components": ["JUCE", "SuperCollider", "Pure Data", "Faust", "STK", "FluidSynth"],
+    "honest": "BE-10 BSE owns music end-to-end; Suno/Udio/MusicGen/AudioCraft/Stable-Audio/Riffusion banned by A40 'ai-music-gen'"
+  },
+  "ttsSubstrate": {
+    "name": "Bharat TTS Stack",
+    "primaryProviders": ["Sarvam AI", "AI4Bharat Indic-Parler-TTS", "Piper"],
+    "languageCount": 11,
+    "honest": "11 languages per Dial 6; cloud-only TTS allowed only as named-fallback per A40 'cloud-tts-primary' marker LAW-6-FALLBACK-OK"
+  },
+  "narratorOnlyLlm": {
+    "name": "Llama via Ollama + LangGraph",
+    "scope": ["src/**/Narrator/**", "src/**/Narration/**"],
+    "honest": "narrator only per Law A12; LLM-as-decider banned outside this scope by A40 'llm-as-decider'"
+  },
+  "compositionTools": {
+    "containerOrchestration": "Docker Compose (dev) + Kubernetes (planned prod)",
+    "jobScheduler": "Hangfire (SQL Server-backed, retention 30d, dashboard auth required)",
+    "ciSubstrate": "xUnit + Playwright; gates listed in A39/A40/A41/A42"
+  },
+  "ciGateMatrix": [
+    { "ruleId": 1,  "rule": "docker-compose container names match manifest *.container",                                              "scope": ["docker-compose.yml"] },
+    { "ruleId": 2,  "rule": "docker-compose image refs match manifest *.image",                                                       "scope": ["docker-compose.yml"] },
+    { "ruleId": 3,  "rule": "no postgres / postgresql / npgsql / pg_ token in src/**/*.cs or BharatCinemaOSAIM/*.md",                  "scope": ["src/**/*.cs", "BharatCinemaOSAIM/*.md"] },
+    { "ruleId": 4,  "rule": "ConnectionStrings__* env keys reference Server=sqlserver,1433",                                          "scope": ["docker-compose.yml", "src/**/appsettings*.json"] },
+    { "ruleId": 5,  "rule": "SqlServer schemas referenced in code are subset of manifest schemas",                                    "scope": ["src/**/*.cs"] },
+    { "ruleId": 6,  "rule": "no Suno/Udio/MusicGen/Stable-Audio/AudioCraft/Riffusion in src/** (delegated to A40 'ai-music-gen')",     "scope": ["src/**/*.cs", "src/**/*.py"] },
+    { "ruleId": 7,  "rule": "no cloud-only TTS primary without LAW-6-FALLBACK-OK marker (delegated to A40 'cloud-tts-primary')",       "scope": ["src/**/*.cs"] },
+    { "ruleId": 8,  "rule": "no LLM-as-decider call site outside Narrator/** (delegated to A40 'llm-as-decider')",                    "scope": ["src/**/*.cs"] },
+    { "ruleId": 9,  "rule": "Topaz/Real-ESRGAN references either removed or guarded with [Obsolete(\"retired by BE-4 BU\")]",          "scope": ["src/**/*.cs", "src/**/*.py"] },
+    { "ruleId": 10, "rule": "store names referenced in BharatCinemaOSAIM/*.md cross-ref against manifest",                             "scope": ["BharatCinemaOSAIM/*.md"] }
+  ],
+  "manifestHashBlake2b": "F518AE937F801A21D6CF4F88D672800567FE7591C01D11490A36012913C8113A",
+  "manifestSignatureRsa": "1486"
+}

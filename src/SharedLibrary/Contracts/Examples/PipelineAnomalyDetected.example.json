@@ -1,0 +1,18 @@
+{
+  "_comment": "DOC.6 — canonical example of a pipeline.anomaly.detected event (OBS.7).",
+  "messageId": "abcd1234-5678-90ef-abcd-ef1234567890",
+  "correlationId": "5fa3a311-1c1a-4b21-9bb6-6b3f3bb9a7f1",
+  "causationId": "00000000-0000-0000-0000-000000000000",
+  "occurredAtUtc": "2026-04-25T12:05:01Z",
+  "schemaVersion": 1,
+  "messageType": "pipeline.anomaly.detected",
+  "headers": {},
+  "payload": {
+    "jobId": "5fa3a311-1c1a-4b21-9bb6-6b3f3bb9a7f1",
+    "stage": "render.cinematic",
+    "observedSeconds": 412.7,
+    "baselineSeconds": 95.4,
+    "zScore": 4.62,
+    "detectedAt": "2026-04-25T12:05:01.0421100+00:00"
+  }
+}

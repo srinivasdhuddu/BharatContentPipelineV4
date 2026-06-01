@@ -1,0 +1,76 @@
+BNOS P2.4 — Telugu Voice (cinema.phase2.telugu-voice) — LOCKED
+
+WHAT
+- Ship signed per-story Telugu (N1) voice-budget primitive for all
+  13 first-cinema stories (T01..T13). Reason-trace Ns:
+  cinema.phase2.telugu-voice. Pinned schema:
+  cinema.voice-track.manifest.v1.
+- Per-beat budget derived deterministically from P2.1 (total) ÷
+  P2.2 (beats). Per-beat tolerance = totalTolerance ÷ beatCount.
+- Deterministic trim/pad PLAN math: out-of-band → converge to
+  exact target; in-band → pass-through. Trim and pad never both
+  non-zero per beat.
+
+NEW SURFACE
+- src/SharedLibrary/Voice/TeluguVoiceBeatBudgetMatrix.cs
+  * 13 rows sorted Ordinal. Methods: For(), HonoursBeat(),
+    Plan(row, beatIndex, observed) -> VoiceBeatPlan.
+  * Per-beat targets: T01..T03=6.0±0.4s | T04/T06=7.5±0.375s |
+    T05=9.0±0.4s | T07..T13=6.0±0.8s.
+  * Language pinned "te". Ns-prefix throw on unknown storyId or
+    out-of-range beatIndex or NaN/negative observed.
+
+- src/SharedLibrary/Receipts/VoiceTrackManifestReceipt.cs
+  * Sealed record; canonical JSON (Ordinal) -> Blake2b-256 ->
+    textbook-RSA (D=2753, E=17, N=3233) via RsaModularSign.
+  * Mirrors ScriptManifestReceiptSigner shape exactly.
+  * Fields capture per-beat observed CSV + per-beat plan CSV +
+    final mp3 hash for full audit trail.
+
+- docs/runbooks/TELUGU_VOICE_RUNBOOK.md
+  * Sec 1: 13-row per-story per-beat budget table.
+  * Sec 2: Trim/pad plan math + T02 worked example.
+  * Sec 3..§4: operator workflow + smoke probes.
+  * Sec 5: wiring (P2.1+P2.2 upstream; P2.5/P2.7/P2.8 downstream).
+  * Sec 6: Honest Deferrals (6: no real Sarvam call, no ffmpeg
+    bytes, T02 closure deferred to P2.7, single nativity, no
+    speaker-aware split, uniform per-beat).
+  * Sec 7: triggers — brother lock p2.4 telugu voice done | parent.
+
+- tests/IntegrationTests/Voice/TeluguVoiceBeatBudgetMatrixTests.cs
+  * Trait Phase=Phase2-P2.4-TeluguVoice.
+  * 63 cases: shape (4) + per-story contract (13) + P2.1 align (9) +
+    P2.2 align (13) + HonoursBeat branches (6) + Plan branches incl.
+    T02 baseline closure proof (6) + signed-receipt sign/verify +
+    3 tamper paths + null/empty/sign-null + canonical determinism +
+    runbook lint + T02-deferred-to-P2.7 lint.
+
+GATES (all green)
+- Slice: 63/0/0 (TeluguVoiceBeatBudgetMatrixTests scope).
+- Charter Vow-11: 8230 / 43 / 5
+  (P2.3 baseline 8167/43/5 → +63 pass exact, failure unchanged).
+- Vow-8 SET-dedup: 43 unique-FQN failures — unchanged set.
+
+HONEST DEFERRALS (per Vow-12)
+- T02 baseline-43 failure ("reel renders end-to-end on the
+  laptop": 90s vs 30s±2s) does NOT close at P2.4. P2.4 pins
+  the contract + the PLAN that would close it. Genuine closure
+  = P2.7 (real Blender render dispatch with ffmpeg trim/pad
+  obeying this plan). The earlier sub-plan claim that T02
+  closes at P2.4 was over-optimistic; corrected in runbook §6.
+- No real Sarvam TTS HTTP call invoked from P2.4. P1.11 wired
+  the client; end-to-end stitch = P2.7.
+- No ffmpeg trim/pad bytecode executed in P2.4. PLAN math only.
+- Single nativity (Telugu) — N2..N17 = Phase 5.
+- No speaker-aware allocation (host/guest for T05 podcast).
+- Per-beat target uniform across beats within a story; length-
+  weighted refinement = future work.
+
+TRIGGERS (Charter Rule 3 — 2-phrase ritual)
+  brother proceed p2.4 telugu voice   (authorize work — DONE)
+  brother lock p2.4 telugu voice done (ACK — awaiting)
+
+Parent (only when P2.1..P2.12 all ACK'd):
+  brother lock phase 2 cinema first done
+
+Phase: PHASE 2 / sub-item 4 of 12.

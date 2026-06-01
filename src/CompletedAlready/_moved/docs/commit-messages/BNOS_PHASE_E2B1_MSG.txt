@@ -1,0 +1,55 @@
+E2.B1 — Tier-B depth request + receipt v1 (KAN-232, parent KAN-176)
+
+Schema + signer + refusal surface for Tier-B 2.5D depth-estimation
+request/receipt v1. Mirrors the E1.T1 frame surface but for
+MiDaS-class depth maps. The live MiDaS inference path is operator-
+boundary work and gated behind RUN_TIER_B_REAL_LIVE=1; that lives
+in a later sub-phase (B3 producer).
+
+Files under src/SharedLibrary/Intelligence/Tiers/B/V1/Depth/
+- TierBDepthRequest.cs sealed record
+  (Schema, ShotId, SourceImageHashBlake2b, ModelTag,
+   WidthPx, HeightPx, Seed, RequestHashBlake2b, SignatureHex).
+  SchemaTag `cinema.tier.b.real.depth.request.v1`.
+- TierBDepthRequestSigner.cs pure-static; Ns
+  `cinema.tier.b.real.depth.request.sign`. Canonical JSON strips
+  hash+sig; sign with charter triple.
+- TierBDepthReceipt.cs sealed record
+  (Schema, RequestHashBlake2b, DepthMapBytesHashBlake2b,
+   WidthPx, HeightPx, MimeType, ModelTag, ReceiptHashBlake2b,
+   SignatureHex). SchemaTag `cinema.tier.b.real.depth.receipt.v1`.
+  MimeType `application/x-depth16` (uint16 LE single-channel).
+- TierBDepthReceiptSigner.cs pure-static; Ns
+  `cinema.tier.b.real.depth.receipt.sign`. Assemble refuses
+  unsigned request with `request-unsigned`. Hashes depth bytes
+  Blake2b-256.
+
+Tests (Trait Real-B1): 8/8 passed (643 ms)
+1. Request sign + Verify true.
+2. Tamper each of 6 request fields (ShotId, SourceImageHash,
+   ModelTag, WidthPx, HeightPx, Seed) → Verify false.
+3. Receipt Assemble refuses unsigned request (Ns-stamped).
+4. Receipt sign + Verify true; bookkeeping echoed correctly.
+5. Tamper each of 6 receipt bookkeeping fields → Verify false.
+6. Determinism for identical inputs.
+7. Different depth bytes → different receipt hash.
+8. Fixture depth-bytes size equals WidthPx*HeightPx*2 bytes.
+
+Honest scope
+- Schema + signer + refusal surface only. No MiDaS inference.
+  Test fixture bytes are Blake2b-derived not real depth. The live
+  MiDaS producer + depth cache come in later B sub-phases.
+
+Charter rules honoured
+- §3 no shortcut flags.
+- §5 Ns reason-trace on refusals.
+- §6 sealed records primary-ctor only.
+- §7 pure-static signers.
+- §9 every receipt signed; charter triple D=2753, E=17, N=3233.
+- §12 honest scope.
+
+DoD
+- ≥6 tests (delivered 8) ✔.
+- No new failures.
+
+[KAN-175] [KAN-176] [KAN-232]

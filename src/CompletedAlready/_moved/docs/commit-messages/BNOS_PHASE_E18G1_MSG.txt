@@ -1,0 +1,15 @@
+E18.G1 — Shot primitive [KAN-286][KAN-188]
+
+Surface (`src/SharedLibrary/Intelligence/Cinema/Grammar/V1/Shot/`):
+
+* `ShotPrimitive(Schema, ShotId, FramingTag, LensMmMicro:long,
+  MovementTag, DurationMicro:long, ShotHashBlake2b, SignatureHex)`
+  schema `cinema.cinema.grammar.shot.v1`.
+* Pure-static `ShotPrimitiveSigner` Ns `cinema.cinema.grammar.shot`.
+  Canonical JSON → Blake2b-256 → textbook RSA sign+verify (charter
+  triple D=2753, E=17, N=3233).
+
+Refusals: shot-id-empty, framing-tag-empty, lens-mm-non-positive,
+movement-tag-empty, duration-non-positive.
+
+Tests `Phase=Real-Cinema-G1` — 9/9 in 50 ms with charter triple.

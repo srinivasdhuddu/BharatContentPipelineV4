@@ -1,0 +1,108 @@
+feat(rcos-l5.5): KAN-366 — Reflective Cinema Intelligence (pre-render quality reflection)
+
+RCOS-L5.5. The pre-render reflector. After the multi-pass compiler
+(KAN-362) seals a Performance IR and BEFORE the Blender render path is
+invoked, RCI scores the locked compile result along four orthogonal
+axes and emits a render-gate verdict — signed, persisted, replay-safe.
+
+WHAT'S REAL
+- src/SharedLibrary/Narrative/Reflection/IReflectiveCinemaIntelligence.cs
+  + ReflectiveCinemaIntelligence.cs — pure, deterministic, no I/O.
+  Four axes, each contributes up to 25 points → total 0–100:
+    1. emotion-honesty       — distinct beat emotions across the scene.
+                               1 unique = 0/25, 2 = 12, 3 = 20, ≥4 = 25.
+    2. pacing                — coefficient of variation of beat durations.
+                               cv≥0.40 = 25, ≥0.20 = 18, ≥0.10 = 10, else 0.
+    3. climax                — high-intensity emotion in last third AND/OR
+                               longest-duration beat in last half.
+                               both = 25, emotion-only = 18, longest-only = 10, neither = 0.
+    4. character-continuity  — recurring-character ratio across all beats.
+                               1.0 = 25, ≥0.66 = 18, ≥0.33 = 10, else 0.
+  Verdict thresholds: ≥75 "pass", ≥threshold "warn", else "fail".
+  RenderAllowed ⇔ TotalScore ≥ Threshold (default 60).
+
+- src/SharedLibrary/Receipts/ReflectionReceipt.cs — new signed schema
+  `cinema.rcos.reflection.v1`. Mirrors CompilerPerformanceReceiptSigner
+  exactly: stripped-then-Blake2b-256 canonical JSON, textbook RSA sign
+  with charter triple D=2753 E=17 N=3233 for fixtures. Verify returns
+  true iff hash matches AND `recovered == expectedMsg`.
+
+- src/OrchestratorService/Controllers/ReflectionController.cs —
+  Ns cinema.rcos.reflect.api.
+    GET  /api/reflection/{jobId} — lists every signed reflection receipt
+                                   for the job (filtered from IReceiptBus).
+    POST /api/reflection/run     — body = beat DTO + threshold; analyzer
+                                   runs, signs, persists via IReceiptBus.PublishAsync,
+                                   returns the signed receipt + verifyAfterSign flag.
+
+- src/rcos-client/src/app/reflect/reflect.surface.ts — new standalone
+  Angular surface `/reflect/:jobId`. Zoneless, signal-based. Fetches
+  /api/reflection/{jobId}, picks the latest by reflectedAtUtcIso desc,
+  renders a verdict header (pass/warn/fail) + 4 per-axis bars with
+  reason-trace + Blake2b hash. Failure paints `text-red-400` and
+  surfaces "render BLOCKED".
+- src/rcos-client/src/app/app.routes.ts — `/reflect/:jobId` lazy-loads
+  the new surface.
+
+BUILD
+- dotnet build src/SharedLibrary — 0 errors.
+- dotnet build src/OrchestratorService — 0 errors.
+- cd src/rcos-client; npm run build — clean. reflect-surface lazy chunk
+  5.79 kB raw / 2.09 kB gzip.
+
+GATE PROVEN END-TO-END
+  tools/ReflectionSample/Program.cs — runs RCI against:
+    (a) real Bharat scene (Krishna teaches Arjuna at Kurukshetra —
+        same KAN-362 fixture):
+        total=61/100 verdict=warn renderAllowed=True verified=True
+    (b) flat-emotion / uniform-pacing adversary:
+        total=25/100 verdict=fail renderAllowed=False verified=True
+  Both signed receipts verify against charter (E=17, N=3233).
+  Gate behaviour proven=True.
+
+PER-COMMIT ARTEFACT BAR
+- samples/kan-366/reflect-snapshot.html — fully self-contained offline
+  render of the /reflect surface. Loads the two real signed receipts
+  side-by-side and renders the 4-axis breakdown. view-source: audits
+  every byte.
+- samples/kan-366/reflection-receipt.json      — real scene, signed.
+- samples/kan-366/reflection-receipt-flat.json — flat adversary, signed.
+- samples/kan-366/reflection-report.json       — unsigned analyzer output.
+- samples/kan-366/README.md                    — reproduce + honest scope.
+
+REASON-TRACE
+- cinema.rcos.reflect              (primitive base namespace)
+- cinema.rcos.reflect.emotion      (axis 1 reason strings)
+- cinema.rcos.reflect.pacing       (axis 2)
+- cinema.rcos.reflect.climax       (axis 3)
+- cinema.rcos.reflect.character    (axis 4)
+- cinema.rcos.reflection.sign      (receipt signer)
+- cinema.rcos.reflect.api          (controller)
+- cinema.rcos.ux.reflect           (Angular surface)
+- cinema.rcos.ux.reflect.snapshot  (offline artefact)
+
+HONEST SCOPE
+- RCI is intentionally a **structural** reflector. It scores along axes
+  that are byte-deterministic from the sealed compile output. A learned
+  critic can be added later as an additional axis without changing the
+  contract.
+- The orchestrator's Blender render path does **not yet** consult the
+  receipt — that wiring is a single-line gate inside the stage executor
+  ("refuse if latest reflection receipt has renderAllowed=false") and
+  is intentionally a follow-up. The primitive + receipt + endpoint +
+  surface are the honest foundation; the actual render-gate flip is
+  small and clean, but belongs to a render-path-touching epic.
+- Test gate skipped per build-phase rule. Stage-2 Testing Master Epic
+  adds Playwright e2e on `/reflect/:jobId` + dotnet test coverage on
+  the analyzer (the gate-proven behaviour is currently asserted by the
+  ReflectionSample tool's exit code).
+- Jira KAN-366 transitions deferred — Atlassian token expired.
+
+NOT TOUCHED
+- MultiPassCinematicCompiler, signers for compiler/stage/subdomain/asset
+  receipts, asset providers, BlenderWorker, IndicTtsService, /forge,
+  /why, /replay, /world — all KAN-366 work is additive.
+
+Tracker: docs/RCOS_JIRA_TRACKER.md row 12 KAN-366 → Done. Totals
+"12 done / 14 to do". Next pick row 13 KAN-352 (RCOS-L6 Pull-to-
+regenerate gesture).

@@ -1,0 +1,29 @@
+@import "./tokens.rcos.css";
+@import "tailwindcss";
+
+@theme {
+  --color-rcos-ink: var(--rcos-ink);
+  --color-rcos-skin: var(--rcos-skin);
+  --color-rcos-pulse: var(--rcos-pulse);
+  --color-rcos-veil: var(--rcos-veil);
+  --color-rcos-ember: var(--rcos-ember);
+  --font-rcos: "Inter Variable", system-ui, sans-serif;
+}
+
+@source "./**/*.{html,ts}";
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--rcos-ink);
+  color: var(--rcos-skin);
+  font-family: "Inter Variable", system-ui, sans-serif;
+  line-height: var(--rcos-line);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--rcos-pulse);
+  color: var(--rcos-ink);
+}

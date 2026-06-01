@@ -1,0 +1,22 @@
+E5.H5 — Tier-E shot assembler [KAN-254][KAN-180]
+
+Files (src/SharedLibrary/Intelligence/Tiers/E/V1/Shot/):
+- TierEShotReceipt.cs       schema cinema.tier.e.real.shot.receipt.v1.
+                            Fields: Schema, ShotId, SceneRequestHash,
+                            RigReceiptHash, FramesMerkleHash, FrameCount,
+                            VoiceReceiptHash, MusicCompositionReceiptHash,
+                            ReceiptHash, SigHex.
+- TierEShotReceiptSigner.cs Ns cinema.tier.e.real.shot.sign.
+                            10 refusals: scene-request-unsigned,
+                            rig-unsigned, scene-rig-mismatch,
+                            frames-default, frames-empty,
+                            frames-count-mismatch, frame-unsigned,
+                            frame-scene-mismatch,
+                            frame-index-non-sequential, voice-unsigned,
+                            music-unsigned. Frames merkle =
+                            Blake2b("tier-e-frames:"+count+"|"+concat).
+
+Tests (tests/IntegrationTests/Tiers/E/TierEShotReceiptTests.cs):
+Trait("Phase","Real-H5") 11/11 in 293 ms.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

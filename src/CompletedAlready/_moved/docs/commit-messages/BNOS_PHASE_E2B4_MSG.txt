@@ -1,0 +1,42 @@
+E2.B4 — Tier-B multi-plane camera receipt (KAN-235, parent KAN-176)
+
+Signed multi-plane 2.5D camera receipt chaining to Tier-B depth.
+Carries plane decomposition + camera-path keyframes in microunit
+fixed-point integers so canonical JSON hashing is deterministic
+without floating-point drift.
+
+Files under src/SharedLibrary/Intelligence/Tiers/B/V1/Camera/
+- TierBPlane.cs sealed record (Index, DepthMin, DepthMax, ZMicro).
+  Depth bounds are uint16 buckets; ZMicro = micrometre plane offset.
+- TierBCameraKeyframe.cs sealed record
+  (TMsec, PosX/Y/Z Micro, Yaw/Pitch/Roll Micro).
+- TierBMultiPlaneCameraReceipt.cs sealed record
+  (Schema, ShotId, DepthReceiptHashBlake2b, Planes:ImmutableArray,
+   Keyframes:ImmutableArray, ReceiptHashBlake2b, SignatureHex).
+  SchemaTag `cinema.tier.b.real.camera.receipt.v1`.
+- TierBMultiPlaneCameraReceiptSigner.cs Ns
+  `cinema.tier.b.real.camera`. Assemble refusals (Ns-stamped):
+    depth-receipt-unsigned, planes-default, planes-empty,
+    plane-index-non-sequential, plane-depth-range-invalid,
+    keyframes-default, keyframes-empty, keyframe-time-non-monotonic.
+  Verify also rejects IsDefault Planes/Keyframes.
+
+Tests (Trait Real-B4): 9/9 passed (63 ms)
+1. Assemble + Sign + Verify round-trip; chain ref echoes depth hash.
+2. Refuses tampered (unsigned) depth receipt.
+3. Refuses default + empty planes.
+4. Refuses non-sequential plane index.
+5. Refuses invalid depth range (Min > Max).
+6. Refuses default + empty keyframes.
+7. Refuses non-monotonic keyframe times.
+8. Different keyframes → different receipt hash + signature.
+9. Tampered planes after sign → Verify false.
+
+Honest scope
+- Schema + signer surface only. Real 2.5D rendering / parallax
+  shader is an operator-boundary renderer step beyond Tier-B,
+  addressed in B5 (shot assembler) at the receipt level only.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.
+
+[KAN-175] [KAN-176] [KAN-235]

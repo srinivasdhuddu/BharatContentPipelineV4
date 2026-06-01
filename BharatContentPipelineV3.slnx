@@ -1,0 +1,32 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Analyzers/Cinema.Cast.Analyzers/Cinema.Cast.Analyzers.csproj" />
+    <Project Path="src/ApiGateway/ApiGateway.csproj" />
+    <Project Path="src/AssetFactoryService/AssetFactoryService.csproj" />
+    <Project Path="src/AssetIntelligenceService/AssetIntelligenceService.csproj" />
+    <Project Path="src/BgmService/BgmService.csproj" />
+    <Project Path="src/BharatCinemaOSDirector/BharatCinemaOSDirector.csproj" />
+    <Project Path="src/CinematicRenderService/CinematicRenderService.csproj" />
+    <Project Path="src/ContentService/ContentService.csproj" />
+    <Project Path="src/IntelligenceService/IntelligenceService.csproj" />
+    <Project Path="src/LabService/LabService.csproj" />
+    <Project Path="src/MotionDirectorService/MotionDirectorService.csproj" />
+    <Project Path="src/NarrativeService/NarrativeService.csproj" />
+    <Project Path="src/OrchestratorService/OrchestratorService.csproj" />
+    <Project Path="src/SceneIntelligenceService/SceneIntelligenceService.csproj" />
+    <Project Path="src/ScriptAnalyzerService/ScriptAnalyzerService.csproj" />
+    <Project Path="src/ScriptService/ScriptService.csproj" />
+    <Project Path="src/SharedLibrary/SharedLibrary.csproj" />
+    <Project Path="src/StyleService/StyleService.csproj" />
+    <Project Path="src/TimelineService/TimelineService.csproj" />
+    <Project Path="src/TranslationService/TranslationService.csproj" />
+    <Project Path="src/ValidationService/ValidationService.csproj" />
+    <Project Path="src/VoiceService/VoiceService.csproj" />
+    <Project Path="src/YouTubeService/YouTubeService.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IntegrationTests/IntegrationTests.csproj" />
+    <Project Path="tests/Harness/Harness.csproj" />
+    <Project Path="tests/StackDiscipline/StackDiscipline.csproj" />
+  </Folder>
+</Solution>

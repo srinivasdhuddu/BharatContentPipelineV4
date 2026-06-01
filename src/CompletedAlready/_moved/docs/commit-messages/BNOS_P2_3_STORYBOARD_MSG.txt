@@ -1,0 +1,63 @@
+BNOS P2.3 — Storyboard (cinema.phase2.storyboard) — LOCKED
+
+WHAT
+- Ship signed storyboard primitive + manifest for all 13 first-cinema
+  stories (T01..T13). Reason-trace Ns: cinema.phase2.storyboard.
+- Pin per-story shot graph: tier, beat-count, shot-count (==beats),
+  actor cast (sorted Ordinal), camera cycle (length == shots).
+- Signed receipt schema: cinema.storyboard.manifest.v1.
+
+NEW SURFACE
+- src/SharedLibrary/Storyboard/StoryboardShotMatrix.cs
+  * 13 rows, 3 tiers, 5-cam canon (close-up, establishing, medium,
+    over-shoulder, wide), 6-actor canon (arjuna, child, guest, host,
+    krishna, narrator).
+  * Cam5 default; Cam8 for T04+T06; Cam10 for T05 (podcast).
+  * For(storyId) | CanonicalStoryIds | CanonicalActors |
+    CanonicalCameraMoves. Ns-prefix throw on unknown storyId.
+
+- src/SharedLibrary/Receipts/StoryboardManifestReceipt.cs
+  * Sealed record; canonical JSON (Ordinal) -> Blake2b-256 ->
+    textbook-RSA (D=2753, E=17, N=3233) via RsaModularSign.
+  * Mirrors ScriptManifestReceiptSigner shape exactly.
+
+- docs/runbooks/STORYBOARD_RUNBOOK.md
+  * Sec 1: 13-row table (storyId, tier, beats, shots, cast, camera
+    cycle).  Sec 2: operator workflow.  Sec 3: smoke probes.
+    Sec 4: wiring (P2.2 upstream, P2.5/P2.6/P2.7 downstream).
+    Sec 5: Honest Deferrals (no motif yet | no rig yet | no real
+    render yet | single-shot-per-beat conservative pin | not yet
+    wired into MultiPassCinematicCompiler | multi-nativity Phase 5).
+    Sec 6: triggers — brother lock p2.3 storyboard done | parent.
+
+- tests/IntegrationTests/Storyboard/StoryboardShotMatrixTests.cs
+  * Trait Phase=Phase2-P2.3-Storyboard.
+  * 46 cases: shape (4) + per-story contract (13) + sort/throw/well-
+    formed (3) + P2.2 alignment (13) + signed-receipt sign/verify +
+    4 tamper paths + null/empty/sign-null + canonical determinism +
+    runbook lint (storyIds + actors + cams + triggers) + honest
+    deferral lint.
+
+GATES (all green)
+- Slice: 46/0/0 (StoryboardShotMatrixTests scope).
+- Charter Vow-11: 8167 / 43 / 5
+  (P2.2 baseline 8121/43/5 → +46 pass exact, failure unchanged).
+- Vow-8 SET-dedup: 43 unique-FQN failures — unchanged set.
+
+HONEST DEFERRALS (per Vow-12)
+- T02 (and the rest) still env-skipped in the existing baseline-43
+  set when docker stack is down. P2.4 telugu-voice closes T02 audio;
+  P2.7 real-render closes T02 E2E.
+- StoryboardShotMatrix is a DESIGN-TIME pin only. P2.8 composer
+  wires it into MultiPassCinematicCompiler.
+- One shot per beat is a conservative pin. Multi-shot-per-beat
+  blocking remains a Phase-5 motion design concern.
+
+TRIGGERS (Charter Rule 3 — 2-phrase ritual)
+  brother proceed p2.3 storyboard   (authorize work — DONE)
+  brother lock p2.3 storyboard done (ACK — awaiting)
+
+Parent (only when P2.1..P2.12 all ACK'd):
+  brother lock phase 2 cinema first done
+
+Phase: PHASE 2 / sub-item 3 of 12.

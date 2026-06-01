@@ -1,0 +1,138 @@
+<!doctype html>
+<!--
+  KAN-349 — /replay offline snapshot artefact.
+
+  Self-contained, no-server, browser-side byte-diff proof. Open this
+  file in any browser; it loads two canonical-JSON receipts and runs
+  the byte-diff strip primitive in-tab.
+
+    Pair 1: run-a vs run-b         → byte-identical (all green)
+    Pair 2: run-a vs run-c (tampered) → diverges at offset 109
+                                        (all-green except one red cell)
+
+  The /replay Angular surface ships the same algorithm.
+  view-source: to audit every byte.
+
+  Reason-trace: cinema.rcos.ux.replay.snapshot
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>KAN-349 /replay — byte-diff strip</title>
+  <style>
+    :root { --rcos-skin:#e7e5da; --rcos-pulse:#ffd34d; --rcos-bg:#0c0c0e; --ok:#5eff8a; --bad:#ff5e7a; }
+    html,body{margin:0;padding:0;background:var(--rcos-bg);color:var(--rcos-skin);font-family:ui-sans-serif,system-ui,sans-serif;}
+    main{max-width:64rem;margin:0 auto;padding:2.5rem 1.5rem;}
+    h1{font-size:2.25rem;font-weight:600;letter-spacing:-0.02em;margin:0 0 0.5rem;}
+    h2{font-size:1.25rem;font-weight:600;margin:0 0 0.5rem;display:flex;gap:.75rem;align-items:center;}
+    p.lede{color:rgba(231,229,218,0.7);max-width:42rem;margin:0 0 2rem;}
+    code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+    .card{border:1px solid;border-radius:0.5rem;padding:1.25rem;background:#000;margin-bottom:1.25rem;}
+    .card.ok{border-color:var(--ok);} .card.bad{border-color:var(--bad);}
+    .ok-label{color:var(--ok);} .bad-label{color:var(--bad);}
+    .strip{display:flex;height:1.5rem;width:100%;border:1px solid rgba(231,229,218,0.1);border-radius:.25rem;overflow:hidden;margin:.5rem 0;}
+    .strip span{flex:1;height:100%;}
+    .strip span.match{background:var(--rcos-pulse);}
+    .strip span.diff{background:var(--bad);}
+    dl{display:grid;grid-template-columns:11rem 1fr;gap:0.25rem 0.75rem;font-size:0.875rem;margin:0;}
+    dt{color:rgba(231,229,218,0.5);} dd{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+    .badge{display:inline-block;padding:0.125rem 0.5rem;border-radius:999px;background:rgba(255,211,77,0.15);color:var(--rcos-pulse);font-size:0.7rem;}
+  </style>
+</head>
+<body>
+  <main data-rcos-surface="replay" data-rcos-trace="cinema.rcos.ux.replay.snapshot">
+    <h1>/replay &mdash; the bytes don't lie <span class="badge">offline snapshot</span></h1>
+    <p class="lede">
+      Two byte-diffs computed in-tab against the real KAN-362 signed receipt.
+      The first pair is a clean replay (same seed &rArr; same bytes &rArr;
+      all-green strip). The second pair compares against a one-byte tampered
+      copy (a single red cell pinpoints the divergence band). Pure HTML +
+      vanilla JS, no deps, no server.
+    </p>
+
+    <section class="card" id="card-clean">
+      <h2><span class="ok-label">loading&hellip;</span></h2>
+      <div class="strip"></div>
+      <dl></dl>
+    </section>
+
+    <section class="card" id="card-tampered">
+      <h2><span class="bad-label">loading&hellip;</span></h2>
+      <div class="strip"></div>
+      <dl></dl>
+    </section>
+  </main>
+
+  <script>
+    // --- byte-diff strip primitive (mirrors src/rcos-client/src/app/replay/byte-diff.ts) ---
+    function computeByteDiff(a, b, width){
+      width = width || 256;
+      const maxLen = Math.max(a.length, b.length);
+      const minLen = Math.min(a.length, b.length);
+      let firstDiff = -1;
+      for (let i=0;i<minLen;i++){ if(a[i]!==b[i]){ firstDiff=i; break; } }
+      if (firstDiff===-1 && a.length!==b.length) firstDiff = minLen;
+      let totalDiff = 0;
+      for (let i=0;i<minLen;i++) if(a[i]!==b[i]) totalDiff++;
+      totalDiff += (maxLen - minLen);
+      const cells = new Array(width).fill(false);
+      if (maxLen>0){
+        for (let i=0;i<maxLen;i++){
+          const ab = i<a.length? a[i] : -1;
+          const bb = i<b.length? b[i] : -2;
+          if (ab!==bb){
+            const c = Math.min(width-1, Math.floor((i*width)/maxLen));
+            cells[c] = true;
+          }
+        }
+      }
+      const identical = a.length===b.length && totalDiff===0;
+      return { width, lenA:a.length, lenB:b.length, totalDiffBytes:totalDiff, firstDiffOffset:firstDiff, cells, identical };
+    }
+
+    async function fetchBytes(url){
+      const r = await fetch(url);
+      const buf = new Uint8Array(await r.arrayBuffer());
+      return buf;
+    }
+
+    function renderCard(id, title, d){
+      const card = document.getElementById(id);
+      card.classList.add(d.identical? "ok" : "bad");
+      card.querySelector("h2").innerHTML =
+        '<span class="'+(d.identical?"ok-label":"bad-label")+'">'+
+          (d.identical? "&check; "+title+" — byte-identical" : "&cross; "+title+" — diverged") +
+        '</span><code style="font-size:.7rem;color:rgba(231,229,218,.4)">cinema.rcos.ux.replay.snapshot:'+
+          (d.identical?"clean":"diverged@"+d.firstDiffOffset)+'</code>';
+      const strip = card.querySelector(".strip");
+      strip.innerHTML = "";
+      for (const cell of d.cells){
+        const s = document.createElement("span");
+        s.className = cell? "diff" : "match";
+        strip.appendChild(s);
+      }
+      const dl = card.querySelector("dl");
+      dl.innerHTML =
+        '<dt>len(run A)</dt><dd>'+d.lenA+' bytes</dd>'+
+        '<dt>len(run B)</dt><dd>'+d.lenB+' bytes</dd>'+
+        '<dt>total diff bytes</dt><dd>'+d.totalDiffBytes+'</dd>'+
+        '<dt>first diff offset</dt><dd>'+d.firstDiffOffset+'</dd>';
+    }
+
+    (async () => {
+      try {
+        const a = await fetchBytes("./run-a-receipt.json");
+        const b = await fetchBytes("./run-b-receipt.json");
+        const c = await fetchBytes("./run-c-tampered.json");
+        renderCard("card-clean",    "run-a vs run-b",         computeByteDiff(a, b));
+        renderCard("card-tampered", "run-a vs run-c (tampered)", computeByteDiff(a, c));
+      } catch (err) {
+        document.querySelector("main").insertAdjacentHTML(
+          "beforeend",
+          '<p style="color:#ff5e7a">load failed: '+(err && err.message ? err.message : err)+'</p>'
+        );
+      }
+    })();
+  </script>
+</body>
+</html>

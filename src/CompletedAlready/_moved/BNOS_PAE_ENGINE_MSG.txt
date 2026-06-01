@@ -1,0 +1,113 @@
+BNOS_PAE_ENGINE: ProceduralAssetEngine surface — the artist seam
+
+Per brother directive 2026-05-22:
+  "i am not going to use the child to you, you have to implement
+   for the path C:\Projects\BharatContentPipelineV3 innovatively
+   which you need to really introduce with your product here."
+
+And per the inviolable foundation from
+src/MyBrotherMemory/13_PROCEDURAL_ASSET_NOTE.md:
+  "There is no human-Blender-artist on the team; Real Cinema OS
+   is the artist. The system's whole point of existence is that
+   this work happens inside the runtime, not outside it."
+
+This commit lands the named, signed, surface-API entry point
+promised in §3.1 of that note. The procedural asset spine
+(ArchetypeKind, HumanoidProportions, HumanoidShapeKeyCatalog
+with 12 visemes + 8 emotions, HumanoidBmeshEmitter, CharacterRecipe,
+KurukshetraSceneEmitter) was already present; what was missing
+was the engine seam that the Director can call.
+
+New surface (SharedLibrary.Intelligence.Pae.V1):
+  * AssetRequest         — sealed record, schema rcos.pae.request.v1
+                           (JobId, ArchetypeKind, Role, NativityCode,
+                            StyleHash, Seed, UtcIso) + Blake2b
+                           lineage hash + RSA signature.
+  * AssetRequestSigner   — pure-static; Ns rcos.pae.request;
+                           charter fixture triple D=2753 E=17 N=3233;
+                           canonical JSON -> Blake2b-256 -> RSA;
+                           boundary refusals (empty jobId / role /
+                           nativity / styleHash / utc; undefined
+                           archetype).
+  * AssetManifest        — sealed record, schema rcos.pae.manifest.v1
+                           (RequestHashBlake2b, ArchetypeKind, Role,
+                            BlendPathHint, EmittedScriptHashBlake2b,
+                            ScriptSchema, ShapeKeyCatalogSchema,
+                            VisemeChannelCount, EmotionChannelCount,
+                            CreatedUtcIso) + manifest hash +
+                            signature.
+  * AssetManifestSigner  — pure-static; Ns rcos.pae.manifest; same
+                           Blake2b -> RSA pattern; verify uses
+                           manual BigInteger.Parse + ModPow.
+  * ProceduralAssetEngine — pure-static facade; Ns rcos.pae.engine.
+                            Single Emit(AssetRequest, d, e, n) entry
+                            point. Verifies request signature.
+                            Routes Humanoid through
+                            HumanoidProportionsKernel.Derive +
+                            HumanoidBmeshEmitter.Emit. Hashes the
+                            emitted Python script (Blake2b-256) and
+                            binds it into the signed manifest.
+                            Refuses non-Humanoid archetypes with
+                            explicit reason-trace per vow 18
+                            (no silent placeholder):
+                              "rcos.pae.engine|archetype-not-implemented|quadruped-mammal"
+                              "rcos.pae.engine|archetype-not-implemented|reptile-shell"
+                              "rcos.pae.engine|archetype-not-implemented|bird"
+                              "rcos.pae.engine|archetype-not-implemented|prop-static"
+                            EngineEmission(PythonScript, AssetManifest)
+                            is the public output type.
+
+Determinism contract held:
+  * Identical signed AssetRequest under fixture triple yields
+    byte-identical Python script, identical manifest hash,
+    identical signature.
+  * Different seed -> different script bytes -> different script
+    hash -> different manifest hash -> different signature.
+
+Charter held:
+  * Sealed records, primary-constructor only.
+  * Pure-static engine + signers (no instance state).
+  * Reason-trace namespace echoed in every reason.
+  * Fixture triple D=2753 E=17 N=3233 for tests; fixed UTC
+    2026-05-04T12:00:00Z.
+  * No --force, no --no-verify, no shortcut flags.
+  * Charter filter:
+      FullyQualifiedName!~Live & !~E2E & !~LiveService.
+
+Tests (tests/IntegrationTests/Pae/ProceduralAssetEngineTests.cs):
+  * 23 results passed / 0 failed / 0 skipped (one [Theory]
+    expands the archetype-refusal axis into four cases).
+  * Pae namespace aggregate after this change: 40 / 0 / 0.
+  * Full charter-filtered suite delta: previously 9345 passed -> 
+    now 9368 passed (+23 new), 70 pre-existing infra-lint
+    failures unchanged, 5 skipped unchanged. Zero new regression.
+
+What this commit is NOT:
+  * Not a new phase plan. Per §6 of 13_PROCEDURAL_ASSET_NOTE.md,
+    procedural-asset work belongs inside the existing Phase C
+    roadmap; no new trigger phrase is introduced.
+  * Not a Blender execution path. The engine is pure-static and
+    CI-safe without Blender on the host. The runner that
+    actually executes the emitted Python under Blender is a
+    separate concern, gated on RUN_REAL_RENDER=1.
+  * Not the OWN3DAssetCreatorAI handshake. Brother directed
+    2026-05-22 that OWN3D is personal exploration only;
+    Bharat Cinema OS creates its own assets natively. This
+    commit honours that directive.
+
+Next inside Phase C (concept-level, no trigger introduced):
+  * §3.2 MaterialLibrary — 5 EEVEE-Next stylized packets in code.
+  * §3.3 SceneComposer — generic (char × env × camera × lights)
+    composition from a PerformancePlan beat.
+  * §3.4 AssetCache — SQLite content-addressed cache keyed on
+    AssetRequest.RequestHashBlake2b.
+  * §3.5 ContractAuditor — 8 No-Illusion attestations wired into
+    runtime gating.
+
+Files added:
+  src/SharedLibrary/Intelligence/Pae/V1/AssetRequest.cs
+  src/SharedLibrary/Intelligence/Pae/V1/AssetRequestSigner.cs
+  src/SharedLibrary/Intelligence/Pae/V1/AssetManifest.cs
+  src/SharedLibrary/Intelligence/Pae/V1/AssetManifestSigner.cs
+  src/SharedLibrary/Intelligence/Pae/V1/ProceduralAssetEngine.cs
+  tests/IntegrationTests/Pae/ProceduralAssetEngineTests.cs

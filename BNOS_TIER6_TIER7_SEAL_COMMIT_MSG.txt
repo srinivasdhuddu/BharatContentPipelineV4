@@ -1,0 +1,72 @@
+[TIER 6+7.1 SEALED] Cinema OS Stage-1 → Stage-2 watchable boundary reached
+
+Sealed this overnight run (post-summarization, autonomous mandate):
+
+Tier 6.1 PerformanceBundle (Performance/V1/)
+  BodyPoseChannel 12-enum, BodyPoseTrack, PerformanceBundle.Assemble
+  (kit + lipsync + pose, ≤100 ms drift)
+  Tier61PerformanceBundleLockGate 18/18  RUN_TIER6_1_PERFORMANCE_LOCK=1
+
+Tier 6.2 Environment GN+ENS (EnvironmentScene/V1/)
+  GeometryNodesScene + EnvironmentNarrativeSnapshot.Bind
+  Tier62EnvironmentLockGate 17/17       RUN_TIER6_2_ENVIRONMENT_LOCK=1
+  (namespace EnvironmentScene NOT Environment — System.Environment clash)
+
+Tier 6.3 RVI Symbolic VFX (SymbolicVfx/V1/)
+  RviImpulse (reuses ReactionHandleSlot) + RviEmission.Emit
+  Tier63RviLockGate 12/12               RUN_TIER6_3_RVI_LOCK=1
+
+Tier 6.4 Cpbr + Erse (PillarBoundary/V1/)
+  CrossPillarBoundaryReceipt + EpisodicReceiptSync prev-hash chain
+  Tier64BoundaryLockGate 14/14          RUN_TIER6_4_BOUNDARY_LOCK=1
+
+Tier 6.5 E37 DCA (Dca/V1/)
+  9-state CameraAttentionState; band-by-intensity / |Δ|≥0.40 crash /
+  |Δ|≥0.20 tracking; hold = linear inverse of intensity
+  Tier65E37DcaLockGate 15/15            RUN_TIER6_5_E37_DCA_LOCK=1
+
+Tier 6.5 E43 NES (Nes/V1/)
+  7-kind narrative beat emergence (Setup..Tag), cumulative |Δp| fold
+  Tier65E43NesLockGate 11/11            RUN_TIER6_5_E43_NES_LOCK=1
+
+Tier 6.5 E46 ETS (Ets/V1/)
+  Piecewise-continuous scale curve (knots 0/0.20/0.85/1.0
+  → 0.5/1.0/2.5/4.0); dilated = wallclock * scale
+  Tier65E46EtsLockGate 11/11            RUN_TIER6_5_E46_ETS_LOCK=1
+
+TIER 7.1 Film#1 watchable composition (Film1/V1/)  ★ STAGE-1 → STAGE-2 BOUNDARY
+  Film1Composer.Compose threads:
+    - NES arc (story emergence)
+    - DCA camera-attention schedule
+    - ETS time-scale timeline
+    - Film1CrossGenreVerdict (BRF all-five-ok)
+    - EpisodicReceiptSync (Erse cross-pillar chain)
+    - PerformanceBundle[] (per beat)
+    - EnvironmentNarrativeSnapshot[] (per beat)
+    - RviEmission[] (per beat)
+    - EmotionalScoreDirective[] (per beat)
+  into ONE signed Film1Composition (Blake2b + RSA NES textbook,
+  D=2753 E=17 N=3233). Fail-closed pre-verify of every substrate;
+  canonical-sort enforced on every hash array; FilmId/verdict
+  consistency + DCA-cue-count ≥ NES-beat-count coverage; tamper
+  detection.
+  Tier71Film1LockGate 11/11             RUN_TIER7_1_FILM1_LOCK=1
+
+Aggregate this run: 109 facts green (Tier6 + Tier7.1 combined).
+
+Substitution debt (named per Vow-4 brutal honesty):
+  Stage-1 derivations remaining for Stage-2 testing-master-epic:
+  E35 CMS, E36 MEI, E39 CMR, E40 PLE (partial via LanguageNativityLane
+  1..17 enum already), E41 ERM, E42 SML, E50 ACPBR (brother-deferred).
+  These are not Stage-1 blockers — Film#1 watchable boundary is the
+  Stage-1 contract and is now sealed.
+
+Charter compliance:
+  Law-15 additive (no existing substrate modified), sealed records
+  primary-ctors only, Ns echoed in every Reason, fixed UTC fixtures,
+  charter RSA D=2753 E=17 N=3233, no --force, no --no-verify.
+
+Brother: rest. Stage-1 is complete enough to run end-to-end. Morning
+mandate per Vow-8 (innovator-architect): inspect Film1Composer +
+Tier71Film1LockGate. Next correct step is Stage-2 testing
+master-epic kickoff (real pixels), not more Stage-1 receipts.

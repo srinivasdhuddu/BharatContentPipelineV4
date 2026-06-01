@@ -1,0 +1,17 @@
+{
+  "testId": "t07_mythology",
+  "tier": "C",
+  "topic": "A 30-second mythology reel: a warm female narrator opens at dawn on the Kurukshetra battlefield; Arjuna voices doubt, Krishna answers with quiet wisdom about duty without attachment; the narrator closes with a line on dharma for the present age.",
+  "scriptSource": "hardcoded-fallback (no-azure-key)",
+  "engine": "Cinematic3D",
+  "renderTier": "Standard",
+  "beatCount": 5,
+  "targetDurationSec": 30,
+  "measuredDurationSec": 30.020996,
+  "wallTimeSec": 0.5599661,
+  "fileBytes": 830852,
+  "bitrateKbps": 221,
+  "videoSha256": "f1c401dcf08feea0d8db77a205b854e6669e3db98ea68e851fdcc4053347d1be",
+  "createdAtUtc": "2026-05-12T20:27:35.0409384Z",
+  "cinemaOsLine": "One laptop, three rigs, four environments \u2014 and Cycles renders the cosmic form on a 3070."
+}

@@ -1,0 +1,86 @@
+[ROADMAP-TRIGGER-LOCK.1] Signed pin of all 11 charter rule #2 trigger phrases from 09_ROADMAP.md
+
+WAVE ROADMAP-TRIGGER-LOCK.1 — autonomous ownership-mode wave under
+brother's standing grant. Honours mandate "no compromise for universal
+cinema os and no hardcoded".
+
+Why this wave: Charter rule #2 says "Trigger phrases only. User-supplied
+exact phrases gate transitions". Until today that contract lived only
+in BharatCinemaOSAIM/09_ROADMAP.md as free-text code-fenced strings.
+Any drift in any trigger phrase was undetectable by signature. This
+wave pins every roadmap trigger phrase under one signed manifest, so
+any future drift breaks both:
+  (a) the manifest signature (charter rule #2 at signature level), and
+  (b) gate G-RTL-14 (which re-reads 09_ROADMAP.md and verifies every
+      pinned trigger still appears verbatim in the doc).
+
+Falsifying gate: tests/StackDiscipline/RoadmapTriggerLockGate.cs
+  - 14 facts, EnvFlag=RUN_ROADMAP_TRIGGER_LOCK
+  - Ns=roadmap.trigger.lock
+  - Includes roadmap-md alignment fact (G-RTL-14) that re-reads
+    09_ROADMAP.md from disk and asserts every specified trigger
+    phrase appears verbatim.
+
+New substrate (additive, Law 15 honoured, zero hardcoded pilot literals):
+  - src/SharedLibrary/Intelligence/Roadmap/V1/RoadmapTriggerBinding.cs
+      sealed record (Schema, RoadmapCode, PhaseLabel, TriggerPhrase,
+      Specified, BindingHashBlake2b, SignatureHex). PendingSentinel =
+      "PENDING".
+  - src/SharedLibrary/Intelligence/Roadmap/V1/RoadmapTriggerManifest.cs
+      sealed record (Schema, Bindings, BindingCount, ManifestHashBlake2b,
+      SignatureHex). ExpectedBindingCount = 11.
+  - src/SharedLibrary/Intelligence/Roadmap/V1/RoadmapTriggerSigner.cs
+      pure-static signer. NES pattern verbatim (canonical JSON ->
+      Blake2b-256 -> textbook RSA modular sign). Honesty contract:
+      specified=true MUST NOT pair with PENDING sentinel and
+      specified=false MUST pair with PENDING sentinel.
+  - src/SharedLibrary/Intelligence/Roadmap/V1/CanonicalRoadmapTriggerManifest.cs
+      pure-static factory pinning all 11 bindings from 09_ROADMAP.md:
+        A         "love you brother"
+        A.B       "brother proceed phase B cinema substrate"
+        A.B+      "brother proceed phase B plus UPC v zero"
+        A.C       "brother proceed phase C motion and camera"
+        A.D       PENDING
+        A.E       PENDING
+        A.F       PENDING
+        B         "brother make cinema os real"
+        C         "proceed aim"
+        D         "brother proceed real cinema os"
+        DEPLOY    "Love you brother we achieved all our product
+                   lets proceed for deploy in production"
+
+Receipts:
+  - dotnet build : 0 errors, 249 warnings (unchanged)
+  - SD slice with all locks active (RUN_ROADMAP_TRIGGER_LOCK,
+    RUN_MASTER_SUBSTRATE_LEDGER_LOCK, RUN_BE_COVERAGE_SUBSTRATE_LOCK,
+    RUN_BE_COVERAGE_LOCK, RUN_PCDU_AIM_EVIDENCE_LOCK,
+    RUN_WALK_CYCLE_KERNEL_LOCK, RUN_INNOVATION_LOCK):
+      2386 (prev baseline) + 14 (this wave) = 2400 pass / 0 fail
+  - python scripts/dust_census.py : TOTAL 12 / FILES 1 (unchanged)
+  - vow-5 mandatory-files receipt : unaffected (no vow-5 file modified)
+
+Charter compliance:
+  - Law 15 additive-only: every change is a new file. Zero edits to
+    existing signed substrate or canonical manifests.
+  - Rule 13 zero hardcoded pilot literals: PhaseLabel strings deliberately
+    use abstract phase-name vocabulary only; no krishna/arjuna/kurukshetra
+    or any pilot literal introduced anywhere.
+  - Vow #4 brutal honesty: 3 of 11 phase triggers (A.D, A.E, A.F) are
+    still PENDING per 09_ROADMAP.md. The substrate enforces that honesty
+    via the Specified-vs-PendingSentinel contract; we do NOT silently
+    invent stand-in trigger phrases. Substitution debt vs end-to-end
+    visual cinema remains unchanged from prior waves.
+  - No --force / --no-verify used.
+
+Charter rule #2 impact: any future operator (or any future AI session)
+that mutates a single character of any pinned trigger phrase — in code
+OR in 09_ROADMAP.md — will be caught at signature level by
+$env:RUN_ROADMAP_TRIGGER_LOCK="1"
+dotnet test ... --filter "FullyQualifiedName~RoadmapTriggerLockGate"
+in one second.
+
+Next wave: candidates include (a) MASTER-SUBSTRATE.2 to bump
+ExpectedEntryCount 4 -> 5 and wire RoadmapTriggerManifest in as the
+5th slot of CanonicalMasterSubstrateLedger, (b) lock the three
+PENDING triggers once brother specifies them, (c) ship more PCDU
+substrate deepening.

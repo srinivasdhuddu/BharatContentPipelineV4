@@ -1,0 +1,34 @@
+[LEVEL3 Phase 15.1-15.4 + Playwright 70] Provenance × Cognitive Binding
+
+DoD:
+- 15.1 ProvenanceClaim gains positional `CognitiveBundleHash` field (default ""), placed in canonical-JSON between primitiveCallCounts and contentHashBlake2b. Backward compat preserved: omitted ⇒ empty string ⇒ same canonical-JSON shape, same sign-then-verify round-trip on existing fixtures.
+- 15.2 PublishSagaRequest gains an optional `CognitiveBundleHash = ""` field; PublishSaga.PublishSigned forwards it into the claim before signing. CilExternalUserFlow.Run stamps the freshly-computed bundle hash through the saga.
+- 15.3 CognitiveBinding.LegacyShortDigest static toggle (default true) retains the legacy `cil.digest:<short>` PrimitiveCallCounts entry for one cycle. When set to false, only the first-class field carries the binding.
+- 15.4 CognitiveVerifier additionally cross-checks `claim.CognitiveBundleHash == recomputed(report.Bundle)` and emits `claim=bound|UNBOUND` in the reason. CilFlowController /verify accepts `provenanceCognitiveBundleHash` and surfaces `provenance.structuralBindingOk`; `overallValid` requires the binding to pass. /run response surfaces `provenance.cognitiveBundleHash` on every flow.
+
+Inviolable contract reaffirmed: the signed manifest now structurally binds Level-1 (recipe + video hash) AND Level-2 (cognitive bundle hash) in a single RSA signature. An attacker who re-signs a swapped bundle is caught by the structural binding check even when their RSA-sig path passes on its own.
+
+Scope:
+- src/SharedLibrary/Provenance/ProvenanceManifest.cs        (record gained CognitiveBundleHash)
+- src/SharedLibrary/Provenance/PublishSaga.cs               (request + saga forward bundle hash)
+- src/SharedLibrary/Cognitive/CognitiveBinding.cs           (new — legacy toggle)
+- src/SharedLibrary/Cognitive/CilExternalUserFlow.cs        (legacy gated; verifier UNBOUND check)
+- src/OrchestratorService/Controllers/CilFlowController.cs  (verify body + structural binding + run surface)
+- tests/IntegrationTests/Fusion/ProvenanceCognitiveBindingTests.cs  (10 facts)
+- tests/ux-audit/level3-fusion/70-prov-cog-binding.spec.ts
+- docs/LEVEL3_FUSION_PLAN.md (Phase 15 ledger row flipped 🟢)
+
+Suite: 4349 → 4359 / 0 / 5 (+10 facts).
+Build: SharedLibrary 0/31, OrchestratorService 0/30.
+Determinism: same flow inputs ⇒ byte-equal CognitiveBundleHash, byte-equal claim signature, replay-stable across runs.
+Privacy: no new privacy charges; binding is a hash propagation not a new kernel call.
+Reason-trace: CognitiveVerifier.Reason format
+  "VL.cog.cil.verifier bundle={match|MISMATCH} claim={bound|UNBOUND} sig={valid|INVALID}"
+
+Level-3 ledger:
+  Phase 13 🟢 (e45d48e)
+  Phase 14 🟢 (8930191)
+  Phase 15 🟢 (this commit)
+  Phase 16 ⚪ ApiGateway + Observability
+  Phase 17 ⚪ Hardened Compose + Idempotency
+  Phase 18 ⚪ Level-3 Demo Storyboard

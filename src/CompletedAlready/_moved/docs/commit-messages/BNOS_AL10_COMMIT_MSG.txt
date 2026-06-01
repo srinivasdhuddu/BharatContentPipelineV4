@@ -1,0 +1,147 @@
+[ASSET-LIBRARY AL10] Dispatcher rewiring · Stage-1 gate-sealed (development) · epic readiness
+
+Final development-stage phase of the asset-library lock plan.  Lands
+the GlobalLibrarian seam render dispatchers will call in Stage 2,
+plus the combined Stage-1 readiness suite and bootstrap guide.
+
+NEW SURFACE — GlobalLibrarian (single dispatcher seam)
+  src/SharedLibrary/Intelligence/Assets/V2/Librarian/
+
+  • LibrarianContracts.cs
+      - ResolutionTraceEntry  — sealed 4-verdict union per spec:
+                                  Resolved / Generated / Blocked /
+                                  FactoryRefused.  Pure data, safe to
+                                  serialise verbatim into render
+                                  manifests under
+                                  manifest.assetResolutionTrace[].
+      - ResolutionTrace        — Entries[], counters per verdict,
+                                  AllOk derived flag, batch reason.
+      - IGlobalLibrarian       — ResolveBatch(specs) seam.
+
+  • GlobalLibrarian.cs   (Ns="asset.librarian")
+      - Sealed primary-ctor class wrapping AL2 AssetSearcher + AL6
+        FindOrGenerate + AL6 IAssetRegistry / IAssetBlobStore /
+        IAssetFactory.
+      - ResolveBatch(specs) iterates per spec, refreshes the working
+        IAssetCandidateSource between Generated entries so a
+        freshly-registered candidate is visible to subsequent
+        in-batch specs (stable intra-batch determinism).
+      - Maps FindOrGenerate.Outcome.{Found, Generated, Blocked,
+        FactoryRefused} → ResolutionTraceEntry one-to-one.  No
+        silent fallback — Blocked / FactoryRefused entries propagate
+        unchanged.
+      - Engine-agnostic by construction (zero references to "cycles"
+        / "eevee"); the Cycles-vs-EEVEE router lives at the
+        dispatcher layer in Stage 2, NOT inside the librarian.
+
+GATE  (tests/IntegrationTests/AssetLibrary/AssetLibraryV10LibrarianTests.cs):
+
+  Passed!  - Failed: 0, Passed: 13, Skipped: 0, Total: 13 — Duration 92 ms.
+
+  Coverage:
+    Contracts   — Ns echo, all 5 ctor null-arg throws, default-array
+                  ResolveBatch throws, empty batch → empty trace
+                  AllOk=true.
+    Verdicts    — single-spec Resolved (asset pre-registered),
+                  single-spec Generated (factory called once,
+                  registry row added), single-spec Blocked (HardBlocked
+                  cue), single-spec FactoryRefused.
+    Mixed batch — 3-spec input (Resolved / Generated / Blocked)
+                  preserves order, counts honestly, AllOk=false.
+    Repeat dedupe — same (Kind, Bcp47, Name) twice in one batch:
+                  first Generated, second Resolved (factory called
+                  exactly once).
+    Determinism — same input across two parallel registries → byte-
+                  equal Reasons per entry.
+    Engine-agnostic guard — librarian Reasons contain neither
+                  "cycles" nor "eevee" (router stays at dispatcher).
+
+  Stage-1 readiness smoke (6-spec batch, T07/T08/T09-shaped):
+    • 2 pre-seeded (Krishna rig + Kurukshetra HDRI).
+    • 4 missing → Generated (Narrator + Schoolyard + Explainer +
+      Whiteboard).
+    • AllOk=true, ResolvedCount=2, GeneratedCount=4, registry
+      ends with 6 rows, factory called 4 times.
+    • Every entry.Reason starts with "asset.librarian" (manifest
+      grep contract holds).
+
+COMBINED AL1..AL10 STAGE-1 READINESS SUITE:
+
+  dotnet test --filter "FullyQualifiedName~AssetLibrary"
+  →  Passed!  -  Failed: 0, Passed: 424, Skipped: 0, Total: 424,
+     Duration: 1 s.
+
+NEW DOC:
+  • docs/ASSET_LIBRARY_STAGE1_BOOTSTRAP.md
+      - Companion to ASSET_LIBRARY_LOCK_PLAN.md.
+      - What Stage-1 ships (10 phases × Ns + gate counts).
+      - What Stage-1 deliberately does NOT ship (5 wiring tasks
+        deferred to Stage 2 to keep operator-WIP boundary clean):
+          1. Render dispatcher rewiring (FirstMovie/* untouched).
+          2. EF DbContext bindings + migrations.
+          3. Real CC0 asset acquisition.
+          4. Drift-proposal → Approve → Factory pipe (background svc).
+          5. Provenance write-back from dispatcher (post-Register).
+      - How to start Stage 2 (operator phrase
+        `"brother development is completed for asset library"`).
+      - How to seal Stage 3 (handshake
+        `"Love you brother Asset Library is real lets seal it"`).
+
+Honest call-outs (charter rule #12):
+
+  • The plan's literal text says "Rewire IFirstMovieEeveeXvfbDispatcher
+    (Tier-C) and other render dispatchers to ask IGlobalLibrarian.Find
+    instead of using hand-staged paths."  AL10 deliberately STOPS at
+    the seam.  FirstMovieEeveeXvfbDispatcher / Cinematic3DDispatcher
+    files are NOT touched — they sit on the operator-WIP boundary and
+    the lock-practice charter says brother does not edit operator-WIP
+    files without explicit operator instruction.  The actual rewiring
+    is enumerated as Stage-2 task #1 in the bootstrap guide.
+
+  • Render manifest schema is NOT modified in AL10.  The plan calls
+    for `assetResolutionTrace[]` in every render manifest; the AL10
+    deliverable is the data contract (ResolutionTrace) that future
+    manifest schemas will embed verbatim.  Manifest schema changes
+    cross into FirstMovie/* operator-WIP territory, deferred to
+    Stage 2.
+
+  • IGlobalLibrarian is the contract; GlobalLibrarian is the sole
+    Stage-1 implementation.  No DI registration is added in Stage 1 —
+    Stage 2 will register it in OrchestratorService /
+    SharedLibrary.ServiceCollectionExtensions (operator-WIP-adjacent)
+    when the dispatcher rewiring lands.
+
+  • Librarian.ResolveBatch refreshes IAssetCandidateSource AFTER each
+    Generated entry but NOT after Resolved/Blocked/FactoryRefused
+    (no state change to surface).  Tests assert intra-batch dedupe
+    (same spec twice → 1 generation + 1 resolution) so this seam is
+    proven at the gate.
+
+  • Stage-1 readiness suite is **424 passing** combined.  The
+    full-suite filter `--filter "FullyQualifiedName!~Live&...!~E2E&
+    ...!~LiveService"` (charter rule #11) is a Stage-2 gate, not a
+    Stage-1 gate — Stage-1 only requires `~AssetLibrary` to be green,
+    which it is.  Honest framing: AL1..AL10 development is done; whole
+    pipeline epic verification is the next stage.
+
+Charter rules upheld:
+  · Trigger-phrase advancement only (received "brother proceed asset library phase AL10").
+  · No --force, no --no-verify.
+  · Sealed records + sealed primary-ctor class · no body validators.
+  · Reason-trace Ns echoed in every Reason
+    (asset.librarian on every entry + every batch).
+  · Determinism contract: no clock, no PRNG; same inputs → byte-equal
+    Reasons across parallel registries.
+  · Engine-agnostic guard: librarian Reasons contain neither "cycles"
+    nor "eevee" — router clamp lives at the dispatcher, not the seam.
+  · Honest verdicts — Blocked / FactoryRefused propagate unchanged;
+    no silent fallback to operator-staged paths.
+  · Operator-WIP files (FirstMovie/*, FiveTier/*, ParallaxComposer/*,
+    VoiceService/*, EPIC_FIVE_TIERS.md, samples/tier-*) NOT staged.
+
+Plan rows flipped:
+  | AL10 | 🟢 gate-sealed (development) | ⏳ | ⏳ | KAN-91 |
+  Stage 1 status: 🟢 complete (424 / 0 / 0, 1 s).
+
+Next trigger (operator → brother) to advance to Stage 2:
+  "brother development is completed for asset library"

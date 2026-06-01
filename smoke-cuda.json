@@ -1,0 +1,13 @@
+{
+  "sourceJobId": "smoke-cuda-1",
+  "envBlendPath": "/app/media/environments/kurukshetra_dawn/template.blend",
+  "characterBlendPaths": ["/app/media/firstmovie/rigging/narrator.rigged.blend"],
+  "outputMp4Path": "/app/media/firstmovie/cinematic3d/smoke-cuda-1.mp4",
+  "durationSec": 2.0,
+  "fps": 24,
+  "widthPx": 1920,
+  "heightPx": 1080,
+  "lighting": "rim-golden",
+  "lensMm": 50.0,
+  "cameraPreset": "establishing"
+}

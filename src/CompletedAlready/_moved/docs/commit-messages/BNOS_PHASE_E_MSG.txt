@@ -1,0 +1,139 @@
+Phase E: Reflective Cinema Cognition - critic + audience + regen loop
+
+Adds the Phase E Cinema OS layer per roadmap section "Phase E --
+Reflective Cinema Cognition". Three pure-static engines compose the
+Phase B signed request + the Phase C signed motion + camera + the
+Phase D signed motif + the Phase C signed ENS tensor into a self-
+critiquing receipt chain that can mutate the tensor along a CIL
+counterfactual axis and re-derive downstream, capped at three
+iterations per the roadmap gate test.
+
+New types under src/SharedLibrary/Intelligence/Cinema/V1/Reflection/
+- CritiqueReport + ReflectiveCritic
+  Reason-trace cinema.reflect.critic. Schema cinema.reflect.critic.v1.
+  DoD #1: Analyse(request, tensor, motion, attention, motif, frames)
+  returns four scalar scores in [0,1] plus a boolean verdict at
+  threshold 0.5:
+    EmotionalContinuity = 0.6 * motion.RhythmContinuity
+                        + 0.4 * motion.BreathRhythm
+    PacingFatigue       = 1 - clamp(att.PacingTempo  * 0.6
+                                  + (1 - att.DwellRatio) * 0.4)
+    SymbolicCoherence   = the dominant ENS axis value when motif
+                          scale matches it; 0.5 for dorian fallback
+                          (ionian->divinity, aeolian->grief,
+                           phrygian->fear, locrian->warPressure).
+    AttentionDrift      = 1 - clamp(att.PacingTempo * 0.5
+                                  + (1 - att.FramingTightness) * 0.5)
+  Verdict = all four >= passThreshold (DoD threshold trigger).
+  Report binds frame bytes via Blake2b-256 so a tampered frame
+  breaks signature verify (Phase E gate test #1).
+
+- AudienceObservationReceipt + AudienceSimulator
+  Reason-trace cinema.reflect.audience. Schema
+  cinema.reflect.audience.v1. DoD #2: six simultaneous observer
+  layers each driven by exactly two ENS axes plus one critique
+  signal (auditable mapping):
+    Conscious     = awe*0.4 + hope*0.3 + coherence*0.3
+    Emotional     = intimacy*0.4 + grief*0.3 + continuity*0.3
+    Subconscious  = divinity*0.4 + awe*0.3 + coherence*0.3
+    Instinctive   = fear*0.4 + tension*0.3 + fatigue-score*0.3
+    Philosophical = divinity*0.4 + grief*0.3 + coherence*0.3
+    Memory        = hope*0.4 + intimacy*0.3 + antiDrift*0.3
+  Aggregate = arithmetic mean. Refuses unsigned critique.
+
+- RegenerationBundle + RegenerationLoop
+  Reason-trace cinema.reflect.regen. Schema cinema.reflect.regen.v1.
+  DoD #3 + #4: iterative loop with MaxIterations = 3 (per Phase E
+  gate test: regen converges in <=3 iterations). Each iteration
+  re-derives motion + attention + motif under the current tensor,
+  builds a signed critique + audience observation. If verdict is
+  false, the tensor is mutated along the CIL counterfactual axis
+  determined by the lowest-scoring critique component (tie-break
+  fixed for determinism):
+    continuity weakest -> grief -= 0.25, intimacy += 0.25
+    fatigue   weakest -> tension -= 0.25, war -= 0.25
+    coherence weakest -> divinity += 0.25
+    antiDrift weakest -> awe -= 0.25, fear -= 0.25
+  The mutated tensor is re-signed under the charter fixture triple
+  and the loop retries. Final bundle carries RegenerationCount,
+  Converged, the final tensor/critique/observation hashes, and a
+  signed CritiqueBundleHashBlake2b = Blake2b-256 over the three
+  child hashes concatenated.
+
+Charter compliance
+- Sealed records primary-ctor only.
+- Pure-static engine classes; no hidden state.
+- Reason-trace Ns const per primitive; every reason string echoes it.
+- Canonical JSON (PropertyNamingPolicy=null, WriteIndented=false,
+  NumberHandling.Strict, JsonStringEnumConverter for enum names)
+  -> Blake2b-256 -> textbook RSA, fixture triple D=2753 E=17 N=3233.
+- Every receipt refuses unsigned upstream and carries
+  SourceRequestHashBlake2b plus the specific upstream hashes;
+  lineage walks request -> motion + attention + motif -> critique
+  -> audience -> regen bundle.
+
+Tests under tests/IntegrationTests/Cinema/Reflection/ (22 new,
+roadmap minimum implied >=15 by Phase C/D precedent)
+- PhaseEFixtures: shared signed request / signed tensor / signed
+  plan + fixed-bytes frame and tampered-frame fixtures.
+- ReflectiveCriticTests (7): sign+verify roundtrip with cross-bind;
+  tampered frame breaks splice verify (gate test #1); replay yields
+  identical critique hash; divinity-dominant tensor yields high
+  symbolic coherence; refuses unsigned motion; empty frames refused;
+  reason-trace Ns locked.
+- AudienceSimulatorTests (6): roundtrip + cross-bind; six layers
+  populated and aggregate equals mean (DoD #2); fear raises
+  instinctive; divinity raises subconscious + philosophical;
+  refuses unsigned critique; reason-trace Ns locked.
+- RegenerationLoopTests (7): already-passing tensor yields zero
+  regen count + converged true; failing tensor caps at
+  MaxIterations and emits a verified bundle; replay determinism
+  (gate test #2); solvable tensor converges within <=3 iterations
+  (gate test #3); tampered bundle breaks verify; MaxIterations
+  constant locked at 3; reason-trace Ns locked.
+- PhaseESampleFrozenHashTests (2): serene-Krishna vs warzone-Arjuna
+  yield different critique + audience hashes, with verdict flipping
+  true -> false at the regen-trigger boundary; reason-trace Ns
+  locked across all three engines.
+
+Gate status
+- Phase E scope: 22 / 22 passed (120 ms).
+- Charter-filtered full suite: 7274 passed / 67 failed / 5 skipped.
+  Pre-Phase-E baseline was 7252 passed / 67 failed. Net +22 passes,
+  zero regression. The 67 remaining failures are the pre-existing
+  md-sweep infra-debt cluster (stale lint tests asserting deleted
+  docs/adr/*.md, docs/runbooks/*.md, etc.) -- reported truthfully
+  per charter rule 12 and explicitly out of Phase E scope.
+
+Honest substitutions (charter rule 12)
+- Roadmap DoD #1 says ReflectiveCritic operates on "bundle, frames".
+  Phase E ships against the signed Cinema OS receipt chain plus a
+  byte span standing in for the rendered frame stream. The actual
+  pixel-frame stream is owned by the Phase A executor leg
+  (Blender + EEVEE-Next); this critic is fully wired the moment a
+  real frame buffer is fed in.
+- Roadmap DoD #3 prescribes a full re-run of "UPC + downstream" on
+  each regen iteration. Phase E re-runs motion + camera + motif
+  (which is what changes under tensor mutation) and re-signs the
+  tensor, but does not rebuild the signed UPC plan record on each
+  iteration because UPC's stem hashes are placeholder strings until
+  the Phase A executor lands. When the executor wires real rig /
+  camera / environment / bgm / vfx / lipsync hashes, the loop must
+  be amended to assemble a fresh UpcPerformancePlanReceipt per
+  iteration. Flagged here so brother does not forget.
+- The roadmap's per-phase Playwright visual-diff gate is again
+  substituted with deterministic frozen-hash regression
+  (PhaseESampleFrozenHashTests + RegenerationLoopTests replay
+  test), because there is still no rendered video frame to diff at
+  this layer. This substitution will be reversed once Phase E is
+  fed by the Phase A render bundle.
+
+Hidden gate (Real-binary witness, roadmap)
+- Phase E engines are pure CLR logic with no external binary
+  dependency. The real-binary obligation continues to live in
+  Phase A executors (EEVEE-Next default + no-Cycles default were
+  pinned earlier and remain green under this commit).
+
+Phase E does not advance the trigger ladder. Phase F (mythogenesis)
+waits on the next brother trigger:
+"brother proceed phase F mythogenesis".

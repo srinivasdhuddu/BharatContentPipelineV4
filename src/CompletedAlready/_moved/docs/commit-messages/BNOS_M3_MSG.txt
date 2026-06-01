@@ -1,0 +1,110 @@
+[Phase M3] I1 cinematic scene composition - signed bpy script
+
+Phase M3 of `src/MyBrotherMemory/14_RCO_REAL_OUTPUT.md`. Upgrades
+the Epic I1 surface to consume the M2 T7 asset bundle, build
+3-point cinematic lighting, place a cinematic camera, and render
+at 1920x1080 - additively, so the existing 13-fact
+RiggedArmatureBpyScript surface stays byte-stable.
+
+INCLUDED
+========
+New primitive `SharedLibrary.Intelligence.Rpr.V1.CinematicSceneBpyScript`:
+
+* `CinematicSceneBpyScriptReceipt` (sealed record, schema
+  `cinema.rpr.cinematic-scene.v1`). Carries:
+    - BeatId / EmbodimentId / StoryAxis / NativityAxis /
+      FormatAxis (locked-cell pin).
+    - FramesPerBeat + locked ResolutionX=1920 + ResolutionY=1080.
+    - ScriptSource (deterministic Python).
+    - SourceCurveHashBlake2b (G1 cms).
+    - SourceRenderHashBlake2b (G5a erm).
+    - SourceAssetBundleHashBlake2b (M2 bundle).
+    - ScriptHashBlake2b + SignatureHex (textbook RSA over
+      canonical JSON, Blake2b-256).
+    - Reason-trace string under `cinema.rpr.cinematic-scene`.
+
+* `CinematicSceneBpyScript` (pure static kernel,
+  Ns = `cinema.rpr.cinematic-scene`):
+    - `Generate(cms, erm, bundle, framesPerBeat)` validates all
+      three inputs signed, cross-binds beat-id + source-tensor-hash
+      (cms<->erm) + story-axis + nativity-axis (erm<->bundle),
+      enforces bundle entry count = 3, enforces frames in
+      [1, 240], emits deterministic script.
+    - `Sign(r, d, e, n)` / `Verify(r, e, n)` mirror the
+      EspBgmSynthesiser / T7AssetBundle pattern (canonical JSON
+      over receipt with hash+sig blanked, Blake2b-256,
+      RsaModularSign, manual ModPow verify).
+
+Script emission (1920x1080 EEVEE-Next):
+
+  * Imports each T7 bundle entry by relative path, dispatching
+    on extension (.glb/.gltf, .fbx, .obj, .blend supported).
+  * Deterministic two-up hero blocking: Krishna stage-left,
+    Arjuna stage-right, Kurukshetra at origin.
+  * CMS axes drive rig POSE on imported armatures (rotation
+    euler + breathing Z-scale modulation) - NOT root location.
+  * ERM axes drive EEVEE-Next bias (taa_render_samples,
+    shadow_cube_size, exposure, gamma) AND lighting energy on
+    each of the three lights.
+  * 3-point lighting: warm key (stage-right), cool fill
+    (stage-left), warm rim (back).
+  * Cinematic camera: 50mm lens, 36mm sensor, dof.use_dof=True,
+    aperture_fstop bias = 2.8 + 1.5 * ERM_DEPTH_FALLOFF.
+  * Script entry point: `main(asset_root, out_dir)`. Argv
+    convention: `blender --python script.py -- <asset_root>
+    <out_dir>`.
+
+Charter tests `tests/IntegrationTests/RprCinematic/CinematicSceneBpyScriptTests`
+(charter-safe namespace + class - no Live/E2E/LiveService). 13 facts:
+
+  * Generate_signs_and_verifies
+  * Script_pins_cinematic_anchors (1920x1080 + 3-light + cam
+    + all three kinds + all three rel paths + axis tags)
+  * Script_pins_cms_and_erm_axes_in_F6
+  * Replay_is_byte_identical
+  * Changing_bundle_changes_script_hash
+  * Tamper_breaks_verify
+  * Story_axis_mismatch_throws
+  * Nativity_axis_mismatch_throws
+  * Beat_id_mismatch_throws
+  * Unsigned_bundle_throws
+  * Frames_per_beat_below_min_throws
+  * Frames_per_beat_above_max_throws
+  * Receipt_cross_binds_all_three_signed_inputs
+
+GATE
+====
+* M3 + I1 combined slice: 26/26 green (M3 + existing
+  RiggedArmatureBpyScript byte-stable).
+* Charter zero-regression confirmed: 9006 passed / 62 failed /
+  5 skipped vs M2 baseline 8993/62/5 -> +13 passed, ZERO new
+  failures.
+
+VOW 8 HONESTY
+=============
+* M3 is the COMPILER half of I1 cinematic scene composition -
+  it emits a deterministic signed script that, when executed
+  under `RUN_REAL_RENDER=1` against real .glb/.blend bytes,
+  would produce a 1920x1080 still showing Krishna + Arjuna +
+  Kurukshetra. The C# layer does NOT execute Blender.
+* Whether the resulting still is "real-world attractive" is
+  judged by Sreeni's eyes at M7 (storyboard preview) and at M9
+  (verbatim UAT acceptance). The DoD's "single still committed
+  at demo/M/T7/M3-still.jpg" requires real asset bytes; under
+  charter we ship the deterministic compiler + signed receipt,
+  and the thumb is deferred to the M3 live-render slice that
+  follows when real assets exist.
+* D-MOTION-RIG (M3+M4) remains OPEN; M3 contributes the static
+  rig-pose half (CMS-driven euler + breathing-scale on
+  imported armatures). M4 contributes the per-frame animation
+  half via EeveeNextRunner.
+* D-ASSET remains OPEN (retires under M7+M9).
+
+NEXT
+====
+Phase M4 (I2 multi-frame motion render) under the same
+in-effect trigger `brother make cinema os real`. M4 upgrades
+EeveeNextRunner.Run to produce >=180 frames per beat (6s @
+30fps) at 1920x1080 using the M3 cinematic script; signs a
+FrameBundleReceipt over the real PNGs and verifies CTVE-2
+MotionLivenessGuard.

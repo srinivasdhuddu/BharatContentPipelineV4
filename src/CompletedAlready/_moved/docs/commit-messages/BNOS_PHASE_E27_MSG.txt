@@ -1,0 +1,37 @@
+E27 — Final 221-Receipt Acceptance + Launch [KAN-199 under KAN-175]
+
+Single signed bundle: 221 receipts, every gate green, end-to-end
+provenance verifiable, replay theatre proven, addictive surface
+live, journal entry written.
+
+Primitive delivered:
+  - FinalAcceptanceBundle schema cinema.final.221.v1:
+      TotalReceipts (=221, CharterReceiptCount),
+      ReceiptHashesBlake2b[],
+      ReceiptsMerkleHashBlake2b,
+      PillarsAttestationHashBlake2b (links E12),
+      ReplayPublicationHashBlake2b (links E31),
+      CreatorTimelineHashBlake2b (links E29 surface),
+      SelfJournalEntryHashBlake2b (links E32 sense of self),
+      AcceptedAtMicros,
+      AllGatesGreen(bool=true),
+      AcceptanceHashBlake2b, Sig.
+  - FinalAcceptanceBundleSigner Ns cinema.final.221.
+      Sign refuses AllGatesGreen=false and receipt-count != 221.
+      Verify refuses AllGatesGreen=false and count != 221.
+
+Refusals: receipt-hashes-default | receipt-count-not-221 |
+          receipt-hash-empty |
+          pillars-attestation-hash-empty |
+          replay-publication-hash-empty |
+          creator-timeline-hash-empty |
+          self-journal-entry-hash-empty |
+          accepted-at-non-positive |
+          all-gates-green-false.
+
+Tests Phase=Real-FinalAcceptance-E27 = 13/13 in 73 ms.
+221-exact enforced; gates-green tamper detected; receipt-hash
+tamper inside bundle detected.
+Charter triple D=2753 E=17 N=3233.
+
+LAUNCH SURFACE READY.

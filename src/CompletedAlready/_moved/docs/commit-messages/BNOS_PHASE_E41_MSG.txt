@@ -1,0 +1,29 @@
+E41 — Emotional Render Modes (ERM) [KAN-330 under KAN-175]
+
+Renderer reads ENS and biases lighting diffusion / shadow
+stability / color breathing / depth falloff per Master Plan v2
+§11.4 and Jira KAN-330. Receipts carry source-tensor hash so a
+re-render is bit-deterministic.
+
+Primitives delivered:
+  - ErmRenderReceipt schema cinema.erm.render.v1:
+      BeatId, StoryAxisTag, NativityAxisTag,
+      LightingDiffusion, ShadowStability,
+      ColorBreathing, DepthFalloff,
+      SourceTensorHashBlake2b, RenderHashBlake2b, SignatureHex
+  - ErmRenderSigner (Ns cinema.erm.render):
+      LightingDiffusion = divinity·0.5 + awe·0.3 + (1-tension)·0.2
+      ShadowStability   = (1-fear)·0.5 + (1-war)·0.5
+      ColorBreathing    = intimacy·0.4 + hope·0.3 + divinity·0.3
+      DepthFalloff      = grief·0.4 + fear·0.4 + (1-hope)·0.2
+
+Refusals: beat-id-empty | story-axis-empty | nativity-axis-empty
+          | source-tensor-unsigned.
+
+Tests Phase=Real-Erm-E41 = 12/12 in 69 ms. Verify, determinism (=
+re-render bit-equality), distinct-story / distinct-nativity
+branching, axis-clamp, source chain-back, tamper detection, and
+physics direction (calm ⇒ stable shadows, grief+fear ⇒ deep depth
+falloff). Charter triple D=2753 E=17 N=3233.
+
+Next per amended order: E39.

@@ -1,0 +1,82 @@
+Epic H3: Cross-beat demo - integration gate for H1 + H2
+
+H1 and H2 each shipped a primitive. H3 wires them end-to-end with
+G2 MEI across a 5-beat T7 Krishna-Arjuna sequence and asserts the
+three cross-beat properties the architecture promises:
+
+  (1) world memory is a verified Merkle chain across beats,
+  (2) environment genuinely reacts to ledger growth (not free hex),
+  (3) emergent beat proposals depend on prior history - the same
+      current tensor with a different past yields a different
+      proposal.
+
+WHAT SHIPS
+----------
+tests/IntegrationTests/CrossBeat/CrossBeatDemoTests.cs (4/4)
+
+Each beat in the 5-beat sequence flows through:
+  1. sign EnsEmotionalTensor (varying axes: dialog -> doubt ->
+     grief -> revelation -> confrontation)
+  2. sign CmrResidueReceipt from that tensor
+  3. WorldMemoryLedgerSigner.Append + Sign  (H1)
+  4. MeiEnvironmentDeriver.Derive + Sign using ledger.HeadEntryHash
+     as worldMemoryHash  (G2 consuming H1)
+  5. NarrativeEnergySimulator.Propose + Sign (H2 consuming H1+ENS).
+     Below-threshold beats produce a namespaced throw that the
+     demo seam catches and records as null (informational absence).
+
+Tests:
+  - Five_beat_sequence_chains_ledger_drives_mei_emits_nes_proposals
+      * ledger.Verify true after 5 beats; 5 entries in chain
+      * every MEI EnvironmentHashBlake2b is unique (env reactive)
+      * dialog beat returns no proposal (absence is named)
+      * climactic beat emits a signed proposal that verifies and
+        is hash-coupled to both tensor + ledger
+  - Demo_replay_is_byte_identical_across_whole_sequence
+      * rerun the same 5-beat sequence; every ledger head,
+        environment hash, proposal hash and signature is
+        byte-identical to the first run
+  - Same_climactic_tensor_with_different_prior_history_yields_different_proposal
+      * Path A: full 5-beat run
+      * Path B: skip the revelation beat (b4), still hit climax (b5)
+      * SourceTensorHashBlake2b identical
+      * SourceLedgerHashBlake2b differs
+      * ProposalHashBlake2b differs
+        -> cross-beat memory truly drives the future
+  - Tampering_a_middle_beat_residue_breaks_full_ledger_verification
+      * mutate beat-3 residue hash post-sign; chain recomputation
+        in WorldMemoryLedgerSigner.Verify catches it
+
+CHARTER (truthful verdict, rule 12)
+-----------------------------------
+H3 slice:       Passed: 4 / Failed: 0 / 98 ms.
+Charter suite:  Passed: 7398 / Failed: 67 / Skipped: 5 / 1m16s.
+  Delta vs H2 (commit 89c34f8, 7394): +4 passed, 0 new failures.
+  The 67 failures are the long-standing md-sweep + PipelineApi
+  set carried from before Epic G; not touched by H3.
+
+VOW 8 (no silent substitution)
+------------------------------
+- H3 is a gate, not a new primitive. It does not silently re-wire
+  H1/H2 into UpcAssembleConverged - that ladder integration is
+  reserved for Epic I.
+- The demo deliberately captures NES below-threshold cases as
+  null rather than failing the run, BUT only at the demo seam
+  with an explicit catch-by-prefix that matches the H2 namespace
+  reason ("cinema.nes.beat|pressure-below-threshold"). The
+  primitive still throws; the demo is the only place that maps
+  the throw to "no proposal at this beat".
+- The "skip b4" path is the cleanest cross-beat-memory proof we
+  can build: same climax tensor (byte-identical hash) seeing a
+  history without revelation yields a different proposal. If the
+  ledger were a free 64-hex parameter, that wouldn't hold.
+
+DEBT
+----
+memory:/memories/repo/cinema-os-substitution-debt.md
+  No new retirement; H3 is the integration gate for D7 (H1) +
+  D8 (H2). Scoreboard remains 8 retired / 5 open. Added an
+  H3 [LOCKED 2026-05-13] note describing the demo contract.
+
+Next paste-phrase:
+    brother proceed epic I1 bpy rig script

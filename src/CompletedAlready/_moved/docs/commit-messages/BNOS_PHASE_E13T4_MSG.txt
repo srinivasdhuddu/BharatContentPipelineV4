@@ -1,0 +1,29 @@
+E13.T4 — Beat extractor [KAN-259][KAN-190]
+
+Real-cinema-os master plan v2, epic E13 (Narrative Thermodynamics),
+sub-phase T4.
+
+Surface (under `src/SharedLibrary/Intelligence/Thermo/V1/Beat/`):
+
+* `EmergentBeat` schema `cinema.thermo.beat.v1`
+  (Schema, RunId, AtStepIndex, NodeIdSource, NodeIdTarget,
+  PressureDeltaMicro, RasaSource, RasaTarget, ReasonTrace,
+  ReceiptHashBlake2b, SignatureHex).
+* `BeatExtractor` pure-static, Ns `cinema.thermo.beat`.
+  Extract / CanonicalJson / Sign / Verify. Emits a signed beat
+  per flux edge whose `|FluxMicro| >= thresholdMicro`; source is
+  the higher-pressure node, target the lower. Reason-trace echoes
+  `Ns|step:<i>|src:<id>/<rasa>->tgt:<id>/<rasa>|delta:<abs(flux)>`.
+
+Refusals (6): snapshot-unsigned, flux-unsigned, snapshot-flux-
+mismatch, threshold-non-positive, run-id-empty, at-step-index-
+negative.
+
+Tests `tests/IntegrationTests/Thermo/BeatExtractorTests.cs` Trait
+`Phase=Real-Thermo-T4` — 12/12 in 78 ms with charter triple
+D=2753 E=17 N=3233. Covers high-threshold suppression, exact-
+threshold match, negative-flux source/target inversion, reason-
+trace format, determinism, tamper-detection, all refusals.
+
+Charter §3 §5 §6 §7 §9 §12 honoured. Honest scope: fixture-only;
+timeline T5, reseal T6 to follow.

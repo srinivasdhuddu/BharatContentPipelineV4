@@ -1,0 +1,34 @@
+E34.T — Emotional Nervous System tensor primitive [KAN-328 follow-up]
+
+Adds the per-beat EmotionalTensor that the Jira KAN-328 description
+specified ("axes: tension, divinity, grief, intimacy, awe, fear,
+hope, war-pressure ... Deterministic seedable sampler"). Initial E34
+seal landed the narrative-graph spine; this commit lands the
+emotional-tensor spine alongside it so downstream subsystems can
+read ENS instead of carrying scalar moods.
+
+Primitives delivered:
+  - EnsEmotionalTensor schema cinema.ens.tensor.v1:
+      BeatId, Tension, Divinity, Grief, Intimacy, Awe, Fear, Hope,
+      WarPressure, TensorHashBlake2b, SignatureHex
+  - EnsEmotionalTensorSigner (Ns cinema.ens.tensor):
+      .Assemble / .Sample(beatId, seed) / .Sign / .Verify
+  - Deterministic seedable sampler: per-axis value = Blake2b-folded
+    "cinema.ens.tensor:<beat>:<seed>:<axis>" mapped to [0,1].
+
+Refusals:
+  beat-id-empty
+  {axis}-not-finite     (NaN/Infinity)
+  {axis}-out-of-range   ([0,1] enforced)
+
+Tests Phase=Real-Ens-E34-Tensor = 11/11 in 58 ms. Determinism +
+axis-range invariant + tamper detection on Tension confirmed.
+Charter triple D=2753 E=17 N=3233.
+
+ENS now offers both spines:
+  - cinema.ens.graph     (narrative beat graph, prior commit 8a85a44)
+  - cinema.ens.tensor    (per-beat emotional tensor, this commit)
+Downstream epics (E35 CMS, E36 MEI, E37 DCA, E38 ESP, E41 ERM)
+consume either or both.
+
+Next per amended order: E35 CMS (KAN-334).

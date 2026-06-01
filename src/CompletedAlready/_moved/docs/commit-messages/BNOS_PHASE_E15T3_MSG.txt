@@ -1,0 +1,17 @@
+E15.T3 — Reward model evaluator [KAN-270][KAN-195]
+
+Surface (`src/SharedLibrary/Intelligence/Taste/V1/Evaluator/`):
+
+* `TasteEvaluation(Schema, WeightsHashBlake2b, InputHashBlake2b,
+  RewardMicro, CounterfactualReason, EvaluationHashBlake2b,
+  SignatureHex)` schema `cinema.taste.evaluation.v1`.
+* `TasteEvaluator.Evaluate(weights, input, d, e, n)` Ns
+  `cinema.taste.evaluator`. RewardMicro = Σ(w·s)/1_000_000.
+  Counterfactual = `cinema.taste.evaluator|reward:<r>|top:
+  <axis>/<contrib>|bot:<axis>/<contrib>` (axis-ordinal tie-break).
+
+Refusals (3): weights-unsigned, input-unsigned,
+axis-coverage-mismatch.
+
+Tests `Phase=Real-Taste-T3` — 11/11 in 69 ms. CIL #3
+counterfactual present. Charter §3 §5 §6 §7 §9 §12 honoured.

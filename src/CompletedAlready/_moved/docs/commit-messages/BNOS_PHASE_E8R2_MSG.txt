@@ -1,0 +1,8 @@
+E8.R2 — Regen policy primitive [KAN-306][KAN-189]
+
+Ns `cinema.reflect.regen.policy`. `RegenPolicy(Schema, PolicyId,
+MaxAttempts, ThresholdMicro, PolicyHashBlake2b, SignatureHex)` schema
+`cinema.reflect.regen.policy.v1`. MaxAttempts pinned to
+`RegenRequest.MaxAttempts` (=3).
+
+Tests `Phase=Real-Regen-R2` — 9/9 in 44 ms. 3 refusals.

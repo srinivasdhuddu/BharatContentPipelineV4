@@ -1,0 +1,9 @@
+# Cinema OS A.4 — LayerSplitService deps.
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+python-multipart==0.0.20
+pillow>=9.5.0,<10.0.0
+numpy>=1.26.0,<3.0.0
+requests>=2.32.0
+opencv-python-headless>=4.10.0
+simple-lama-inpainting==0.1.2

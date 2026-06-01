@@ -1,0 +1,103 @@
+[TIER-C Phase C7] narration kit primitive · T07/T08/T09 voice invariants
+
+Source: docs/TIER_C_REAL_LOCK_PLAN.md Phase C7 (T09 Explainer reel —
+                Whiteboard HDRI + single Narrator + all-4-envs sweep).
+Jira:   KAN-79 (parent KAN-62).
+
+Goal
+====
+After C6 the three Tier-C stories are equal on engine + scriptSource +
+characterBlends + hdriEnv + cyclesShotIndices. C7 needs the axis that
+distinguishes T07 Mythology / T08 Kids / T09 Explainer from each
+other once those are pinned: **narration mode**. Without this primitive
+the spec catalog alone cannot tell a Mythology reel narrated by a solo
+voice (wrong) from a real Explainer reel narrated by a solo voice
+(right).
+
+Lands
+=====
+* tests/IntegrationTests/TierC/TierCNarrationKit.cs
+  - Pure stateless static (charter rule #7), Ns="tierc.narration.kit".
+  - Sealed primary-ctor records (charter rule #6):
+      TierCNarrationKit(Story, Mode, ExpectedLanguage,
+                        ExpectedSpeakerCount, ExpectedDurationSec,
+                        DurationToleranceSec, PromptPersonaTag);
+      NarrationOutcome(Mode, Language, SpeakerCount, DurationSec);
+      NarrationVerdict(IsSatisfied, Violations, Reason).
+  - enum NarrationMode { Mythology, Kids, Explainer }.
+  - Catalog (lock-plan order C5 → C6 → C7):
+      T07 Mythology  → Mythology / hi-IN / 3 voices / sage-narrator.
+      T08 Kids       → Kids      / hi-IN / 2 voices / warm-teacher.
+      T09 Explainer  → Explainer / en-IN / 1 voice  / neutral-presenter.
+    All three: 30 s reel ±3 s tolerance.
+  - Validator (pure): aggregates every violated invariant separately
+    (mode / language / speakerCount / durationSec) so failures are
+    immediately diagnosable.
+
+* tests/IntegrationTests/TierC/TierCNarrationKitTests.cs
+  - 22 cases:
+      Catalog shape + lock-plan order.
+      30 s ±3 s pinned across all kits.
+      Per-story invariants (mode / language / speakers / persona).
+      Modes + personas globally unique.
+      ForStory dispatch happy + bogus enum throws with Ns reason.
+      Validator happy path, individual axis violations (4×),
+        within-tolerance accepted (27 s & 33 s), full aggregation
+        (4 violations reported separately), null-arg fast-throw.
+      T07 + T08 happy paths.
+      Cross-check vs C6 TierCStoryCatalog:
+        every story spec has matching kit & vice versa;
+        speakerCount equals characterBlend count for all three
+        (T07: 3 = 3, T08: 2 = 2, T09: 1 = 1).
+
+Why scope = gate-only (charter rule #12 deviation)
+====================================================
+Lock plan stages 1, 2, 3 (build_t09_scene.py + T09_Explainer_Reel_Test
+rewrite + cold render archived to samples/tier-c/T09_Explainer_Reel.mp4
++ 4 operator hero frames) require:
+  (a) the operator's untracked FiveTier suite committed,
+  (b) a docker stack with GPU + xvfb,
+  (c) Sarvam / Azure TTS wired into a real explainer narration path.
+This commit lands the gate so the narration axis is captured the same
+way C5 captured the content axis and C6 captured the manifest axis.
+When operator wires:
+    var spec     = TierCStoryCatalog.T09Explainer;
+    var kit      = TierCNarrationCatalog.T09Explainer;
+    var snap     = ReadManifestSnapshot(...);
+    var narr     = ReadNarrationOutcome(...);
+    TierCStorySpecValidator.Validate(spec, snap)
+       .IsSatisfied.Should().BeTrue();
+    TierCNarrationKitValidator.Validate(kit, narr)
+       .IsSatisfied.Should().BeTrue();
+    PlaceholderContentGate.Measure(...).IsRealRender
+       .Should().BeTrue();
+the gate result is truthful by construction across all three axes.
+
+Stage-2 (operator side, declared honestly — not in this commit)
+================================================================
+1. Author tools/tier-c/build_t09_scene.py — Whiteboard HDRI + narrator
+   rig from ledger.
+2. Wire ScriptService kid/explainer prompt branches keyed off
+   TierCNarrationCatalog.PromptPersonaTag.
+3. Wire TierCNarrationCatalog.T09Explainer + TierCStoryCatalog.T09Explainer
+   + PlaceholderContentGate.Measure() into T09_Explainer_Reel_Test.cs
+   after FiveTier suite is committed.
+4. Cold render → archive samples/tier-c/T09_Explainer_Reel.mp4 + 4 hero
+   frames + demo/STORY.md update.
+
+Gate result
+===========
+dotnet test --filter "...TierCNarration | ...TierCStorySpec"
+  → Failed: 0  Passed: 39  Skipped: 0  Duration: 40 ms.
+  (22 new narration + 17 existing story-spec; cross-check tests
+   confirm spec/kit/character-blend triple stays in sync.)
+
+No --force, no --no-verify, no test deletions — charter rule #3.
+No edits to operator-WIP files (tests/IntegrationTests/FiveTier/*).
+No new asset declared — T09 reuses narrator rig + whiteboard HDRI
+already present in docs/TIER_C_ASSET_LEDGER.md.
+
+Phase advance trigger for C8 (final Tier-C seal):
+"brother proceed tier c phase C8".
+Tier-C final seal handshake (operator-only):
+"Love you brother Tier C is real lets seal it".

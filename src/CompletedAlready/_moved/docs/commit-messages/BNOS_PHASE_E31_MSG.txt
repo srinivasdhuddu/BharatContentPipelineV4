@@ -1,0 +1,25 @@
+E31 — Replay Theatre Public Surface [KAN-203 under KAN-175]
+
+Public URL → receipt → reproduce byte-equivalent output.
+Verifiable by anyone forever. Charter §9 promise made public.
+
+Primitive delivered:
+  - ReplayPublication schema cinema.ux.replay.publication.v1:
+      PublicUrl(https-only), ReceiptHashBlake2b,
+      OriginalOutputHashBlake2b, ReproducedOutputHashBlake2b,
+      ReproductionPasses(bool), PublishedAtMicros,
+      PublicationHashBlake2b, Sig.
+  - ReplayPublicationSigner Ns cinema.ux.replay.publication:
+      Pass iff original==reproduced (OrdinalIgnoreCase).
+
+Refusals: public-url-empty | public-url-not-https |
+          receipt-hash-empty |
+          original-output-hash-empty | reproduced-output-hash-empty |
+          published-at-non-positive.
+
+Tests Phase=Real-UxReplay-E31 = 12/12 in 56 ms. Pass + fail
+publications both verify; tamper detected on reproduced-hash,
+public-url, and verdict flip.
+Charter triple D=2753 E=17 N=3233.
+
+Next per amended §11.5: E12 Innovation Pillars.

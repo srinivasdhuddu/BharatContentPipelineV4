@@ -1,0 +1,13 @@
+# Phase A5+ — protect deterministic byte payloads from line-ending
+# normalisation. Hashes inside signed manifests bind the LF bytes
+# produced by the .NET writer; any CRLF rewrite breaks Verify.
+
+samples/phase-a5/payloads/*.bin binary
+samples/**/*.bin                binary
+samples/**/*.pcm                binary
+samples/**/*.mp4                binary
+samples/**/*.wav                binary
+samples/**/*.png                binary
+samples/**/*.pgm                binary
+samples/**/*.py                 binary
+samples/**/frame-hashes.txt     binary

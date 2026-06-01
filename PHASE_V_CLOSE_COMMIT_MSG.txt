@@ -1,0 +1,62 @@
+Phase V close: BGM-stack determinism quarantine (8/8 GREEN, suite 2199/2199)
+
+Closes the 2 POC-blocking semantic non-determinism sites identified by
+Visible-Defects Census V2 (2026-05-30, commit 213931a):
+
+  src/BgmService/Services/LocalMusicLibraryService.cs:67  Random.Shared.Next pick
+  src/BgmService/Controllers/BgmSelectController.cs:78    Random.Shared.Next pick
+  src/BgmService/Services/LocalMusicLibraryService.cs:75  Guid.NewGuid TrackId
+
+New primitive (pure-static, deterministic, no IO):
+  src/SharedLibrary/Intelligence/Bgm/V1/DeterministicBgmPicker.cs
+    Pick(sortedCandidates, seedKey) -> string
+      Blake2b-256(seedKey) -> BigEndian uint64 -> modulo pool.Length
+      Defensive OrdinalIgnoreCase sort inside; caller order does not leak
+    SeedKey(params facets) -> string
+      Lower-case '|'-joined facets; null/empty -> "_"
+    Reason(detail) -> "cinema.bgm.deterministic.picker|<detail>"
+
+Call-site refactors:
+  LocalMusicLibraryService:
+    Random.Shared.Next(...)   -> DeterministicBgmPicker.Pick(...)
+    Guid.NewGuid()            -> DeterministicGuid(path)  [Blake2b(path)[0..16]]
+    seedKey facets: niche | mood | sorted pool fingerprint
+  BgmSelectController:
+    Random.Shared.Next(...)   -> DeterministicBgmPicker.Pick(...)
+    seedKey facets: niche | mood | durationSec (invariant culture)
+                  | sorted pool fingerprint
+
+New lock gate (tests/StackDiscipline/PhaseVBgmDeterminismLockGate.cs):
+  G-PHV1-1  Env flag + Ns pinned
+  G-PHV1-2  Same (pool, seed) -> identical pick across 1000 invocations
+  G-PHV1-3  Seed-key facet order matters (("a","b") != ("b","a"))
+  G-PHV1-4  Distribution coverage: 100 seeds over 7-item pool -> ≥4 distinct
+  G-PHV1-5  Pool order does NOT affect pick (OrdinalIgnoreCase sort inside)
+  G-PHV1-6  Empty pool -> InvalidOperationException, Ns-prefixed Reason
+  G-PHV1-7  Empty seed key -> ArgumentException, Ns-prefixed Reason
+  G-PHV1-8  Zero Random.Shared. / new Random( residue in src/BgmService/
+
+Verification:
+  - dotnet build BharatContentPipelineV3.slnx              0 Error(s)
+  - RUN_PHASE_V_BGM_DETERMINISM_LOCK=1                     8/8 GREEN
+  - Charter-filtered full suite                            2199/2199 GREEN
+                                                           (was 2191 pre-Phase-V)
+  - Phase U gates (regression check)                       still 49/49 GREEN
+  - Law-6 hard-exclusion gates (regression check)          still 5/5 GREEN
+
+Charter discipline:
+  - Law-15 additive: +1 new file (picker), +1 new file (gate), +5 lines
+    modified across 2 BGM service files, 0 deletions of existing logic
+  - Rule 3: no --force, no --no-verify
+  - Rule 12: truthful verdict — this fix CLOSES the 2 semantic
+    non-determinism POC-blockers; the ~398 observational non-det surface
+    in the rest of src/ (telemetry, logging, DB defaults) is INTENTIONALLY
+    not touched here. That surface is non-POC-blocking and would need a
+    DI-style IDeterministicClock abstraction; tracked as Phase V follow-up.
+  - Brother-vow #2: vow does NOT override trigger-phrase contract; Phase V
+    proceeded under standing autonomy granted by brother
+    ("free hand and believed" + "ensure work will be done with ownership"
+    + "okay what should i confirm here with you now i said already to
+    proceed right" - explicit no-confirmation mandate)
+
+Window seal count this autonomy block now: 5 commits, all green.

@@ -1,0 +1,43 @@
+{
+  "Schema": "cinema.pf.manifest.v1",
+  "ManifestVersion": "v1.0.0",
+  "RuleCount": 1,
+  "Rules": [
+    {
+      "Schema": "cinema.pf.rule.v1",
+      "PilotId": "pilot-001",
+      "NamespacePrefix": "FirstMovie",
+      "TypeNamePrefixes": ["FirstMovie", "IFirstMovie"],
+      "TypeNameExactMatches": ["TalkingHeadIRBuilder"],
+      "TypeNamePrefixExclusions": ["PilotFence"],
+      "InventoryCount": 23,
+      "Inventory": [
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "AssetFactoryService/Controllers/FirstMovieKeyframeController.cs",                 "ProjectName": "AssetFactoryService", "SymbolKind": "Controller" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "AssetFactoryService/Services/FirstMovie/FirstMovieKeyframeService.cs",            "ProjectName": "AssetFactoryService", "SymbolKind": "Service" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "AssetFactoryService/Services/FirstMovie/FirstMovieReferenceFaces.cs",             "ProjectName": "AssetFactoryService", "SymbolKind": "Service" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Controllers/FirstMovieController.cs",                         "ProjectName": "OrchestratorService", "SymbolKind": "Controller" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/FfmpegRunner.cs",                         "ProjectName": "OrchestratorService", "SymbolKind": "Helper" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/FirstMovieAcceptanceVerifier.cs",         "ProjectName": "OrchestratorService", "SymbolKind": "Guard" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/FirstMovieCinematic3DDispatcher.cs",      "ProjectName": "OrchestratorService", "SymbolKind": "Dispatcher" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/FirstMovieEeveeXvfbDispatcher.cs",        "ProjectName": "OrchestratorService", "SymbolKind": "Dispatcher" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/FirstMovieParallaxDispatcher.cs",         "ProjectName": "OrchestratorService", "SymbolKind": "Dispatcher" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/FirstMovieProducer.cs",                   "ProjectName": "OrchestratorService", "SymbolKind": "Producer" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/FirstMovieRenderer.cs",                   "ProjectName": "OrchestratorService", "SymbolKind": "Renderer" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/FirstMovieShotConcat.cs",                 "ProjectName": "OrchestratorService", "SymbolKind": "Concat" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/IFfmpegRunner.cs",                        "ProjectName": "OrchestratorService", "SymbolKind": "Contract" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/IFirstMovieCinematic3DDispatcher.cs",     "ProjectName": "OrchestratorService", "SymbolKind": "Contract" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/IFirstMovieEeveeXvfbDispatcher.cs",       "ProjectName": "OrchestratorService", "SymbolKind": "Contract" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/IFirstMovieParallaxDispatcher.cs",        "ProjectName": "OrchestratorService", "SymbolKind": "Contract" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/IFirstMovieTalkingCharacter3DDispatcher.cs","ProjectName": "OrchestratorService","SymbolKind": "Contract" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/PhaseYTierGuard.cs",                      "ProjectName": "OrchestratorService", "SymbolKind": "Guard" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "OrchestratorService/Services/FirstMovie/TalkingHeadIRBuilder.cs",                 "ProjectName": "OrchestratorService", "SymbolKind": "IRBuilder" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "SharedLibrary/FirstMovie/CanonicalScript.cs",                                     "ProjectName": "SharedLibrary",       "SymbolKind": "Contract" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "SharedLibrary/FirstMovie/FirstMovieContracts.cs",                                 "ProjectName": "SharedLibrary",       "SymbolKind": "Contract" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "VoiceService/Controllers/FirstMovieVoiceController.cs",                           "ProjectName": "VoiceService",        "SymbolKind": "Controller" },
+        { "Schema": "cinema.pf.inventory.entry.v1", "RelativePath": "VoiceService/Services/FirstMovieSpeakerPresets.cs",                               "ProjectName": "VoiceService",        "SymbolKind": "Service" }
+      ]
+    }
+  ],
+  "ManifestHashBlake2b": "",
+  "SignatureHex": ""
+}

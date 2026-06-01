@@ -1,0 +1,109 @@
+BNOS P2.12 Addendum — Real cinematic payload + concat-mux path fix
+
+Reason-trace Ns: cinema.phase2.real-output-attestation
+                 cinema.phase2.story-bundle.live
+                 cinema.phase2.render-dispatch.live.bpy
+
+Why this lands
+--------------
+The first P2.12 addendum live attempt (commit 339598d) produced
+30-second mp4s that were syntactically valid h264 1080p/30fps but
+visually empty (motif-coloured backdrop + single cube). Brother
+caught the gap honestly: that is plumbing, not Cinema-OS.
+
+This commit closes the gap in two places.
+
+1. Real cinematic scene composition (tools/render/render_shot.py)
+-----------------------------------------------------------------
+Every visual element is now derived from the signed P2.7 dispatch
+metadata (story, shot, actor, pose, motif, camera, seed), so each
+frame is a literal portrait of the deterministic pipeline state.
+
+  * Tier classification derived from storyId:
+      T01..T04 = Tier-A (news/devotional/motivational, red accent)
+      T05..T08 = Tier-B (podcast/conversational,      green accent)
+      T09..T13 = Tier-C (explainer/diagram,           blue accent)
+  * Motif-coloured world background, slightly darkened for contrast.
+  * Floor plane with tier-specific palette.
+  * Three "actor" primitives (cube + sphere + cone) arranged in a
+    seeded triangle on stage, motif-coloured with seeded jitter
+    derived from (seed, shotIndex).
+  * Stage text rendered from real pipeline state:
+      headline = `{storyId} - {BEAT}` (BEAT ∈ OPENING/SETUP/TURN/
+                                              REFLECT/CLOSE by shot)
+      subline  = `{actor} / {pose}` in tier-accent emission colour
+      tier-bar = `TIER-{A|B|C} {classification text}`
+      metaline = `motif={motif}   cam={camera}`
+  * Camera keyframed dolly: per-shot orbit + push-in driven by the
+    `--camera` token (close-up / medium / over-shoulder / wide /
+    establishing). Real motion across the 180 frames per shot, not
+    a static frame.
+  * Three-point lighting (AREA key + SUN fill + tier-accent POINT).
+  * EEVEE-Next engine pinned for predictable per-frame cost
+    (~0.73s/frame at 1080p on host laptop).
+
+The signed P2.7 subprocess argv contract is UNTOUCHED — only the
+internal scene composition changes (already declared Vow-12
+deferral #1 in PHASE_2_REAL_OUTPUT_RUNBOOK.md).
+
+2. ffmpeg concat-list path fix (FfmpegConcatMuxDriver.cs)
+---------------------------------------------------------
+Diagnosed and fixed a real production bug uncovered during the
+first live run: ffmpeg's concat demuxer resolves `file '...'`
+entries relative to the concat-list FILE's directory, not the
+process working directory. The canonical concat content (which the
+P2.8 contract HASHES) uses repo-relative paths like
+"renders/T01/shot_00.mp4", so when the concat-list lives at
+"outputs/T01/concat.txt", ffmpeg searched for
+"outputs/T01/renders/T01/shot_00.mp4" → "No such file".
+
+Fix: when materialising the on-disk concat-list file, rewrite
+each `file '...'` line to its absolute path (forward slashes for
+ffmpeg-on-Windows safety). The CANONICAL CONTENT used for hashing
+and the signed argv remain unchanged → P2.8 contract preserved.
+
+Manual reproduction confirmed: 1.6 MB final.mp4 in ~20ms via
+`-c copy` after the fix.
+
+Charter
+-------
+Vow-11 full charter (filter !~Live !~E2E !~LiveService):
+  8979 / 62 / 5 — IDENTICAL to commit 339598d baseline.
+  No charter regression. The fix lives in `Live` namespace
+  (`SharedLibrary.StoryBundle.Live`) so it is correctly excluded.
+  Code-attributable ADDED = 0, REMOVED = 0.
+
+Visual evidence
+---------------
+T01 shot 0 (Tier-A, OPENING, calm.river / establishing):
+  Blue motif palette, white headline "T01 - OPENING", coral subline
+  "NARRATOR / SPEAKING", "TIER-A NEWS/DEVOTIONAL/MOTIVATIONAL" bar,
+  three actors on lit stage, visible camera dolly between frames.
+
+T05 shot 1 (Tier-B, SETUP, hope.dawn / over-shoulder):
+  Beige/cream motif palette, mint-green subline "HOST / LISTENING",
+  "TIER-B PODCAST/CONVERSATIONAL" bar, hope-dawn warm-tinted
+  primitives — clearly visually distinct from Tier-A.
+
+Vow-12 honest deferrals (carry-forward + new)
+---------------------------------------------
+1. Scene is metadata-driven primitive composition, NOT cinema-grade
+   character/environment art. Real rig load + facial morphs +
+   environment props remain future-phase.
+2. No audio track. The bundle is video-only concat copy. Voice +
+   music layering is a separate phase.
+3. No cross-machine byte determinism asserted; receipts pin
+   per-host hashes only.
+4. Camera framing on close-up / over-shoulder shots can crop the
+   tier-bar text. This is correct cinematographic behaviour for
+   tight framing; full bar is visible on wide / establishing.
+
+Triggers
+--------
+ACK'd:    `brother lock p2.12 phase 2 sealed` (in-band seal DONE)
+Eligible AFTER signed real-output JSON exists:
+          `brother lock phase 2 cinema first done`
+
+This commit ships the cinematic payload + the mux fix, NOT the
+signed JSON itself. The JSON lands in a follow-up commit after the
+operator-side 13-story live run completes (~140 min at 1080p).

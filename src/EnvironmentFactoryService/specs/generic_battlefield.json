@@ -1,0 +1,20 @@
+{
+  "id": "generic_battlefield",
+  "displayName": "Generic Battlefield",
+  "description": "Reusable open battlefield — for any conflict scene.",
+  "scale": "epic",
+  "sky":   { "fallback_rgb": [0.55, 0.4, 0.3], "strength": 0.7 },
+  "sun":   { "loc": [8, -6, 7], "rotation_deg": [60, 0, 35], "energy": 4.5, "color": [1.0, 0.78, 0.55] },
+  "ground":{ "kind": "plane", "size": 200, "color": [0.5, 0.4, 0.3], "roughness": 0.95 },
+  "geometry_hints": [
+    { "name": "DistantHill", "kind": "cone", "count": 4, "loc": [-30, 50, 0], "spacing": [18, 0, 0], "size": [25, 25, 18], "color": [0.45, 0.4, 0.42] },
+    { "name": "Banner",      "kind": "cylinder", "count": 4, "loc": [-6, 0, 2], "spacing": [4, 0, 0], "size": [0.2, 0.2, 4.0], "color": [0.6, 0.18, 0.18] }
+  ],
+  "camera":{ "loc": [0, -8, 1.8], "rotation_deg": [85, 0, 0], "focal_mm": 35 },
+  "hdriCandidates": [
+    "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/2k/qwantani_dusk_2_2k.exr"
+  ],
+  "mattePrompts": [
+    "generic mythic battlefield, dust, banners, distant hills, golden hour, painterly classical art"
+  ]
+}

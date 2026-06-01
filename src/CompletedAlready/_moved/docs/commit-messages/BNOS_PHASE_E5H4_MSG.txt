@@ -1,0 +1,20 @@
+E5.H4 — Tier-E lighting + HDRI rig receipt [KAN-253][KAN-180]
+
+Files (src/SharedLibrary/Intelligence/Tiers/E/V1/Rig/):
+- TierELight.cs, TierECameraRig.cs, TierEHdriEnv.cs.
+- TierERigReceipt.cs   schema cinema.tier.e.real.rig.receipt.v1.
+                       Chains SceneRequestHash + ShotId + Lights + Camera + Hdri.
+- TierERigReceiptSigner.cs   Ns cinema.tier.e.real.rig.
+                       8 refusals: scene-request-unsigned, lights-default,
+                       lights-empty, light-index-non-sequential,
+                       light-color-out-of-range, light-intensity-negative,
+                       camera-fov-non-positive, hdri-tag-empty.
+                       Verify rejects default Lights.
+
+Tests (tests/IntegrationTests/Tiers/E/TierERigReceiptTests.cs):
+Trait("Phase","Real-H4") 11/11 in 59 ms.
+
+HDRI mandatory for Cycles path tracing. Microunit fixed-point keeps
+canonical JSON deterministic.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.

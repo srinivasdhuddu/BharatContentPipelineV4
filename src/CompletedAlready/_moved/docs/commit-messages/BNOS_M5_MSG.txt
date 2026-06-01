@@ -1,0 +1,109 @@
+[Phase M5] ESP Telugu BGM single-master WAV - signed mixed bundle
+
+Phase M5 of `src/MyBrotherMemory/14_RCO_REAL_OUTPUT.md`. Adds the
+single-mono master WAV that ffmpeg actually muxes in M7. The L2
+4-stem primitive `EspBgmSynthesiser` already emits 4 deterministic
+sine stems at 22050 Hz from the T7/N1 motif fundamental and writes
+them as 4 separate .wav files. M7 needs ONE mixed mono .wav. M5
+ships the additive mixer surface that produces it - the L2
+primitive stays byte-stable.
+
+INCLUDED
+========
+
+`SharedLibrary.Intelligence.Esp.V1`:
+
+* `MixedBgmReceipt` (sealed record, schema
+  `cinema.esp.mixed-bgm.v1`). Carries:
+    - BeatId / StoryAxisTag / NativityAxisTag (locked-cell pin).
+    - DurationSeconds + SampleRate (22050 cinema) + ChannelCount
+      (1) + BitDepth (16) + SampleCount.
+    - SourceBgmHashBlake2b (ESP scalars bundle).
+    - SourceMotifLibraryHashBlake2b (motif library).
+    - StemMerklePcmHashBlake2b (cross-binds the 4-stem L2 merkle).
+    - MixedPcmHashBlake2b (Blake2b-256 over the mixed int16 LE
+      PCM stream).
+    - MixedWavBytesHashBlake2b (Blake2b-256 over the full RIFF/PCM
+      .wav byte payload).
+    - MixedBgmHashBlake2b + SignatureHex (textbook RSA over
+      canonical JSON).
+    - Reason-trace.
+
+* `EspMixedBgmRenderer` (pure static kernel, Ns =
+  `cinema.esp.mixed-bgm`):
+    - `Mix(esp, motifLib, durationSeconds, sampleRate)` PURE.
+      Validates upstream receipts are signed, duration is in
+      [0.1, 600] s, sample rate is exactly 22050 (cinema lock).
+      Drives the existing L2 4-stem surface so StemMerkle binds
+      identically to `EspBgmSynthesiser.Bundle`. Mixes per sample:
+      decode int16 LE from each of the 4 stems, sum, divide by 4
+      (each is already in [-32767, 32767] so sum/4 has no
+      clipping), re-encode as int16 LE. Wraps the mixed PCM in
+      RIFF/PCM mono. Returns (unsigned receipt, wav bytes).
+    - `Render(esp, motifLib, durationSeconds, outDir, sampleRate)`
+      LIVE writer gated on RUN_REAL_RENDER=1. Writes a single
+      `bgm.wav` under outDir suitable for ffmpeg muxing. Throws
+      `live-render-gate-off` reason when the gate is closed
+      (NEVER silent stub).
+    - `Sign` / `Verify` mirror the EspBgmSynthesiser /
+      T7AssetBundle / M3 / M4 patterns (canonical JSON with
+      hash + signature stripped to "", Blake2b-256,
+      textbook RSA via RsaModularSign.Sign + manual
+      BigInteger.TryParse / BigInteger.ModPow on verify).
+
+* `EspBgmSynthesiser.SynthesiseStems(...)` - thin additive public
+  helper that returns the 4 deterministic stem byte arrays. Reuses
+  the existing private `BundleInternal(captureStems:true)` path so
+  there is no duplicated synth math and no behavioural change to
+  the existing `Bundle` / `Render` surfaces. Charter tests on
+  EspBgmSynthesiser remain byte-stable.
+
+Charter tests
+`tests/IntegrationTests/EspMixedBgm/EspMixedBgmRendererTests`
+(charter-safe namespace + class + method names; no `Live` /
+`E2E` / `LiveService` substrings, case-insensitive). 12 facts
+(15 with theory rows):
+
+  * Mix_returns_signed_receipt_after_signing_and_verifies
+  * Replay_is_byte_identical
+  * Tamper_breaks_verify
+  * Unsigned_esp_throws
+  * Unsigned_motif_library_throws
+  * Duration_out_of_range_throws (theory: 0.0 / -1.0 / 600.5)
+  * Sample_rate_not_cinema_throws
+  * Mixed_wav_bytes_carry_valid_riff_header
+  * Different_motif_fundamental_changes_mixed_hash
+  * Mixed_pcm_has_audible_energy_above_noise_floor
+  * Render_throws_when_real_render_gate_disabled
+  * Cross_binds_source_bgm_and_motif_library_hashes
+  * Sample_count_matches_duration_times_rate
+
+GATE
+====
+* M5 slice: 15/15 green
+  (`--filter "FullyQualifiedName~EspMixedBgmRendererTests"`).
+* Charter zero-regression: 9034 passed / 62 failed / 5 skipped
+  vs M4 baseline 9019/62/5 -> +15 passed, ZERO new failures.
+  Failure-set diff (sorted unique, durations stripped) is empty.
+
+VOW 8 HONESTY
+=============
+* M5 ships the SIGNED MIXED-MASTER LAYER only. The 4 stems are
+  the L2 deterministic sine bank (T7/N1 fundamental drives all
+  four), not orchestrated Carnatic instruments. M7's ffmpeg mux
+  will consume this real WAV, but "feels Telugu devotional" is a
+  Sreeni ear-call deferred to the M7 visual/audio gate.
+* Real-render gate (RUN_REAL_RENDER=1) is wired but never
+  triggered by the charter suite; M7 sets it.
+* No new substitution debt opened. D-ASSET (M2) + D-MOTION-RIG
+  (M3+M4) remain OPEN.
+* No existing tests modified. EspBgmSynthesiser behaviour is
+  byte-identical; only an additive helper was added.
+
+NEXT
+====
+Phase M6 (voice + real lipsync audio) under the same in-effect
+trigger `brother make cinema os real`. M6 will render one Telugu
+Krishna verse as a .wav (IndicTTS if local; Piper fallback opens
+D-VOICE) and feed it through PhonemeAligner to a signed receipt
+that cross-binds text + bytes.

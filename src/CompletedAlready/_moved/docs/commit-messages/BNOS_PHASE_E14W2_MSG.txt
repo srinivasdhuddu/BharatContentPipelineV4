@@ -1,0 +1,24 @@
+E14.W2 — World state snapshot v1 [KAN-263][KAN-194]
+
+Real-cinema-os master plan v2, epic E14 (Continuous World
+Simulator), sub-phase W2.
+
+Surface (under `src/SharedLibrary/Intelligence/WorldSim/V1/State/`):
+
+* `Weather(KindTag, IntensityMicro, TempCMicro)` sealed record.
+* `WorldStateSnapshot(Schema, RunId, TickIndex, Entities,
+  Weather, StateHashBlake2b, SignatureHex)` schema
+  `cinema.world.sim.state.snapshot.v1`.
+* `WorldStateSnapshotSigner` pure-static, Ns
+  `cinema.world.sim.state`. Assemble / CanonicalJson / Sign / Verify.
+
+Refusals (8): run-id-empty, tick-negative, entities-default,
+entities-empty, entity-unsigned, duplicate-entity-id,
+weather-kind-empty, weather-intensity-negative.
+
+Tests `tests/IntegrationTests/WorldSim/WorldStateSnapshotTests.cs`
+Trait `Phase=Real-World-W2` — 12/12 in 55 ms with charter triple
+D=2753 E=17 N=3233.
+
+Charter §3 §5 §6 §7 §9 §12 honoured. Honest scope: fixture-only;
+W3..W6 follow.

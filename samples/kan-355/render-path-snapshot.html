@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>KAN-355 — EEVEE Next Realtime Render Path</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: ui-sans-serif, system-ui, sans-serif; background: #0f1014; color: #e6e6f0; margin: 24px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 24px 0 8px; color: #9ad; }
+  .meta { color: #99a; font-size: 13px; margin-bottom: 16px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .card { background: #181a23; border: 1px solid #2b2e3c; border-radius: 8px; padding: 12px; }
+  .card .k { color: #9aa; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .card .v { font-size: 18px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #244; color: #cef; font-size: 11px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #2b2e3c; font-size: 13px; }
+  th { color: #9aa; font-weight: 500; }
+  code { background: #181a23; padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+  .hash { font-family: ui-monospace, monospace; font-size: 11px; color: #aab; word-break: break-all; }
+  .yes { color: #6e6; } .no { color: #e88; }
+  .role-Key { color: #fc7; } .role-Fill { color: #7cf; } .role-Rim { color: #f7c; } .role-Hdri { color: #cfc; }
+</style>
+</head>
+<body>
+<h1>KAN-355 — EEVEE Next Realtime Render Path</h1>
+<div class="meta">RCOS-L8.5 · cinema.rcos.renderpath.realtime.v1 · view-source artefact</div>
+<div id="root">Loading…</div>
+
+<script>
+function escape(s) { return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+(async () => {
+  const b = await (await fetch('render-path.json')).json();
+  const root = document.getElementById('root');
+  root.innerHTML = '';
+
+  const meta = document.createElement('div'); meta.className = 'meta';
+  meta.innerHTML = `<b>JobId:</b> <code>${escape(b.JobId)}</code> · <b>World:</b> <code>${escape(b.WorldId)}</code> · <b>Shot:</b> <code>${escape(b.ShotId)}</code> · <b>Composed:</b> ${escape(b.ComposedAtUtcIso)}`;
+  root.appendChild(meta);
+
+  const h2e = document.createElement('h2'); h2e.textContent = 'Engine'; root.appendChild(h2e);
+  const eng = document.createElement('div'); eng.className = 'cards';
+  function card(k, v, cls='') { const c = document.createElement('div'); c.className='card'; c.innerHTML = `<div class="k">${escape(k)}</div><div class="v ${cls}">${escape(v)}</div>`; return c; }
+  eng.appendChild(card('Engine pin', b.EnginePinVersion));
+  eng.appendChild(card('Backend', b.Backend));
+  eng.appendChild(card('View transform', b.Color.ViewTransform));
+  eng.appendChild(card('Display device', b.Color.DisplayDevice));
+  eng.appendChild(card('Lookdev', b.LookDev.Lookdev));
+  eng.appendChild(card('NPR Raycast', b.LookDev.RaycastNprContour ? 'YES' : 'NO', b.LookDev.RaycastNprContour ? 'yes' : 'no'));
+  eng.appendChild(card('Multi-scatter SSS', b.LookDev.MultiScatterSss ? 'YES' : 'NO', b.LookDev.MultiScatterSss ? 'yes' : 'no'));
+  eng.appendChild(card('Thin film (nm)', b.LookDev.ThinFilmThicknessNm));
+  root.appendChild(eng);
+
+  const h2b = document.createElement('h2'); h2b.textContent = 'Frame budget'; root.appendChild(h2b);
+  const bud = document.createElement('div'); bud.className = 'cards';
+  bud.appendChild(card('Target FPS', b.Budget.TargetFps));
+  bud.appendChild(card('Target frame (ms)', b.Budget.TargetFrameMillis));
+  bud.appendChild(card('Warm-cache frame (ms)', b.Budget.WarmCacheFrameMillis));
+  bud.appendChild(card('Cold-start (ms)', b.Budget.ColdStartBudgetMillis));
+  bud.appendChild(card('Realtime accepted', b.RealtimeAccepted ? 'YES' : 'NO', b.RealtimeAccepted ? 'yes' : 'no'));
+  root.appendChild(bud);
+
+  const h2l = document.createElement('h2'); h2l.textContent = 'Hero light bank (4.5 physical stops + light-linking)'; root.appendChild(h2l);
+  const tbl = document.createElement('table');
+  tbl.innerHTML = '<tr><th>Tag</th><th>Role</th><th>Temp (K)</th><th>Exposure (EV‰)</th><th>Normalize</th><th>Hero collection</th><th>Shadow link</th></tr>';
+  for (const l of b.Lights) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escape(l.Tag)}</td><td class="role-${l.Role}">${escape(l.Role)}</td><td>${l.TemperatureKelvin}</td><td>${l.ExposureEvThousandths}</td><td>${l.Normalize}</td><td><code>${escape(l.HeroCollectionTag)}</code></td><td>${l.ShadowLinked}</td>`;
+    tbl.appendChild(tr);
+  }
+  root.appendChild(tbl);
+
+  const h2h = document.createElement('h2'); h2h.textContent = 'Signatures'; root.appendChild(h2h);
+  const sig = document.createElement('div');
+  sig.innerHTML = `<div><span class="k">pathHashBlake2b:</span> <span class="hash">${escape(b.PathHashBlake2b)}</span></div>
+                   <div><span class="k">renderScriptHashBlake2b:</span> <span class="hash">${escape(b.RenderScriptHashBlake2b)}</span></div>
+                   <div><span class="k">signatureHex (textbook RSA, D=2753 E=17 N=3233):</span> <span class="hash">${escape(b.SignatureHex)}</span></div>`;
+  root.appendChild(sig);
+})();
+</script>
+</body>
+</html>

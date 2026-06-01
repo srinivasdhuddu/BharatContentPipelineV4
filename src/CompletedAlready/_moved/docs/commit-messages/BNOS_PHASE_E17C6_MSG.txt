@@ -1,0 +1,14 @@
+E17.C6 — Canon reseal end-to-end [KAN-285][KAN-186]
+
+End-to-end fixture: 5-entry bharat canon (rama, hanuman, sita,
+ravana, dasharatha) spanning hero/partner/antagonist/mentor
+archetypes with 5 weighted incoming-affinity links.
+
+Asserts: corpus verifies, top hero is rama (affinity 1000), all
+hero proposals signed with `NeverGatesDeterminism=true` and CIL #3
+counterfactual, antagonist single match (ravana, no incoming),
+determinism across two runs (hash+signature parity), tamper on any
+link affinity breaks corpus.
+
+Tests `Phase=Real-Canon-C6` — 6/6 in 55 ms with charter triple.
+Aggregate `Phase~Real-Canon` — 48/48 in 153 ms. Closes E17 epic.

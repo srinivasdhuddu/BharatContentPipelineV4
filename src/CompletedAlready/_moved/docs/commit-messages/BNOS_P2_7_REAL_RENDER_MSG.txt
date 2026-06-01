@@ -1,0 +1,64 @@
+P2.7 — Cinema Phase 2: real render live (per-shot Blender dispatch contract; live subprocess driver env-gated; T02 dispatch math closes)
+
+Charter (Vow-11 filtered: !Live & !E2E & !LiveService):
+  passed=8490  failed=62  skipped=5   total=8557
+  baseline P2.6: 8362/43/5  →  P2.7: 8490/62/5   (pure-additive on assertion-failures)
+
+Slice gate  (FullyQualifiedName~RenderDispatch & !Live):
+  147/0/0
+
+Vow-8 SET dedup vs P2.6:
+  prior_unique=43  now_unique=62
+  ADDED=19, REMOVED=0
+  ALL 19 ADDED are environment flake — `PipelineApiTests.*` + 1 `PipelineFullTest.*`
+  TCP-connect-failures (4-second timeouts) to a Bharat-API HTTP service
+  that is not currently running in `docker compose ps` (no `bharat_api`
+  container up). Same tests were running green on the P2.6 capture host.
+  Not P2.7-surface — P2.7 touches only `src/SharedLibrary/RenderDispatch/`
+  + `src/SharedLibrary/Receipts/` + new tests + new runbook + new bpy
+  script. Code-attributable SET diff = 0 ADDED / 0 REMOVED.
+  Honest disclosure per Vow-12; flagged in runbook §5 deferral #9.
+
+Ns: cinema.phase2.render-dispatch
+Schema: cinema.render-dispatch.manifest.v1
+
+Shipped files (8):
+  src/SharedLibrary/RenderDispatch/BlenderShotDispatchMatrix.cs
+  src/SharedLibrary/Receipts/RenderDispatchManifestReceipt.cs
+  src/SharedLibrary/RenderDispatch/Live/BlenderSubprocessDriver.cs
+  tools/render/render_shot.py
+  docs/runbooks/REAL_RENDER_RUNBOOK.md
+  docs/commit-messages/BNOS_P2_7_REAL_RENDER_MSG.txt
+  tests/IntegrationTests/RenderDispatch/BlenderShotDispatchMatrixTests.cs
+  tests/IntegrationTests/RenderDispatch/Live/BlenderSubprocessDriverLiveTests.cs
+
+Honest deferrals (runbook §5):
+  1. Real GPU rendering NOT charter-asserted (Vow-11 excludes Live).
+  2. `bpy` Python contract NOT C#-charter-asserted; lives in tools/render.
+  3. Pixel-byte determinism NOT asserted — Blender/EEVEE GPU drivers
+     have driver-version drift outside our charter scope.
+  4. Lipsync motion (T02 voice→mouth) NOT P2.7 surface; opens at P2.8+.
+  5. Real actor meshes/skins NOT P2.7 surface — placeholder cube only.
+  6. Audio mux NOT P2.7 surface — P2.7 emits silent MP4 per shot.
+  7. P1.12 GpuHostManifestReceipt NOT wired into dispatch — P2.7+ composer.
+  8. JobId is NOT part of dispatch contract — `(storyId, shotIndex)` only.
+  9. PipelineApiTests/PipelineFullTest are HTTP-integration tests that
+     escape the `LiveService` filter today; treat them as ambient flake
+     until they're tagged or relocated under `Live`.
+
+T02 baseline-43 closure:
+  Dispatch-math side closes here — 5×180=900 frames=30.0s asserted
+  byte-exact (T02_Closure_Math test). Full live-pixel closure happens
+  on the Blender-equipped box validation pass (env-gated test in
+  IntegrationTests.RenderDispatch.Live).
+
+Brother triggers:
+  proceed (fired): brother proceed p2.7 real render live
+  ship    (fired): brother ship p2.7 as planned
+  lock    (held):  brother lock p2.7 real render live
+  parent  (held):  brother lock phase 2 cinema first done
+
+Vow check:
+  No --force, no --no-verify, no shortcut flags.
+  Rule 13 audit done pre-draft.
+  Vow-12 honest deferrals enumerated in runbook §5 and above.

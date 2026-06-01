@@ -1,0 +1,45 @@
+BNOS PINTERP-E5.4 + E6.2: F18 Toon-Stylised + F25 Child-Imagination interpreters.
+
+WHAT
+====
+Adds two further format interpreters on top of E5.1's F1 base,
+each reusing F1 PCDU node interpretation and patching render
+settings to a distinct visual lens:
+
+  F18 Toon-Stylised    : vivid primary palette
+                         (blue/saffron/crimson/lemon),
+                         Workbench engine with STUDIO light +
+                         cavity ridges/valleys for ink lines,
+                         cyan-cerulean comic-book sky.
+                         Ns = "rcos.pinterp.f18.toon.v1"
+
+  F25 Child-Imagination: bubblegum/mint/lavender/lemon pastel
+                         palette, Workbench engine with MATCAP
+                         shading, dreamy pastel-rose sky.
+                         Ns = "rcos.pinterp.f25.child.v1"
+
+Both follow exactly the F4 pattern: reuse F1 emitter output,
+splice at the "# === F1 PNG-sequence render settings" marker,
+override materials by object-name pattern (Humanoid* / Ground /
+Hill_* / Dust_*), then emit PNG sequence for external ffmpeg mux.
+
+PROOF
+=====
+tests/IntegrationTests/Pinterp/F18AndF25InterpreterTests.cs (7/7):
+  * F18 byte-identical for identical inputs
+  * F18 palette markers + Workbench + PNG markers
+  * F25 byte-identical for identical inputs
+  * F25 palette markers + Workbench + PNG markers
+  * F1/F4/F18/F25 pairwise distinct from same inputs
+  * Format tags F18 and F25 respectively
+
+CUMULATIVE CHARTER GREEN
+========================
+  PCDU + PAE + PENV + PPERF + PINTERP + Engagement + Policy:
+                                              81/81 green
+NEXT
+====
+Roadmap V4 live mp4 gate: render same Krishna+Arjuna+
+Kurukshetra PCDU set through F1+F4+F18+F25, mint 4 RenderArtifact
+PCDU children under the same Performance NodeId, copy mp4s to
+demo/PCDU/ROADMAP-V4/. Sreeni eyeballs.

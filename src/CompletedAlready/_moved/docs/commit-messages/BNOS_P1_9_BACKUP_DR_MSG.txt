@@ -1,0 +1,121 @@
+BNOS P1.9 — Backup / DR plan (locked runbook + signed attestation)
+
+Phase: Bharat NarrativeOS Phase 1 prelaunch sub-plan, item P1.9
+Charter-lock: signed receipts, reason-trace Ns, audit-before-draft
+(Rule 13).
+
+================================================================
+AUDIT-HONEST BEFORE-STATE (Rule 13)
+================================================================
+
+Searched the codebase before drafting:
+
+  * No `docs/runbooks/BACKUP_*.md` — only `BL_SMOKE_RUNBOOK.md`
+    existed under `docs/runbooks/`.
+  * Zero references to `BACKUP DATABASE` / `RESTORE DATABASE` /
+    `pg_dump` / `Backup-SqlDatabase` anywhere in the repo.
+  * No backup automation, no restore drill procedure, no RPO/RTO
+    targets recorded.
+  * No `BackupAttestationReceipt` or signed-backup primitive in
+    `SharedLibrary/Receipts/`.
+  * The audit confirms what the sub-plan said: P1.9 is genuine
+    greenfield. DoD wording stands.
+
+================================================================
+WHAT SHIPPED
+================================================================
+
+Locked runbook (operator-facing, lint-gated):
+  docs/runbooks/BACKUP_DR_RUNBOOK.md
+    * RPO ≤ 15 min; RTO ≤ 60 min single-region, ≤ 240 min full-region.
+    * Scenario A — weekly full backup + RESTORE VERIFYONLY integrity.
+    * Scenario B — daily diff + 15-min log + quarterly point-in-time
+      restore drill (RPO + RTO proven).
+    * Scenario C — daily docker-volume tarball
+      (sqlserver_data, rabbitmq_data, bharat_media) cross-host copy.
+    * Scenario D — quarterly disaster simulation: full teardown +
+      cold-region restore + BL smoke Scenario A green proof.
+    * State-bearing surface table (audited from docker-compose.yml).
+    * Operator quick-reference checklist.
+    * Honest Deferrals section (truthful-verdicts vow):
+      automation deferred (operator-bounded), cross-region storage
+      choice deferred, drill execution itself deferred,
+      content-addressed media migration is a separate item.
+
+Signed attestation primitive:
+  src/SharedLibrary/Receipts/BackupAttestationReceipt.cs
+    * Schema:        cinema.backup.attestation.v1
+    * Signer Ns:     cinema.prelaunch.backupdr
+    * Canonical JSON sorts both `Volumes` and `ArchiveHashesBlake2b`
+      via StringComparer.Ordinal so semantically equal receipts
+      hash identically regardless of operator-script collection
+      order.
+    * Mirrors ModerationRejectReceiptSigner / StageOutcomeReceiptSigner
+      exactly (charter rule #9).
+
+Tests (all under [Trait("Phase","Prelaunch-P1.9-BackupDr")]):
+  tests/IntegrationTests/BackupDr/BackupDrRunbookLintTests.cs
+    * 14 file-grep facts pinning runbook surface (Scenarios A/B/C/D,
+      RPO/RTO numbers, BACKUP DATABASE/RESTORE DATABASE/RESTORE
+      VERIFYONLY/BACKUP LOG/RESTORE LOG, Hangfire schema, the 3
+      critical docker volumes, BL smoke cross-link, attestation
+      receipt contract, reason-trace Ns, operator quick-reference,
+      Honest Deferrals, attestation source file).
+
+  tests/IntegrationTests/BackupDr/BackupAttestationReceiptTests.cs
+    * 10 facts: schema pin, sign+verify round-trip, tamper-evidence,
+      canonical-JSON Volumes/Hashes order independence, deterministic
+      replay, Verify hardening on null/empty fields, Ns pin, null
+      ArgumentNullException, all 4 scenarios round-trip.
+
+================================================================
+GATE NUMBERS
+================================================================
+
+Slice (Vow-11 filter):
+  dotnet test BharatContentPipelineV3.slnx --filter
+    "FullyQualifiedName~IntegrationTests.BackupDr
+     &FullyQualifiedName!~Live&FullyQualifiedName!~E2E
+     &FullyQualifiedName!~LiveService"
+  RESULT: 24 passed / 0 failed / 0 skipped.
+
+Charter (Vow-11 filter, no-build):
+  RESULT: 7896 passed / 43 failed / 5 skipped (IntegrationTests
+          7894 + Harness 2). Baseline before P1.9 was 7872/43/5.
+  Δ = +24 (slice).
+
+Vow-8 gap check: First charter run flapped at 44/1 (Tier B podcast
+render env-flake — duration 30s vs 90±4s under CPU contention from
+the 65-second full charter). Re-ran the test in isolation →
+green in 6s; re-ran the charter → settled to 43/0. Failure set
+== same pre-existing 24-unique / 43-total names carried since P1.1
+(RealInventory / Tracker / ADR / RQ9 / Demo / Docs / Tier-C-ledger).
+No new regressions introduced.
+
+================================================================
+HONEST DEFERRALS (truthful-verdicts vow, mirrors runbook §8)
+================================================================
+
+1. Backup AUTOMATION is operator-bounded and DOES NOT live in this
+   repo (per discipline: "No silent prod state mutation from the
+   product process"). The runbook is the locked plan; cron / Azure
+   Automation / AWS Backup is the operator's wiring.
+
+2. Cross-region cold-storage choice (Azure Blob LRS / S3 Glacier /
+   on-prem NAS) is operator-bounded; the runbook is storage-agnostic.
+
+3. The first quarterly drill itself is an operator action. This
+   sub-item locks the procedure + the signed-attestation contract,
+   not the drill execution.
+
+4. `bharat_media` is backed up as a full tarball today. Migrating
+   it to a content-addressed object store ("copy missing CIDs only")
+   is a separate prelaunch item, NOT P1.9.
+
+================================================================
+ACK TRIGGER REMINDER
+================================================================
+
+Sub-plan verbatim DoD trigger for this item:
+
+  brother lock p1.9 backup dr done

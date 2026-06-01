@@ -1,0 +1,77 @@
+// Bharat Cinema OS · N2 sub-step N2.2 · BPF intermediate signer.
+//
+// NES pattern. Ns "cinema.render.bpf". Canonical JSON → Blake2b-256
+// → textbook RSA. Charter triple D=2753, E=17, N=3233 for fixtures.
+
+using System;
+using System.Globalization;
+using System.IO;
+using System.Numerics;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using SharedLibrary.Intelligence.VideoLab;
+
+namespace SharedLibrary.Intelligence.Render.V1.Rarg;
+
+public static class BpfIntermediateSigner
+{
+    public const string Ns = "cinema.render.bpf";
+
+    public static BpfIntermediate Assemble(string sceneBundleHashBlake2b, int seed)
+    {
+        if (string.IsNullOrWhiteSpace(sceneBundleHashBlake2b))
+            throw new InvalidOperationException(Reason("scene-bundle-hash-empty"));
+        return new BpfIntermediate(
+            Schema:                  BpfIntermediate.SchemaTag,
+            SceneBundleHashBlake2b:  sceneBundleHashBlake2b,
+            Seed:                    seed,
+            IntermediateHashBlake2b: "",
+            SignatureHex:            "");
+    }
+
+    private static byte[] CanonicalJson(BpfIntermediate r)
+    {
+        var stripped = r with { IntermediateHashBlake2b = "", SignatureHex = "" };
+        var opts = new JsonSerializerOptions
+        {
+            WriteIndented = false,
+            PropertyNamingPolicy = null,
+            DictionaryKeyPolicy = null,
+            NumberHandling = JsonNumberHandling.Strict,
+        };
+        using var ms = new MemoryStream();
+        using (var w = new Utf8JsonWriter(ms, new JsonWriterOptions { Indented = false }))
+            JsonSerializer.Serialize(w, stripped, opts);
+        return ms.ToArray();
+    }
+
+    public static BpfIntermediate Sign(BpfIntermediate r, BigInteger d, BigInteger eExp, BigInteger n)
+    {
+        var bytes = CanonicalJson(r);
+        var hash  = Blake2bHash.Hash(bytes, 32);
+        var msg   = new BigInteger(hash.Digest, isUnsigned: true, isBigEndian: true) % n;
+        var sig   = RsaModularSign.Sign(msg, d, n);
+        return r with
+        {
+            IntermediateHashBlake2b = Convert.ToHexString(hash.Digest),
+            SignatureHex            = sig.ToString("X", CultureInfo.InvariantCulture),
+        };
+    }
+
+    public static bool Verify(BpfIntermediate r, BigInteger eExp, BigInteger n)
+    {
+        ArgumentNullException.ThrowIfNull(r);
+        if (string.IsNullOrEmpty(r.IntermediateHashBlake2b)) return false;
+        if (string.IsNullOrEmpty(r.SignatureHex))            return false;
+        var bytes = CanonicalJson(r);
+        var hash  = Blake2bHash.Hash(bytes, 32);
+        if (!string.Equals(Convert.ToHexString(hash.Digest), r.IntermediateHashBlake2b, StringComparison.OrdinalIgnoreCase))
+            return false;
+        var expectedMsg = new BigInteger(hash.Digest, isUnsigned: true, isBigEndian: true) % n;
+        if (!BigInteger.TryParse("0" + r.SignatureHex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var sig))
+            return false;
+        return BigInteger.ModPow(sig, eExp, n) == expectedMsg;
+    }
+
+    public static string Reason(string detail) => $"{Ns}|{detail}";
+}

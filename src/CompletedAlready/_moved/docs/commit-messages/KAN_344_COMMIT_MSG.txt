@@ -1,0 +1,86 @@
+KAN-344 (RCOS-L0): real cinema os client scaffold — brother-grade foundation
+
+WHAT
+====
+First commit of the rcos-client surface, hand-built from scratch.
+POC under src/client/ is byte-untouched — verified `git diff --stat src/client/`
+returns empty.
+
+Stack
+-----
+- Angular 21.0.0 standalone, zoneless (provideZonelessChangeDetection)
+- @angular/build:application esbuild builder
+- Tailwind 4.x CSS-FIRST (no JS config; @theme + @source in styles.css)
+- @ngrx/signals 21.x for store wiring (future epics)
+- @microsoft/signalr 9.x reserved for /hubs/ realtime
+- TypeScript 5.9, RxJS 7.8
+- Playwright 1.59 (shared with root install — single instance, no dupes)
+
+Layout
+------
+src/rcos-client/
+  angular.json                Angular 21 application target, port 5180
+  package.json                Manifest (explicit !-unignore in root .gitignore)
+  Dockerfile                  node:22-alpine build -> nginx:1.27-alpine serve
+  nginx.conf                  SPA fallback + /api,/hubs reverse proxy to orchestrator
+  proxy.conf.json             Dev proxy /api,/hubs -> localhost:5000
+  playwright.config.ts        webServer gated by RCOS_SKIP_SERVER
+  src/main.ts                 bootstrapApplication + provideRouter
+  src/app/app.component.ts    <rcos-root> shell, OnPush, RouterOutlet only
+  src/app/app.routes.ts       "" -> /forge, /forge live, /replay/:id /why /world /audit -> FutureSurface
+  src/app/forge/              ForgeSurface — hero "Real Cinema OS — forge a frame."
+  src/app/shell/              FutureSurface — placeholder for unbuilt routes, links to KAN epic
+  src/styles.css              Tailwind 4 @theme tokens (--color-rcos-*) + @source globs
+  src/tokens.rcos.css         CSS custom-property design tokens (ink/skin/pulse/veil/ember)
+
+Reason-trace namespace
+----------------------
+`cinema.rcos.ux` — every surface root carries data-rcos-trace="cinema.rcos.ux.<surface>.<element>"
+(Charter §5: every primitive owns a const Ns echoed in every Reason string).
+
+L0 Playwright gate (Charter §8)
+-------------------------------
+tests/ux-rcos/L0-foundation.spec.ts, gated on RUN_RCOS_L0=1.
+  1. /forge cold-renders the hero — text contains "Real Cinema OS" and
+     "forge a frame.", data-rcos-trace attribute correct, elapsed < 5000 ms,
+     zero console errors.
+  2. Deterministic bundle hash — runs `npm run build:prod` twice from a
+     clean dist/, sha-256 of every emitted file must be byte-equal across
+     both builds. PASSED with all 8 files byte-identical.
+
+Both tests green:
+  ✔ forge renders hero and no console errors                  (1.4 s)
+  ✔ bundle hash is deterministic across two builds            (8.5 s)
+
+Build determinism — captured hashes (build 1 == build 2)
+--------------------------------------------------------
+chunk-22U5JEMZ.js   B278B50D3B26C30691D1C9005F017FD6AE374238AD938BCF2FBB4B986CD84537
+chunk-6D32SHLS.js   534989358FD6A81CECF4078081799549A0A42213361ED8E19A6D09B974D968AC
+chunk-EO3CL2OS.js   4F2A3214D8EFA5808761A2C4ED8F6208E6660CCEE0F8FEBE05196A44B5F9526E
+chunk-VHIDDTYW.js   5452F27C97F6C618D86E0A42DA11FD26B6F13D63E6506C631EA4CF5C3ADA9107
+favicon.svg         2336AC0044AAD651AA35F9907450DE80F5D4060AE91EB493FF8E2DA36B01363A
+index.html          D6184108845D236C2BA5423CF5E1B7C1B4965F99BA58773F43D97ABFB3DDDDCD
+main-HE2S5R26.js    E89574E5B2E7642864C4262D3305121A6B2B57F26C1983C98A5B5F9C544C33E2
+styles-SADVX2XD.css D5C15DFEC0CF4AB0436DB34E159244F1D2DAAB2488363CE740E09253CACE7033
+
+Infrastructure
+--------------
+docker-compose.override.yml — adds `rcos-client` service (build context
+./src/rcos-client, container_name rcos-client, ports 5180:80,
+depends_on apigateway, restart unless-stopped).
+
+.gitignore — added explicit `!src/rcos-client/package.json` /
+`!src/rcos-client/package-lock.json` un-ignore (root rule blanket-ignores
+`package.json` and would otherwise drop the manifest).
+
+Charter compliance
+------------------
+§1  Locked plan first              — KAN-344 declared in tracker, DoD met.
+§3  No --force / --no-verify       — clean push only.
+§5  Reason-trace namespace owned   — `cinema.rcos.ux`.
+§8  Playwright gate                — RUN_RCOS_L0=1, both tests pass.
+§12 Truthful verdict               — only the foundation surface exists.
+                                     /replay,/why,/world,/audit are explicit
+                                     placeholders pointing at future KAN epics.
+
+Jira: KAN-344

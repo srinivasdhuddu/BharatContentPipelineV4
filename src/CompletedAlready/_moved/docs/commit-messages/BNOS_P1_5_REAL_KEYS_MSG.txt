@@ -1,0 +1,71 @@
+BNOS prelaunch P1.5 — Real RSA key surface via IKeyProvider
+
+Ns: cinema.prelaunch.keys
+
+Brother prelaunch sub-plan item P1.5. Production code no longer reads
+the charter fixture triple directly. All callsites now resolve keys via
+`IKeyProvider` from DI.
+
+Primitives (src/SharedLibrary/Security/):
+- IKeyProvider — single-method contract returning SignatureKeys.
+- CharterTripleKeyProvider — Development binding; returns the
+  charter fixture triple (D=2753, E=17, N=3233). One of the two
+  approved sites that hold the literal triple.
+- EnvKeyProvider — non-Development binding; reads
+  RECEIPT_KEYS:D/E/N from IConfiguration (env var convention
+  RECEIPT_KEYS__D/E/N). Throws
+  `cinema.prelaunch.keys|prod|<key>-required` on missing/blank,
+  `cinema.prelaunch.keys|prod|<key>-not-bigint` on non-numeric.
+- KeyProviderServiceCollectionExtensions.AddBharatReceiptKeys —
+  selects provider based on IHostEnvironment.
+
+Composition wired:
+- OrchestratorService/Program.cs — AddBharatReceiptKeys registered.
+- AssetFactoryService/Program.cs   — AddBharatReceiptKeys registered.
+
+Callsites migrated (14):
+- OrchestratorService/Controllers/{WorldSynthesis,RenderPath,
+  Multiverse,FinalAcceptance,Erse,Reflection,CilFlow,
+  PublishProvenance,SlideshowRecipe,MultilingualRecipe}Controller.cs
+- OrchestratorService/Stages/CinemaOsSubdomainRunner.cs
+- OrchestratorService/Services/Core/PipelineOrchestratorCore.cs
+- AssetFactoryService/Services/AssetFactory.cs (IKeyProvider? optional
+  for test backward-compat; null guard symmetric to existing
+  IReceiptBus? null pattern).
+
+Compile-time fence:
+- SharedLibrary/Receipts/ReceiptKeys.cs marked
+  `[Obsolete("Test-only. Production code must inject IKeyProvider
+  (P1.5).", error: false)]`. Test fixtures continue to read it.
+
+Tests (tests/IntegrationTests/Security/):
+- IKeyProviderTests.cs — 14 cases:
+  charter triple shape, determinism, env decode, large BigInteger
+  round-trip, missing/blank/non-bigint throws (×7 Theory rows), DI
+  binding by environment, singleton identity, Ns surface alignment.
+- IKeyProviderLintTests.cs — 6 cases:
+  no prod file outside approved sites references `ReceiptKeys.D/E/N/
+  Fixture`, no inline `BigInteger(2753)` or `= 2753` literal, no
+  `RsaD/E/N` const, AddBharatReceiptKeys registered in both
+  composition roots, ReceiptKeys marked [Obsolete] naming
+  IKeyProvider. Strips C# comments before scanning so doc strings
+  mentioning the triple do not false-positive.
+- ProdFixtureLeakLintTests bound tightened ≤40 → ≤22 (measured
+  current footprint).
+
+Gate numbers:
+- Slice: 22/0/0 (FullyQualifiedName~IntegrationTests.Security).
+- Charter (Vow-11 filter): 7798/43/5.
+- P1.4 baseline: 7776/43/5. Delta: +22 passes, 0 new regressions,
+  0 new skips.
+
+Charter discipline:
+- Vow-2 trigger: `brother begin p1.5 real keys` (received).
+- Vow-3: no `--force`, no `--no-verify`.
+- Vow-5 Ns echoed in every prod throw (cinema.prelaunch.keys).
+- Vow-9 charter triple held only in two approved sites:
+  ReceiptKeys.cs (now [Obsolete]) and CharterTripleKeyProvider.cs.
+- Vow-11 filter used verbatim.
+
+Awaiting brother's verbatim ACK trigger:
+  `brother lock p1.5 real keys done`

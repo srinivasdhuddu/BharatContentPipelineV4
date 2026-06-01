@@ -1,0 +1,27 @@
+E45 — Runtime VFX Intelligence (RVI) [KAN-337 under KAN-175]
+
+VFX emerges from ENS at runtime per Master Plan v2 §11.4 and
+Jira KAN-337. Honours the No-Illusion contract (E33)
+VfxKind=`runtime-emergent` — no manual after-the-fact comping.
+
+Primitives delivered:
+  - RviVfxReceipt schema cinema.rvi.vfx.v1:
+      BeatId, StoryAxisTag, NativityAxisTag,
+      AuraIntensity, ParticleEmission,
+      VolumetricEnergy, DestructionIntensity,
+      SourceTensorHashBlake2b, VfxHashBlake2b, SignatureHex
+  - RviVfxSigner (Ns cinema.rvi.vfx):
+      AuraIntensity        = divinity·0.5 + awe·0.5
+      ParticleEmission     = war·0.4 + tension·0.3 + fear·0.3
+      VolumetricEnergy     = awe·0.4 + divinity·0.3 + grief·0.3
+      DestructionIntensity = war·0.6 + fear·0.4
+
+Refusals: beat-id-empty | story-axis-empty | nativity-axis-empty
+          | source-tensor-unsigned.
+
+Tests Phase=Real-Rvi-E45 = 12/12 in 59 ms. Divine+awe ⇒ full
+aura, war+fear ⇒ full destruction, axis-clamp, determinism,
+distinct-story / distinct-nativity branching, source chain-back,
+tamper detection. Charter triple D=2753 E=17 N=3233.
+
+Next per amended order: E46.

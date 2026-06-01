@@ -1,0 +1,84 @@
+[N18 Phase U Wave U.2] Drain *StoryAxisTag consts via operator-supplied AxisCell
+
+Brother's mandate (2026-05-30): "you are now owner so requesting you for
+no compromise for universal cinema os" — execute Phase U autonomously.
+
+WAVE U.2 — Story-axis const drain from the signed receipt chain
+
+NEW PRIMITIVE
+* src/SharedLibrary/Intelligence/Launch/V1/AxisCell.cs
+  - Sealed record `AxisCell(string StoryAxisTag, string NativityAxisTag,
+    string FormatAxisTag)`.
+  - Universal-cast cell carrier. Operator supplies the cell at every
+    gate; the four signed-receipt phases stamp it as data on receipts
+    rather than baking it as a per-class const.
+  - Reason-trace Ns: cinema.launch.onevideo.axis-cell
+
+CONSTS REMOVED (four pilot-baked story-axis literals)
+* OneVideoLaunchReceipt.LaunchStoryAxisTag
+* OneVideoWitnessReceipt.WitnessStoryAxisTag
+* OneVideoPublicationBundle.PublicationStoryAxisTag
+* OneVideoDeployReceipt.DeployStoryAxisTag
+(Nativity + Format consts remain — drain queued for U.4/U.5.)
+
+KERNELS — Operator AxisCell becomes first parameter where applicable
+* OneVideoLaunchGate.Authorise(AxisCell, ...) — asserts the four ctve /
+  contract / witness inputs all agree with the operator-supplied cell
+  on Story + Nativity (Format unchanged). Receipt stamped with
+  axisCell.StoryAxisTag.
+* OneVideoWitness.Witness(AxisCell, ...) — asserts launch.\*AxisTag ==
+  axisCell.\*AxisTag for all three axes; receipt stamped with
+  axisCell values. Restores the cross-binding contract that was
+  previously enforced by const equality.
+* OneVideoPublicationComposer.Compose — story cross-binding now pivots
+  on launch.StoryAxisTag (already signed); same for nativity/format.
+* OneVideoDeployKernel.Deploy / DeployCharter — same pivot pattern;
+  receipt construction uses bundle.StoryAxisTag.
+
+SCHEMA-STABILITY INVARIANT
+The receipt's `StoryAxisTag` INSTANCE field continues to carry the
+same string value the operator/test fixtures supply ("T7-krishna-arjuna"
+on the current pilot tests). Canonical-JSON body is byte-identical;
+Blake2b binding hashes and RSA signatures are preserved. No fixture
+regeneration required.
+
+TESTS — Callsite propagation + assertion surgery
+* 5 OneVideoLaunchGate.Authorise(...) callsites updated to prepend
+  `new AxisCell(StoryTag, NativityTag, FormatTag)` (existing private
+  consts on each test file).
+* 21 OneVideoWitness.Witness(...) callsites updated likewise via
+  PowerShell bulk regex.
+* 4 "Locked_*_axis_constants_pin_T7_N1_F1" tests renamed +
+  `*StoryAxisTag` assertion lines deleted (consts no longer exist).
+  Nativity + Format + SchemaTag assertions retained.
+* Rejects_launch_with_wrong_story_axis test unchanged — now passes
+  via the new AxisCell cross-binding instead of the deleted const.
+
+RATCHET
+* tests/StackDiscipline/ProductPurityAllowlist.txt re-captured under
+  the U.1-narrowed regex: 133 → 129 (-4: OneVideoLaunchReceipt,
+  OneVideoWitnessReceipt, OneVideoPublicationBundle,
+  OneVideoDeployReceipt — each was only matched on the now-removed
+  `T7-krishna-arjuna` const literal).
+* ProductPurityLockGate.cs comment updated with U.2 delta.
+
+BASELINES
+* Build:             244 Warning(s) / 0 Error(s).
+* StackDiscipline:   2262 / 0 / 0 (charter-filter).
+* IntegrationTests:  104 Failed / 8107 Passed / 5 Skipped / 8216 Total
+                     (charter-filter; matches U.1 baseline — no
+                     regression introduced by U.2).
+* `samples/` reset post-run (charter rule).
+
+TRACKER
+* src/MyBrotherMemory/P_CLEAN_LOCKED_PLAN_2026_05_30.md — U.2 row
+  appended with 🟢 sealed status.
+
+NEXT: Wave U.3 — CharacterRegistry + IntelSeedData story-agnostic
+factory (heavy; INTEL.7 harness fixture regeneration may be needed).
+
+Reason-trace: cinema.launch.onevideo.axis-cell
+Charter rules honoured: 1 (locked plan), 4 (determinism preserved via
+identical signed-canon bytes), 5 (Ns echoed), 7 (sealed records),
+8 (Playwright skipped per RCOS-v1 build-phase rule), 12 (truthful
+verdict — IT baseline held, exact pass/fail counts above).

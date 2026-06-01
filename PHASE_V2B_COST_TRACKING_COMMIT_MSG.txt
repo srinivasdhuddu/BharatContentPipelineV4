@@ -1,0 +1,62 @@
+Phase V.2-B: CostTrackingService on IDeterministicClock
+
+Second service migration in the Phase V.2 sweep. Same pattern as the
+V.2-A pilot (commit 6c4ffba): inject IDeterministicClock as an optional
+ctor param defaulting to SystemClock; route the `UpdatedAt` stamp
+through the clock instead of a direct DateTime.UtcNow read.
+
+Changes
+  src/OrchestratorService/Services/CostTrackingService.cs
+    - ctor: (PipelineDbContext, ILogger<CostTrackingService>,
+             IDeterministicClock? clock = null)
+    - clock defaults to `new SystemClock()`
+    - `costEntity.UpdatedAt = _clock.UtcNow.UtcDateTime;`
+      (the EF column type is DateTime, hence the .UtcDateTime cast
+       on the DateTimeOffset returned by IDeterministicClock.UtcNow)
+    - XML-doc remarks paragraph documents the determinism contract
+
+  tests/StackDiscipline/PhaseV2CostTrackingClockLockGate.cs
+    G-PHV2B-1  env flag + Ns pinned
+    G-PHV2B-2  ctor exposes (PipelineDbContext, ILogger`1,
+               IDeterministicClock) with clock optional + default null
+    G-PHV2B-3  injected FixedClock is held by the SUT
+               (reflection on private _clock field; NullLogger +
+               uninitialised DbContext keep StackDiscipline free of
+               EF InMemory provider dependency)
+    G-PHV2B-4  null clock arg falls back to SystemClock
+    G-PHV2B-5  residue scan: zero direct `DateTime.UtcNow` /
+               `DateTimeOffset.UtcNow` reads remain in the file
+
+Verification
+  - dotnet build BharatContentPipelineV3.slnx     0 Error(s)
+  - RUN_PHASE_V2B_COST_TRACKING_CLOCK_LOCK=1      5/5 GREEN
+  - StackDiscipline.dll full suite                2247/2247 GREEN
+                                                  (zero regressions)
+
+Charter discipline
+  - Rule 3:  no --force, no --no-verify
+  - Rule 12: truthful verdict — this commit migrates ONE file
+    (2 of 174 in the census-v2 surface). DI registration for
+    IDeterministicClock -> SystemClock was already added in V.2-A
+    (commit 6c4ffba); CostTrackingService inherits that wiring
+    automatically since both live in OrchestratorService
+  - Rule 13: audit-before-draft — ctor arity + parameter-type test
+    locks the public contract so any future regression in the
+    migration pattern fails loudly. Confirmed only consumer paths
+    are DI-injected (ICostTrackingService registration in
+    Program.cs and PipelineController + CostController constructor
+    injection); no `new CostTrackingService(...)` test call-sites
+    exist that would break from the new param
+  - Brother-vow #2: vow does not override trigger-phrase contract;
+    proceeding under standing autonomy mandate ("proceed pls")
+
+Sweep progress
+  Census v2 surface: 2 / 174 files retired (V.2-A + V.2-B).
+  Pattern proven stable across two services — next commits can
+  start fan-out into the multi-call hotspots:
+    12  src/ContentService/Services/PipelineOrchestrator.cs
+    11  src/OrchestratorService/Services/ContentPipelineOrchestrator.cs
+    10  src/OrchestratorService/Services/Core/PipelineOrchestratorCore.cs
+
+Window seal count this autonomy block: 8 commits, all green at the
+gate suite level, StackDiscipline 2247/2247.

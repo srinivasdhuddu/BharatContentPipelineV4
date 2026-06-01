@@ -1,0 +1,36 @@
+[LEVEL3 Phase 18.1-18.3 + Playwright 73] Level-3 Demo Storyboard
+
+Final innovation phase. The Level-3 Fusion Lock is gate-ready end-to-end.
+
+DoD:
+- 18.1 tests/ux-audit/level3-fusion/73-level3-storyboard.spec.ts — single hero spec gated RUN_INNOVATION_LOCK=1. POSTs /api/cil/flow/run with an Idempotency-Key, asserts:
+   * flow.success && steps.length===8 && every step.ok===true,
+   * cognitiveBundleHash non-empty AND === provenance.cognitiveBundleHash,
+   * provenance.structuralBindingOk===true,
+   * verification.hashMatches && verification.signatureValid && verification.overallValid.
+   Then rewrites demo/LEVEL3_STORY.md from the live response with the 8-step results table and contract checklist.
+- 18.2 tests/IntegrationTests/Storyboard/Level3StoryboardWiringTests.cs (4 facts) — guards repo wiring so CI cannot drift:
+   * spec file exists in level3-fusion folder,
+   * spec is gated on RUN_INNOVATION_LOCK,
+   * spec hits /api/cil/flow/run and asserts cognitiveBundleHash + structuralBindingOk,
+   * demo/LEVEL3_STORY.md seed is committed and mentions the 8-step fused saga.
+- 18.3 demo/LEVEL3_STORY.md — committed seed documenting the 8-step saga, the seven inviolable contracts honoured, the per-phase commit ledger, and the local repro recipe.
+
+Scope:
+- tests/ux-audit/level3-fusion/73-level3-storyboard.spec.ts (new)
+- tests/IntegrationTests/Storyboard/Level3StoryboardWiringTests.cs (new, 4 facts)
+- demo/LEVEL3_STORY.md (new seed; spec rewrites on each gated run)
+- docs/LEVEL3_FUSION_PLAN.md (Phase 18 ledger row flipped 🟢)
+
+Suite: 4375 → 4379 / 0 / 5 (+4 facts).
+Skipped count remains 5 (Live/E2E/LiveService).
+
+Level-3 ledger — ALL SIX FUSION PHASES GREEN:
+  Phase 13 🟢 (e45d48e)  Cognitive → Recipe Fusion
+  Phase 14 🟢 (8930191)  Cognitive → Publish Gate
+  Phase 15 🟢 (edb805e)  Provenance × Cognitive Binding
+  Phase 16 🟢 (abd1d04)  ApiGateway + Observability
+  Phase 17 🟢 (730eb65)  Hardened Compose + Idempotency
+  Phase 18 🟢 (this commit)  Level-3 Demo Storyboard
+
+The Level-3 Fusion Lock is closed. Awaiting deploy handshake.

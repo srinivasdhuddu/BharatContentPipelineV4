@@ -1,0 +1,52 @@
+
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.AI.Translation.Text" Version="1.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.6" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.6" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.0.0" />
+    <PackageReference Include="Polly" Version="8.5.2" />
+    <PackageReference Include="Polly.Extensions" Version="8.5.2" />
+    <PackageReference Include="StackExchange.Redis" Version="2.12.14" />
+  </ItemGroup>
+
+    <ItemGroup>
+      <None Update="appsettings.json">
+        <CopyToOutputDirectory Condition="'$(MSBuildProjectName)' == 'TranslationService'">PreserveNewest</CopyToOutputDirectory>
+        <CopyToPublishDirectory Condition="'$(MSBuildProjectName)' == 'TranslationService'">PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromPublish Condition="'$(MSBuildProjectName)' != 'TranslationService'">true</ExcludeFromPublish>
+      </None>
+      <None Update="appsettings.Development.json">
+        <CopyToOutputDirectory Condition="'$(MSBuildProjectName)' == 'TranslationService'">PreserveNewest</CopyToOutputDirectory>
+        <CopyToPublishDirectory Condition="'$(MSBuildProjectName)' == 'TranslationService'">PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromPublish Condition="'$(MSBuildProjectName)' != 'TranslationService'">true</ExcludeFromPublish>
+      </None>
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Update="appsettings.json">
+        <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      </None>
+      <None Update="appsettings.Development.json">
+        <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SharedLibrary\SharedLibrary.csproj" />
+  </ItemGroup>
+
+  <Target Name="RemoveAppSettingsFromPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <FilesToRemove Include="$(PublishDir)appsettings*.json" />
+    </ItemGroup>
+    <Delete Files="@(FilesToRemove)" />
+  </Target>
+</Project>

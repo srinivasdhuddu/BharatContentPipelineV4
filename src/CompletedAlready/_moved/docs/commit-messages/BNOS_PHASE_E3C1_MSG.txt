@@ -1,0 +1,22 @@
+E3.C1 — Tier-C scene request + frame receipt v1 [KAN-238][KAN-177]
+
+Files (src/SharedLibrary/Intelligence/Tiers/C/V1/Scene/):
+- TierCSceneRequest.cs        schema cinema.tier.c.real.scene.request.v1
+- TierCSceneRequestSigner.cs  Ns cinema.tier.c.real.scene.request.sign
+- TierCFrameReceipt.cs        schema cinema.tier.c.real.frame.receipt.v1
+- TierCFrameReceiptSigner.cs  Ns cinema.tier.c.real.frame.receipt.sign
+
+Tests (tests/IntegrationTests/Tiers/C/):
+- TierCSceneRequestFrameReceiptTests.cs — Trait("Phase","Real-C1"), 9/9 passed in 53 ms.
+
+Coverage: schema round-trip, sign/verify, tamper detection on every
+request and receipt field, refusal on unsigned upstream request,
+refusal on frame-index out-of-range, hash determinism, divergence by
+frame index, divergence by frame bytes.
+
+Honest scope: schema + signer + refusal surface only. Live Blender
+EEVEE rendering remains operator-boundary, deferred behind
+RUN_TIER_C_REAL_LIVE=1 to later E3 sub-phases.
+
+Charter §3 §5 §6 §7 §9 §12. Triple D=2753, E=17, N=3233.
+Opens epic E3 (KAN-177).

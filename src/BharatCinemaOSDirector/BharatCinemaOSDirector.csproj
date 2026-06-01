@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Bharat Cinema OS Director · universal sibling chassis.
+       Pilot-AGNOSTIC: this assembly knows no pilot product name.
+       Films are signed FilmIdentity data instances handed to a
+       generic Director engine — never new namespaces or new types.
+
+       Substrate-only contract (02_ARCHITECTURAL_VERDICT.md §2):
+         References ONLY Half-A (SharedLibrary).
+         References NO fenced pilot symbol — enforced by the
+         PilotFenceLockGate gate G-PF-5 (data-driven via the signed
+         manifests/pilot-fence/pilot-fence-v1.json inventory).
+
+       Skeleton state: contains DirectorAssemblyMarker only. Real
+       director responsibilities (sequence / Telugu poetry / nativity
+       routing) ship in a later phase, separately triggered. -->
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>BharatCinemaOSDirector</RootNamespace>
+    <AssemblyName>BharatCinemaOSDirector</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SharedLibrary\SharedLibrary.csproj" />
+  </ItemGroup>
+
+</Project>

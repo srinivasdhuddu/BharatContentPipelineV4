@@ -1,0 +1,32 @@
+cinema-os: phase S4 sealed - NarrativeQualityProbe + 4 axes [KAN-210]
+
+Pure-static probe for the four narrative axes declared in S1
+(narrative.hook / .keptPromise / .beatOnMusic / .reflective).
+Mirrors S2/S3 shape: consumes a sealed NarrativeFrameStats record
+with each score in [0,1] or NaN. NaN routes the axis to Skipped
+with detail `no-upstream-data` so the spine stays usable before
+the live lifters from P0e (hook scorer) and P0k (ReflectivePass)
+are wired in S5/S6.
+
+Four axis-specific fail-path sentinels, each individually test-
+asserted:
+  - hook-collapse
+  - promise-broken
+  - beat-drift
+  - reflective-incoherent
+
+Charter §5 reason-trace (Ns=cinema.dev.selfcert.narrative). §6
+sealed records primary-ctor only. §7 stateless pure-static. §12
+honest scope — NaN sentinel keeps the surface honest about which
+upstream lifters are not yet bound.
+
+Charter filter suite at seal: 5630 passed / 15 failed / 5 skipped.
++14 new tests from S4, ZERO new failures. The post-S3 baseline
+already had 3 flakey-deterministic tests in PerfBudgetsLint /
+MicroserviceIndependence / BlenderSmokeRunbookLint that surface
+on full-suite second runs; isolated re-run with S4 files stashed
+showed the same 3 fails, confirming pre-existing not S4-introduced.
+
+Jira parent epic: KAN-179 (E0.5 Self-Cert Spine).
+Phase story: KAN-210.
+Master plan: docs/REAL_CINEMA_OS_MASTER_PLAN_V2.md §4 row E0.5/S4.

@@ -1,0 +1,73 @@
+docs(rcos): KAN-345 research absorption + digest + 5 uncovered-pillar epics
+
+Closes KAN-345 (RCOS-LP). Brother self-verified the digest against the
+13 research transcripts and the 21-epic board. 5 genuinely uncovered
+pillars surfaced and were filed as new epics — board grows to 26.
+
+What changed
+============
+
+1. Extracted 9 unread research .docx files in src/ to .extracted.txt
+   (via stdlib zipfile + ElementTree — tools/extract_docx.py):
+     - ResearchForInnovation.extracted.txt
+     - ResearchCinemaOS1..7.extracted.txt
+     - ResearchOnMisUnderstanding.extracted.txt
+   Combined with 4 previously-extracted docs (5.1, Cinematic OS Dev,
+   NewUpdateFromCritic, Script Lab 2) = 13 total research artefacts
+   absorbed.
+
+2. Wrote docs/RCOS_RESEARCH_DIGEST.md — the single self-verification
+   anchor for KAN-345 and for every future epic's Done gate:
+     §1 per-doc summary (all 13)
+     §2 20 distilled pillars
+     §3 pillar → epic coverage map (Covered / Partial / UNCOVERED)
+     §4 5 UNCOVERED pillars → 5 new epics (DoD anchored)
+     §5 risks / brother's anger points (incl. Blender version pin)
+     §6 glossary (23 terms)
+
+3. Created 5 new epics in KAN for the uncovered pillars:
+     KAN-362 RCOS-INFRA-4  Multi-pass cinematic compiler
+     KAN-363 RCOS-L9.5     Audience Simulation Engine
+     KAN-364 RCOS-L11.5    Universal Entity Model
+     KAN-365 RCOS-L7.5     Cinematic multiverse explorer
+     KAN-366 RCOS-L5.5     Reflective Cinema Intelligence
+
+4. Updated docs/RCOS_JIRA_TRACKER.md to a 26-row execution board
+   with the 5 new epics inserted in the correct execution slots,
+   and recorded partial-coverage scope extensions on existing epics:
+     KAN-346 (L3 /why)  -> integrate NCE surface
+     KAN-354 (L9)       -> add cause->effect chain ledger
+     KAN-357 (L13)      -> Symbolic Evolution MUTATION (not static)
+     KAN-351 (L8)       -> add look-dev acceptance
+     KAN-342/353        -> nativity gesture/pacing grammar
+     KAN-343 (INFRA-1)  -> resolve Blender 5.1 vs 4.5 pin honestly
+
+Truth notes (per Charter §12)
+=============================
+
+- Blender version pin: research targets 5.1, container pin is 4.5.
+  Flagged in digest §5; resolution deferred to KAN-343 (INFRA-1) DoD.
+- Audience Simulation v1 is locked to deterministic rules; ML corpus
+  + human telemetry deferred to v2 with corpus-provenance receipt.
+- Multiverse scope is explicitly "selects optimal among scored
+  variants," NOT "discovers novel grammar humans never invented."
+- No source code changed. No L-phase work begun. KAN-345 only.
+
+Files
+=====
+
+  tools/extract_docx.py                      (new, stdlib only)
+  src/ResearchForInnovation.extracted.txt    (new)
+  src/ResearchCinemaOS1.extracted.txt        (new)
+  src/ResearchCinemaOS2.extracted.txt        (new)
+  src/ResearchCinemaOS3.extracted.txt        (new)
+  src/ResearchCinemaOS4.extracted.txt        (new)
+  src/ResearchCinemaOS5.extracted.txt        (new)
+  src/ResearchCinemaOS6.extracted.txt        (new)
+  src/ResearchCinemaOS7.extracted.txt        (new)
+  src/ResearchOnMisUnderstanding.extracted.txt (new)
+  docs/RCOS_RESEARCH_DIGEST.md               (new)
+  docs/RCOS_JIRA_TRACKER.md                  (21 -> 26 epics)
+
+Refs: KAN-345 (closes)
+      KAN-362, KAN-363, KAN-364, KAN-365, KAN-366 (created)

@@ -1,0 +1,50 @@
+E44 — Real Performance Runtime + Lipsync (RPR) [KAN-324 under KAN-175]
+
+Fixture-first primitive for true motion cinema per Master Plan v2
+§11 amendment + §3.7. Real Blender rigged-character backend
+(Action Slots, Geometry Nodes, EEVEE Next, audio-driven viseme
+curves) is the operator-boundary live backend gated behind
+RUN_RPR_LIVE=1; this commit lands the deterministic fixture +
+signed performance receipt that the live backend will conform to.
+
+Primitives delivered:
+  - RprFrame(FrameIndex, RigStateHashBlake2b,
+            LipsyncVisemeCurveHashBlake2b)
+  - RprPerformanceReceipt schema cinema.rpr.performance.v1:
+      ShotId, EmbodimentId, FrameCount, FramesPerSecond,
+      BackendKind ∈ {fixture, blender},
+      FrameMerkleHashBlake2b, LipsyncCurveAggregateHashBlake2b,
+      ReceiptHashBlake2b, SignatureHex
+  - RprPerformanceSigner (Ns cinema.rpr.performance):
+      .Assemble / .Sign / .Verify / .ComputeFrameMerkle /
+      .ComputeLipsyncAggregate
+  - RprFixtureRuntime (Ns cinema.rpr.fixture):
+      .Render(shotId, embodimentId, frameCount) producing
+      Blake2b-derived per-frame rig + lipsync hashes.
+
+Frame merkle: Blake2b over pipe-joined "rigHash+lipHash" per frame.
+Lipsync aggregate: Blake2b over pipe-joined per-frame lipsync hashes.
+
+Refusals:
+  shot-id-empty | embodiment-id-empty | fps-non-positive
+  backend-kind-unknown
+  frames-default | frames-empty
+  frame-index-non-monotonic
+  rig-state-hash-empty | lipsync-hash-empty
+
+Tests Phase=Real-Rpr-E44 = 15/15 in 54 ms. Determinism + tamper
+detection across FrameCount and Merkle confirmed. Charter triple
+D=2753 E=17 N=3233.
+
+Live operator-boundary backend (Blender CLI driven by sidecar
+runner) ships in a later phase under RUN_RPR_LIVE=1 with the same
+RprPerformanceReceipt schema. Fixture and live receipts are
+distinguishable by BackendKind.
+
+Charter clauses honoured: sealed records primary-ctor, pure-static
+signer + runtime, Ns reason-trace, Blake2b + textbook-RSA, no
+--force / --no-verify, no shortcut flags. Honest scope: lipsync
+viseme curve is a fixture-hash here; real audio-to-viseme alignment
+is the operator-boundary live backend.
+
+Next per amended order: E48 OperatorIntent (KAN-323).

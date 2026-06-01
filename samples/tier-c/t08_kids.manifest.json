@@ -1,0 +1,17 @@
+{
+  "testId": "t08_kids",
+  "tier": "C",
+  "topic": "A 30-second kids reel: a warm female narrator opens with a tiny hero\u0027s question; the curious child wonders aloud about a small kindness; the narrator answers with a gentle story-lesson; the child responds with delight; the narrator closes with the moral.",
+  "scriptSource": "hardcoded-fallback (no-azure-key)",
+  "engine": "Cinematic3D",
+  "renderTier": "Standard",
+  "beatCount": 5,
+  "targetDurationSec": 30,
+  "measuredDurationSec": 30.020996,
+  "wallTimeSec": 1.2658404,
+  "fileBytes": 774702,
+  "bitrateKbps": 206,
+  "videoSha256": "13c46196cd3e18160185465fe1346bee0dd46c156cbabf8eae656da54b2f6eb0",
+  "createdAtUtc": "2026-05-12T20:27:38.4886396Z",
+  "cinemaOsLine": "One laptop, three rigs, four environments \u2014 and Cycles renders the cosmic form on a 3070."
+}
